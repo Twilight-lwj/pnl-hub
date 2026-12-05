@@ -1,0 +1,27 @@
+# 签名私钥（绝不能进公开仓库）
+*.jks
+*.keystore
+密钥/
+
+# 构建产物（不入库；按 docs/packaging.md 构建，成品统一落在 发行版/）
+发行版/
+*.apk
+*.AppImage
+*_安卓内嵌页_*.html
+dist/
+build/
+
+# Python 构建缓存
+__pycache__/
+*.pyc
+
+# 账本数据（含真实持仓与交易流水，绝不入库）
+*.xlsx
+*.xls
+
+# 系统/编辑器
+.DS_Store
+*.swp
+.idea/
+.vscode/
+.env
