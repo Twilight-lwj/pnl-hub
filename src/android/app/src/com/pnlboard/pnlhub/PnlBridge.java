@@ -72,6 +72,15 @@ public class PnlBridge {
         return act.getSafeAreaCss();
     }
 
+    /** 屏幕方向：landscape 横屏 / portrait 竖屏 / 其它 跟随系统。 */
+    @JavascriptInterface
+    public void setOrientation(final String mode) {
+        if (act == null || act.isFinishing()) return;
+        act.runOnUiThread(new Runnable() {
+            @Override public void run() { act.applyOrientation(mode); }
+        });
+    }
+
     // ---------------- 坚果云 WebDAV ----------------
 
     @JavascriptInterface

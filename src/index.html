@@ -2,10 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.1.12 -->
+<!-- build v1.1.13 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -174,6 +174,9 @@ document.head.appendChild(sc);})();</script>
 
   /* 图表卡 */
   .chart-card { background: var(--card); border-radius: var(--r-card-lg); padding: 11px 12px 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+  /* 个股当日/累计盈亏瀑布：默认（手机）上下堆叠，平板（≥600px）并列均分 */
+  .wf-row { display: flex; flex-direction: column; }
+  .wf-row .chart-card { min-width: 0; }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
   .c-title { font-size: 0.82rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 6px; }
   .c-badge { font-size: 0.58rem; font-weight: 500; color: var(--accent); background: var(--accent-soft); border-radius: var(--r-btn); padding: 1px 6px; }
@@ -384,7 +387,13 @@ document.head.appendChild(sc);})();</script>
     .metric-grid { gap: 12px; }
     .card { padding: 13px 16px; }
     .chart { height: 360px; }
-    table { min-width: 620px; font-size: 0.7rem; }
+    /* 个股当日/累计盈亏瀑布并列均分（各 50%） */
+    .wf-row { flex-direction: row; gap: 8px; }
+    .wf-row .chart-card { flex: 1 1 0; }
+    table { font-size: 0.7rem; }
+    /* 持仓明细表头间隔缩小：8 列一屏显示，不再横向滚动（此前 min-width:620px 在窄平板上会溢出） */
+    .chart-card th, .chart-card td { padding: 6px 3px; }
+    .chart-card td:first-child, .chart-card th:first-child { padding-left: 10px; }
     .tab { padding: 8px 16px; font-size: 0.76rem; }
   }
   @media (min-width: 900px) {
@@ -712,24 +721,25 @@ body.dark .btn.danger,body.dark .mini-btn.danger{background:#18181b!important;bo
       <div id="kchart" class="chart"></div>
     </div>
 
-    <!-- 个股当日盈亏瀑布 -->
-    <div class="chart-card" id="wfDayCard">
-      <div class="card-head">
-        <div class="c-title">个股当日盈亏<span class="c-badge">瀑布图</span></div>
-        <span class="c-badge" id="wfDayBadge">—</span>
+    <!-- 个股当日/累计盈亏瀑布：平板端并列均分，手机端上下堆叠（.wf-row 控制） -->
+    <div class="wf-row">
+      <div class="chart-card" id="wfDayCard">
+        <div class="card-head">
+          <div class="c-title">个股当日盈亏<span class="c-badge">瀑布图</span></div>
+          <span class="c-badge" id="wfDayBadge">—</span>
+        </div>
+        <div class="c-sub" id="wfDaySub">按个股今日价格变动贡献排序（元）</div>
+        <div id="wfDay" class="wf-chart"></div>
       </div>
-      <div class="c-sub" id="wfDaySub">按个股今日价格变动贡献排序（元）</div>
-      <div id="wfDay" class="wf-chart"></div>
-    </div>
 
-    <!-- 个股累计盈亏瀑布 -->
-    <div class="chart-card" id="wfPnlCard">
-      <div class="card-head">
-        <div class="c-title">个股累计盈亏<span class="c-badge">瀑布图</span></div>
-        <span class="c-badge" id="wfPnlBadge">—</span>
+      <div class="chart-card" id="wfPnlCard">
+        <div class="card-head">
+          <div class="c-title">个股累计盈亏<span class="c-badge">瀑布图</span></div>
+          <span class="c-badge" id="wfPnlBadge">—</span>
+        </div>
+        <div class="c-sub" id="wfPnlSub">按个股持有盈亏贡献排序（元）</div>
+        <div id="wfPnl" class="wf-chart"></div>
       </div>
-      <div class="c-sub" id="wfPnlSub">按个股持有盈亏贡献排序（元）</div>
-      <div id="wfPnl" class="wf-chart"></div>
     </div>
 
     <!-- 行业分析 -->
@@ -889,6 +899,15 @@ body.dark .btn.danger,body.dark .mini-btn.danger{background:#18181b!important;bo
         <button class="mini-btn" data-theme="night">夜间模式</button>
         <button class="mini-btn" data-theme="system">跟随系统</button>
         <button class="mini-btn" data-theme="auto">日出日落</button>
+      </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-title">屏幕方向 <span class="c-badge">仅 App 内生效</span></div>
+      <div class="seg" id="oriSeg">
+        <button class="mini-btn on" data-ori="system">跟随系统</button>
+        <button class="mini-btn" data-ori="portrait">竖屏模式</button>
+        <button class="mini-btn" data-ori="landscape">横屏模式</button>
       </div>
     </div>
 
@@ -2727,6 +2746,7 @@ $('tName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.prevent
 
 /* ============ 设置：明暗 / 坚果云 / 导入导出 ============ */
 LS.theme = 'pnl_theme_v1';
+LS.orientation = 'pnl_orientation_v1';   // 屏幕方向：system 跟随系统 / portrait 竖屏 / landscape 横屏
 /* 读主题：saveLS 写入的是 JSON（"night"），历史版本可能存裸值 night —— 两种都认 */
 function readTheme() {
   let raw = null;
@@ -2829,6 +2849,32 @@ function applyTheme(t, silent, skipPersist) {
 
 [...$('themeSeg').querySelectorAll('button')].forEach(b =>
   b.addEventListener('click', () => applyTheme(b.dataset.theme)));
+
+/* --- 屏幕方向：system 跟随系统 / portrait 竖屏 / landscape 横屏。
+   仅 App 内生效：有 PnlAndroid 桥时调用原生锁定方向；浏览器/桌面壳无桥，只保存设置。 --- */
+function normOrientation(m) {
+  if (m === 'portrait' || m === 'landscape') return m;
+  return 'system';
+}
+function readOrientation() {
+  let raw = null;
+  try { raw = localStorage.getItem(LS.orientation); } catch (e) { return 'system'; }
+  if (raw == null) return 'system';
+  let v = raw;
+  try { v = JSON.parse(raw); } catch (e) { /* 裸值原样使用 */ }
+  return normOrientation(v);
+}
+function applyOrientation(mode, skipPersist) {
+  mode = normOrientation(mode);
+  const seg = $('oriSeg');
+  if (seg) [...seg.querySelectorAll('button')].forEach(b => b.classList.toggle('on', b.dataset.ori === mode));
+  if (!skipPersist) saveLS(LS.orientation, mode);
+  try {
+    if (window.PnlAndroid && window.PnlAndroid.setOrientation) window.PnlAndroid.setOrientation(mode);
+  } catch (e) {}
+}
+[...$('oriSeg').querySelectorAll('button')].forEach(b =>
+  b.addEventListener('click', () => applyOrientation(b.dataset.ori)));
 /* v1.0.6：跟随系统——三条路兜底，WebView 里不一定哪条通：
    ① 媒体查询 change 事件（桌面浏览器 / 正常 WebView）；
    ② 壳回调 __pnlNativeDark（matches 根本不更新时由原生推送）；
@@ -3114,6 +3160,7 @@ function buildExport() {
       pages: loadPages(),
       ths: loadThs(),
       theme: loadLS(LS.theme, 'light'),
+      orientation: readOrientation(),
       deposits: state.deposits
     },
     nutstore: { user: c.user || '', pass: c.pass || '', path: c.path || 'PnlHub' }
@@ -3151,6 +3198,7 @@ function applyImport(obj, fromCloud) {
     if (d.ths.deposits != null && +d.ths.deposits > 0) state.deposits = +d.ths.deposits;
   }
   if (d.theme) applyTheme(d.theme, true);
+  if (d.orientation) applyOrientation(d.orientation, true);
   $('nsUser').value = nsCfg().user || '';
   $('nsPass').value = nsCfg().pass || '';
   $('nsPath').value = nsCfg().path || 'PnlHub';
@@ -3210,6 +3258,8 @@ $('fileImport').addEventListener('change', e => {
   }
   // 启动即按存档主题落地：applyTheme 顺带把主题键的选中态与状态栏取色一并对齐
   applyTheme(readTheme(), true, true);
+  // 启动即恢复上次屏幕方向（App 内通过原生桥锁定；无桥环境只对齐选中态）
+  applyOrientation(readOrientation(), true);
   renderTabs();
   // 优先从本地快照恢复同花顺页（含股票明细），否则用内置空数据
   const p = thsLoad();

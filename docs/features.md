@@ -7,7 +7,7 @@
 | 文件 | 平台 / 用途 | 是否随仓库分发 |
 |---|---|---|
 | `src/index.html` | 网页版页面源码本体，完全离线单文件（ECharts 5.4.3、SheetJS 0.18.5 已内联） | **是** |
-| `发行版/组合收益回测中枢-发行版1.1.12.apk` | 安卓安装包，包名 `com.pnlboard.pnlhub` | 否，由 [packaging.md](packaging.md) 构建 |
+| `发行版/组合收益回测中枢-发行版1.1.13.apk` | 安卓安装包，包名 `com.pnlboard.pnlhub` | 否，由 [packaging.md](packaging.md) 构建 |
 
 > 仓库只存源码与构建输入，APK 不入库。网页版与 APK 内嵌页同哈希，判据见 §五。
 

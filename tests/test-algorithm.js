@@ -236,5 +236,31 @@ ok(/\.metric-grid\.top \{ grid-auto-rows: 1fr; \}/.test(html), '行高等分 →
 ok(/\.m-label \{ font-size: 0\.7rem; font-weight: 700;/.test(html), '卡内小标签统一 700 粗体（今日盈亏与货币收益同粗）');
 ok(/cashItem\.addEventListener\('click', openCashModal\)/.test(html) && !/pressTimer/.test(html), '货币收益点击即弹层（长按计时器已移除）');
 
+// ---- 9. 平板适配（瀑布并列 / 屏幕方向 / 缩放 / 明细表） ----
+console.log('\n[9] 平板适配');
+ok(/<div class="wf-row">/.test(html) && /id="wfDayCard"/.test(html) && /id="wfPnlCard"/.test(html),
+   '个股当日/累计盈亏瀑布包进 .wf-row 容器');
+ok(/\.wf-row \{ display: flex; flex-direction: column; \}/.test(html), '手机端瀑布图默认上下堆叠');
+ok(/\.wf-row \{ flex-direction: row; gap: 8px; \}/.test(html) && /\.wf-row \.chart-card \{ flex: 1 1 0; \}/.test(html),
+   '平板端瀑布图并列均分（各 50%）');
+ok(/minimum-scale=1\.0, maximum-scale=1\.0, user-scalable=no/.test(html), 'viewport 锁定缩放，杜绝手势/双击缩放残留');
+ok(/id="oriSeg"/.test(html) && /data-ori="system"/.test(html) && /data-ori="portrait"/.test(html) && /data-ori="landscape"/.test(html),
+   '设置页屏幕方向三选一（跟随系统 / 竖屏 / 横屏）存在');
+ok(/LS\.orientation = 'pnl_orientation_v1'/.test(html), '屏幕方向存储键存在');
+ok(/window\.PnlAndroid && window\.PnlAndroid\.setOrientation/.test(html), '屏幕方向走原生桥 setOrientation');
+ok(/orientation: readOrientation\(\)/.test(html) && /if \(d\.orientation\) applyOrientation\(d\.orientation, true\)/.test(html),
+   '屏幕方向纳入导出/导入');
+ok(/applyOrientation\(readOrientation\(\), true\)/.test(html), '启动即恢复上次屏幕方向');
+ok(!/table \{ min-width: 620px/.test(html), '移除平板端 table min-width:620px（消除横向滚动）');
+ok(/\.chart-card th, \.chart-card td \{ padding: 6px 3px; \}/.test(html), '平板端持仓明细表头间隔缩小');
+
+// 原生壳：屏幕方向 + 旋转重排
+const actJava = fs.readFileSync(path.join(V, '..', 'src', 'android', 'app', 'src', 'com', 'pnlboard', 'pnlhub', 'MainActivity.java'), 'utf8');
+ok(actJava.includes('SCREEN_ORIENTATION_SENSOR_LANDSCAPE') && actJava.includes('SCREEN_ORIENTATION_SENSOR_PORTRAIT')
+   && actJava.includes('SCREEN_ORIENTATION_UNSPECIFIED'), '原生壳三种方向映射（横 / 竖 / 跟随系统）');
+ok(/lastOrientation/.test(actJava) && /dispatchEvent\(new Event\('resize'\)/.test(actJava), '旋转后重新写 viewport 并派发 resize 强制重排');
+const bridgeJava = fs.readFileSync(path.join(V, '..', 'src', 'android', 'app', 'src', 'com', 'pnlboard', 'pnlhub', 'PnlBridge.java'), 'utf8');
+ok(bridgeJava.includes('public void setOrientation') && bridgeJava.includes('act.applyOrientation'), '桥接层 setOrientation 转发到 Activity');
+
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);

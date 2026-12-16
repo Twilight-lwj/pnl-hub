@@ -2,6 +2,16 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.1.13 - 2026-12-16
+
+**平板适配：瀑布图并列、屏幕方向设置、旋转缩放修复、持仓明细不滚动**
+
+- **个股当日/累计盈亏瀑布并列均分**：两张瀑布图卡片包进 `.wf-row`，平板（≥600px）`flex-direction: row` 各占 50% 宽度，手机保持上下堆叠。ECharts 实例随视口 resize（既有 `resizeAll` / `orientationchange` 已覆盖），并列后画布宽度正确重算。
+- **屏幕方向设置**：设置页「外观」下新增「屏幕方向」三选一（跟随系统 / 竖屏模式 / 横屏模式），存入 `pnl_orientation_v1` 并纳入导出/导入。App 内经桥 `PnlAndroid.setOrientation` 调 `setRequestedOrientation`（SENSOR 变体，允许 180° 翻转）；浏览器/桌面壳无桥只保存不生效。启动即恢复上次方向。
+- **平板旋转缩放修复**：viewport 锁定 `minimum-scale=1, maximum-scale=1, user-scalable=no`；`MainActivity.onConfigurationChanged` 在方向变化后重新写入 viewport 并派发 `resize`，强制页面按新尺寸重排，修复部分平板旋转后「页面变小」。
+- **持仓明细表头间隔缩小、消除横向滚动**：移除平板断点 `table{min-width:620px}`（600–650px 窄平板会溢出横向滚动），平板端 `th/td` 内距缩至 `6px 3px`、首列左内距 10px，8 列一屏显示不再滚动。
+- 版本戳同步：`build-apk.py` 1.1.13 / versionCode 20；`tests/test-algorithm.js` 新增对应断言。
+
 ## 1.1.12 - 2026-12-11
 
 **个股瀑布图：金额一律标在柱外，刻度量程自动取整，个股名仍贴左边缘**
