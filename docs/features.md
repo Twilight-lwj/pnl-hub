@@ -65,7 +65,7 @@
 - `src/android/`：APK 工程（清单、资源、壳源码）与构建脚本。
 - `src/linux/`：宿主程序 `app.py`、桌面项 `app.desktop`、AppImage runtime、图标、构建脚本 `build-appimage.sh`。
 - `src/web/`：无数据版生成脚本 `make-clean-page.py`（清属性 + 置空 EMBED）、`inline-deps.py`（base64 内联依赖），以及 `vendor/` 内的 ECharts / SheetJS 原件。用这两个脚本可从调试页完整复现定版网页（哈希一致）。
-- 签名密钥随私有仓库的 `密钥/` 目录保存：口令由环境变量 `PNLHUB_KS_PASS` 或本地 `密钥/keystore.pass` 提供，完整步骤见 [packaging.md](packaging.md)。
+- 签名密钥不随仓库分发：构建时把现行密钥放到本地 `密钥/` 目录（已被 `.gitignore` 排除），或用环境变量 `PNLHUB_KS_DIR` 指定密钥目录；口令由环境变量 `PNLHUB_KS_PASS` 或 `密钥/keystore.pass` 提供，完整步骤见 [packaging.md](packaging.md)。
 
 ## 七、文档与校验
 
