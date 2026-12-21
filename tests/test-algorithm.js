@@ -262,5 +262,44 @@ ok(/lastOrientation/.test(actJava) && /dispatchEvent\(new Event\('resize'\)/.tes
 const bridgeJava = fs.readFileSync(path.join(V, '..', 'src', 'android', 'app', 'src', 'com', 'pnlboard', 'pnlhub', 'PnlBridge.java'), 'utf8');
 ok(bridgeJava.includes('public void setOrientation') && bridgeJava.includes('act.applyOrientation'), '桥接层 setOrientation 转发到 Activity');
 
+// ---- 10. 清仓盈亏与股息缴税 ----
+console.log('\n[10] 清仓盈亏与股息缴税');
+ok(/class="ms-item tappable" id="realizedItem"><div class="ms-label">清仓盈亏<\/div>/.test(html),
+   '顶部指标改名「清仓盈亏」且可点击');
+ok(/id="realizedMask"[\s\S]{0,500}>清仓收益<[\s\S]{0,200}id="rzGross"[\s\S]{0,120}>股息缴税<[\s\S]{0,200}id="rzTax"/.test(html),
+   '清仓盈亏弹层含「清仓收益」「股息缴税」两项');
+ok(/\$\('realizedItem'\)\.addEventListener\('click', openRealizedModal\)/.test(html)
+   && /function openRealizedModal\(\)/.test(html), '点击清仓盈亏打开明细弹层');
+ok(/realized: ana\.realized, dividend: ana\.dividend, dividendTax: ana\.dividendTax/.test(html),
+   '导入时清仓收益与股息缴税一并写入 extra');
+ok(/realized: 0, dividend: 0, dividendTax: 0, deposits: state\.deposits/.test(html),
+   '旧快照缺 dividendTax 时按 0 兜底');
+const afM = html.match(/function analyzeFlow\(rows, bookCost\) \{[\s\S]*?\n\}/);
+ok(!!afM, '找到 analyzeFlow 函数');
+if (afM) {
+  const c10 = { console, Map, Set, Math, Number, String, parseFloat, isNaN, Object, Array };
+  vm.createContext(c10);
+  vm.runInContext(afM[0] + '\nglobalThis.analyzeFlow = analyzeFlow;', c10);
+  const rows = [
+    { date: '2026-01-05', cat: '买入', code: '600901', name: '江苏金租', qty: 1000, price: 5, amt: 5000, delta: -5005, fee: 5 },
+    { date: '2026-06-10', cat: '除权除息', code: '600901', name: '江苏金租', qty: 0, price: 0, amt: 28, delta: 28, fee: 0 },
+    { date: '2026-06-20', cat: '股息个税征收', code: '600901', name: '江苏金租', qty: 0, price: 0, amt: -2.8, delta: -2.8, fee: 0 },
+    { date: '2026-07-01', cat: '卖出', code: '600901', name: '江苏金租', qty: 1000, price: 6, amt: 6000, delta: 5995, fee: 5 }
+  ];
+  const r = c10.analyzeFlow(rows, null);
+  ok(Math.abs(r.dividendTax - 2.8) < 0.001, '股息个税征收按绝对值计入股息缴税 (' + r.dividendTax + ')');
+  ok(Math.abs(r.dividend - 28) < 0.001, '股息个税不混入累计分红 (' + r.dividend + ')');
+  ok(Math.abs(r.realized - 1018) < 0.01, '清仓收益仍为 FIFO 结转，不被个税影响 (' + r.realized + ')');
+  ok(Math.abs((r.realized - r.dividendTax) - 1015.2) < 0.01, '清仓盈亏 = 清仓收益 − 股息缴税 (' + (r.realized - r.dividendTax).toFixed(2) + ')');
+}
+if (m) {
+  const { assetCalc } = ctx._fns;
+  const s10 = { mv: 44164, cost: 46230.04 };
+  const a10 = assetCalc(s10, { realized: 30.24, dividendTax: 2.8, deposits: 350000 });
+  ok(Math.abs(a10.ta - (350000 - 2066.04 + 30.24 - 2.8)) < 0.01, '总资产按清仓盈亏（扣股息缴税）计入 (' + a10.ta.toFixed(2) + ')');
+  ok(Math.abs(a10.rz - 27.44) < 0.01 && a10.rzGross === 30.24 && a10.tax === 2.8,
+     'assetCalc 同时返回清仓收益 / 股息缴税 / 清仓盈亏');
+}
+
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);
