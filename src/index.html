@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.1.28 -->
+<!-- build v1.1.29 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -79,9 +79,9 @@ document.head.appendChild(sc);})();</script>
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg); color: var(--ink); line-height: 1.5;
-    -webkit-font-smoothing: antialiased; padding-bottom: var(--sab, 0px);
+    -webkit-font-smoothing: antialiased;
   }
-  .app { max-width: 760px; margin: 0 auto; min-height: 100vh; background: var(--bg); padding-bottom: 20px; }
+  .app { max-width: 760px; margin: 0 auto; min-height: var(--ink-vvh, 100vh); background: var(--bg); padding-bottom: 20px; }
 
   /* 顶栏（v1.0.6：不再做深色块，改用整页底色 var(--bg)，随明暗整体翻转；
      状态栏透明，区域取色即顶栏色稿，因此与页面底色天然一致） */
@@ -733,10 +733,10 @@ body.dark{
 .app{padding-bottom:calc(68px + var(--sab, 0px))}
 .toast{bottom:calc(68px + var(--sab, 0px))}
 #tabAnalysis,.ink-dock,.ink-sheet{font-family:var(--ink-font-interface);color:var(--ink-text-primary)}
-#tabAnalysis{padding:10px}
+#tabAnalysis{padding:10px 10px 78px}
 #tabAnalysis[hidden]{display:none}
 #tabAnalysis .ink-title-page{margin:0;color:var(--ink-text-primary)}
-@media (min-width:840px){#tabAnalysis{padding:14px 18px}}
+@media (min-width:840px){#tabAnalysis{padding:14px 18px 78px}}
 
 /* ---- 卡片 Card（浅色零阴影靠面差，深色保留 key 档接触阴影） ---- */
 .ink-card{background:var(--ink-surface);border-radius:var(--ink-r-lg)}
@@ -1032,11 +1032,11 @@ body.dark #setMask > .sheet{background:transparent}
 #tabAnalysis .ana-head>div{min-width:0}
 #tabAnalysis .ana-sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tabAnalysis .ana-head .ink-state{margin-top:0}
-#tabAnalysis .ana-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:44px;margin:0 0 8px;padding:0;border:1px dashed var(--ink-primary-soft-line);border-radius:var(--ink-r-lg);background:transparent;color:var(--ink-primary-soft-ink);font-family:var(--ink-font-interface);font-size:var(--ink-fs-control);line-height:var(--ink-lh-control);font-weight:700;letter-spacing:.01em;box-shadow:none}
-#tabAnalysis .ana-add svg{width:15px;height:15px;flex:none;display:block}
-#tabAnalysis .ana-add:active{background:var(--ink-primary-soft)}
-@media (hover:hover) and (pointer:fine){#tabAnalysis .ana-add:hover{background:var(--ink-primary-soft)}}
-#tabAnalysis .ana-add.pressed{background:var(--ink-primary-soft) !important;border-color:var(--ink-primary-soft-line) !important;color:var(--ink-primary-soft-ink) !important}
+#tabAnalysis .ana-add{position:fixed;left:50%;bottom:calc(70px + var(--sab, 0px));transform:translateX(-50%);z-index:40;display:grid;place-items:center;width:50px;height:50px;margin:0;padding:0;border:0;border-radius:var(--ink-r-full);background:var(--ink-primary);color:var(--ink-on-primary);box-shadow:var(--ink-shadow-float);cursor:pointer;transition:transform var(--ink-mo-press) var(--ink-ease),background-color var(--ink-mo-press) linear}
+#tabAnalysis .ana-add svg{width:22px;height:22px;flex:none;display:block}
+#tabAnalysis .ana-add:active{background:var(--ink-primary-soft-line);transform:translateX(-50%) scale(.94)}
+@media (hover:hover) and (pointer:fine){#tabAnalysis .ana-add:hover{background:var(--ink-primary-soft-line)}}
+#tabAnalysis .ana-add.pressed{background:var(--ink-primary-soft-line) !important;border-color:transparent !important;color:var(--ink-on-primary) !important;transform:translateX(-50%) scale(.94) !important}
 .ana-list-card{margin-top:0;overflow:visible}
 .ana-rows{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .ana-rows li+li{border-top:0}
@@ -1130,6 +1130,7 @@ body.dark #setMask > .sheet{background:transparent}
 #tabValuation .ana-sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tabValuation .ana-head .ink-state{margin-top:0}
 #tabValuation [hidden]{display:none}
+@media (max-width:360px){#tabAnalysis .ana-sub,#tabValuation .ana-sub{font-size:10px;letter-spacing:0}}
 /* 求值列表：沿用分析页两行卡片（第1行 名称+定投次数；第2行 初始成本+预估成本） */
 .val-rows{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
 .val-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name count" "init est";align-items:baseline;column-gap:12px;row-gap:2px;width:100%;margin:0;padding:11px 14px 12px;border:0;border-radius:var(--ink-r-lg);background:var(--ink-surface);color:var(--ink-text-primary);text-align:left;font-family:var(--ink-font-interface);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--ink-mo-press) linear}
@@ -1153,7 +1154,6 @@ body.dark #setMask > .sheet{background:transparent}
   .val-row-num{font-size:14px}
 }
 @media (min-width:840px){.val-row{min-height:0;padding:12px 18px}}
-.val-source{margin:10px 2px 0;text-align:left;font-family:var(--ink-font-interface);font-size:var(--ink-fs-caption);line-height:var(--ink-lh-caption);letter-spacing:.01em;color:var(--ink-text-tertiary)}
 .val-empty{margin:0;padding:18px 14px;text-align:left}
 .val-empty-t{margin:0;font-family:var(--ink-font-interface);font-size:var(--ink-fs-title-section);line-height:var(--ink-lh-title-section);font-weight:700;color:var(--ink-text-primary)}
 .val-empty-c{display:block;margin-top:4px;color:var(--ink-text-tertiary);font-family:var(--ink-font-interface);font-size:var(--ink-fs-caption);line-height:var(--ink-lh-caption);letter-spacing:.01em}
@@ -1496,15 +1496,10 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     <header class="ana-head">
       <div>
         <h1 class="ink-title-page" id="anaTitle">数据分析中枢</h1>
-        <p class="ink-caption ana-sub">现价 · 无增长买入价 · 差值，点击看估值</p>
+        <p class="ink-caption ana-sub">现价 · 无增长买入价 · 差值 · 点击查看详情</p>
       </div>
       <span class="ink-state" id="anaState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="anaStateText">待添加</span></span>
     </header>
-
-    <button class="ana-add" id="anaAddBtn" type="button">
-      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span>添加自选</span>
-    </button>
 
     <div class="ana-list" id="anaListCard" hidden>
       <ul class="ana-rows" id="anaRows" aria-label="自选股列表"></ul>
@@ -1514,16 +1509,20 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
       <p class="ana-empty-t ink-title-section">暂无自选股</p>
       <span class="ink-caption">输入股票名称或 6 位代码查询 A 股，加入后可查看现价、无增长买入价与价值千金表</span>
     </div>
+
+    <!-- 添加自选：圆形悬浮键，固定页面底部居中（Dock 上方 14px；v1.1.29） -->
+    <button class="ana-add" id="anaAddBtn" type="button" aria-label="添加自选" title="添加自选">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3.2v9.6M3.2 8h9.6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
   </section>
 
   <!-- 求值：股息定投中枢（v1.1.24；沿用「分析」页自选与分红：初始成本 · 定投次数 · 预估成本，点击调整） -->
   <section id="tabValuation" role="tabpanel" aria-labelledby="dkVal" hidden>
     <header class="ana-head">
-      <p class="ink-caption ana-sub" id="valSub">初始成本 · 定投次数 · 预估成本，点击调整</p>
+      <p class="ink-caption ana-sub" id="valSub">初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整</p>
       <span class="ink-state" id="valState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="valStateText">待添加</span></span>
     </header>
     <ul class="val-rows" id="valRows" aria-label="求值列表"></ul>
-    <p class="val-source" id="valSource">自选与分红取自「分析」页 · 24 档数据同源</p>
     <div class="ink-card val-empty" id="valEmpty" hidden>
       <p class="val-empty-t ink-title-section">暂无自选股</p>
       <span class="val-empty-c">求值页沿用「分析」页的自选股；请先在分析页添加自选，这里会自动同步并读取 24 档数据</span>
@@ -2407,18 +2406,23 @@ function activatePage(key) {
   }
 }
 
-const _extWCache = {};
-function extTextWidth(label) {
-  // 用 zrender 自身 Text 量宽，与图表实际渲染宽度严格一致（canvas measureText 会被本机等宽字体放大）
-  if (_extWCache[label] != null) return _extWCache[label];
+const _twCtx = document.createElement('canvas').getContext('2d');
+function extTextWidth(label, fontSize, fontWeight) {
+  // 2D canvas measureText 现测量宽（font 简写与图表绘制一致）；不缓存：Web 字体就绪前后字宽不同
+  fontSize = fontSize || 10; fontWeight = fontWeight || 700;
   try {
-    const t = new echarts.graphic.Text({ style: { text: label, fontSize: 10, fontWeight: 700, fontFamily: CHART_FONT } });
-    return (_extWCache[label] = t.getBoundingRect().width);
-  } catch (e) { return (_extWCache[label] = label.length * 6.2); }
+    _twCtx.font = 'normal ' + fontWeight + ' ' + fontSize + 'px ' + CHART_FONT;
+    return _twCtx.measureText(label).width;
+  } catch (e) { return label.length * fontSize * 0.62; }
 }
 
 function renderChart(data) {
   if (!state.chart) state.chart = echarts.init($('kchart'));
+  // Web 字体（Maple Mono）异步加载：就绪后重绘一次，避免首帧回退字体的字宽/样式与后续量宽不一致
+  if (!state.fontRerender && document.fonts && document.fonts.ready) {
+    state.fontRerender = 1;
+    document.fonts.ready.then(function () { try { if (state.chart && state.data) renderChart(state.data); } catch (e) {} });
+  }
   const dates = data.dates;
   const mv = data.ohlc;            // [开, 收, 低, 高]（持仓市值）
   const cost = data.cost;
@@ -2460,6 +2464,28 @@ function renderChart(data) {
     return { min: min, max: max, interval: step, fmtTick: fmtTick };
   })();
 
+  // v1.1.29：绘图区左右撑满卡片内容宽度（grid 左右 0，与上方信息条/卡片对齐）
+  // y 轴刻度（0/1K~4K）放左侧、占左侧一列；日期标签左对齐刻度，按实测宽度自动选间隔，
+  // 保证末个标签不出右缘（绘图区左移 yLabW，末标签右缘 = yLabW + (last+0.5)*band + labW）
+  const pnlPlot = (() => {
+    const W = state.chart.getWidth();
+    let yLabW = 0;
+    for (let v = yAxisCfg.min; v <= yAxisCfg.max + 1e-6; v += yAxisCfg.interval) {
+      yLabW = Math.max(yLabW, extTextWidth(yAxisCfg.fmtTick(v), 9, 'normal'));
+    }
+    yLabW += 5;                                    // yAxis.axisLabel.margin：左轴刻度宽 + 间距
+    const plotW = Math.max(40, W - yLabW);
+    const N = Math.max(1, dates.length);
+    const band = plotW / N;
+    const labW = extTextWidth(String(dates[0] || '2026-01-01'), 9, 'normal');
+    // 相邻标签最小间距：字宽 + 6；左对齐刻度 → 标签占 [刻度x, 刻度x + labW]
+    let step = 1;
+    while (step < N && step * band < labW + 6) step++;
+    // 左对齐且不越右缘（W-1）的最后一个刻度下标；按 step 向下取整，避免 ECharts 默认取到越界刻度
+    const maxLast = Math.max(0, Math.floor((W - 1 - yLabW - labW) / band - 0.5 - 1e-6));
+    return { yLabW: yLabW, step: step, maxLast: Math.min(N - 1, Math.floor(maxLast / step) * step) };
+  })();
+
   // 最高/最低标注：圆点 + 同色虚线拉出 + 无外框文字（custom 系列，随 resize 自动重算坐标）
   const extMarks = [];
   if (pnl.length) {
@@ -2499,17 +2525,17 @@ function renderChart(data) {
       }
     },
     legend: { data: names, textStyle: { fontSize: 10, color: P.axis }, top: 0, itemWidth: 12, itemHeight: 8 },
-    // containLabel 让左右轴标签自适应占位；顶 40 给「最高」标注留空、底 18 收紧日期轴下方空白
-    // 左 22 给首个日期标签留出半宽（y 轴在右侧后不再占左列）；右 8 由 containLabel 自适应右轴标签
-    grid: [{ left: 22, right: 8, top: 40, bottom: 18, containLabel: true }],
+    // v1.1.29：grid 左右 0 → 整体（含左侧 y 轴刻度）与卡片内容左右边缘对齐（同上方信息条）；
+    // 顶 40 给「最高」标注留空、底 18 收紧日期轴下方空白；日期标签对齐/间隔见 pnlPlot
+    grid: [{ left: 0, right: 0, top: 40, bottom: 18, containLabel: true }],
     xAxis: {
       type: 'category', data: dates, boundaryGap: true,
       axisLine: { lineStyle: { color: P.xline } },
-      axisLabel: { color: P.axis, fontSize: 9, hideOverlap: true },
+      axisLabel: { color: P.axis, fontSize: 9, align: 'left', interval: function (i) { return i % pnlPlot.step === 0 && i <= pnlPlot.maxLast; }, hideOverlap: true },
       splitLine: { show: false }
     },
     yAxis: {
-      scale: true, position: 'right', min: yAxisCfg.min, max: yAxisCfg.max, interval: yAxisCfg.interval,
+      scale: true, position: 'left', min: yAxisCfg.min, max: yAxisCfg.max, interval: yAxisCfg.interval,
       axisLine: { show: false }, axisTick: { show: false },
       axisLabel: { color: P.axis, fontSize: 9, formatter: yAxisCfg.fmtTick, margin: 5 },
       splitLine: { lineStyle: { color: P.split } }
@@ -2532,7 +2558,7 @@ function renderChart(data) {
           // 虚线从圆点拉到数值文本末端下方（覆盖整段文字），数值悬浮在虚线上方（底部贴线）
           const gap = 5, pad = 5, total = gap + tw + pad;
           let dir = it.dir;
-          if (dir === 'left' && pt[0] - total < 2) dir = 'right';
+          if (dir === 'left' && pt[0] - total < pnlPlot.yLabW + 2) dir = 'right';
           else if (dir === 'right' && pt[0] + total > W - 2) dir = 'left';
           const sgn = dir === 'left' ? -1 : 1;
           const x0 = pt[0] + sgn * gap, x1 = pt[0] + sgn * (gap + tw + pad);
@@ -4505,7 +4531,7 @@ $('fileImport').addEventListener('change', e => {
   showData(p.data, p.extra, p.meta);
   // 走势图 / 瀑布图 / 行业图都要跟着视口一起 resize，否则旋转后画布宽于容器会溢出
   const resizeAll = () => {
-    if (state.chart) state.chart.resize();
+    if (state.chart) { state.chart.resize(); if (state.data) renderChart(state.data); }
     Object.keys(wfInst).forEach(k => { try { wfInst[k].resize(); } catch (e) {} });
     if (indInst) { try { indInst.resize(); } catch (e) {} }
     Object.keys(bucketInst).forEach(k => { try { bucketInst[k].resize(); } catch (e) {} });
@@ -5461,7 +5487,6 @@ $('fileImport').addEventListener('change', e => {
     ul.textContent = '';
     var hasList = st.list.length > 0;
     A('valEmpty').hidden = hasList;
-    A('valSource').hidden = !hasList;
     if (!hasList) { setAnaStatus('idle', '待添加'); return; }
     var frag = document.createDocumentFragment();
     st.list.forEach(function (item) {

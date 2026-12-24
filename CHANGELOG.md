@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.1.29 - 2026-12-24
+
+**分析 / 求值页 UI 收口 + 持仓走势铺满对齐、y 轴刻度移到左侧**
+
+- **分析页副标题与添加自选**：副标题改为「现价 · 无增长买入价 · 差值 · 点击查看详情」；「添加自选」由列表顶部整行虚线按钮改为**底部居中圆形悬浮键**（50×50 实心主色、白「+」22px，`position: fixed` 位于 Dock 上方 14px，`aria-label="添加自选"`），`#tabAnalysis` 底部留白 78px 避免遮住末张卡片。
+- **求值页副标题与来源行**：副标题改为「初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整」；移除下方「自选与分红取自『分析』页 · 24 档数据同源」说明（DOM `.val-source` / `#valSource`、JS 赋值、CSS 全清）。
+- **灰色副标题字号统一**：分析 / 求值两页共用同一规则——>360px 沿用 `--ink-fs-caption`（11px），≤360px 两页都降为 10px（`letter-spacing: 0`），320 宽一行完整不截断。
+- **未满一屏不可滚动**：`.app` 的 `min-height` 由 `100vh` 改为 `var(--ink-vvh, 100vh)`（沿用 `syncKb` 写入的真实可视高度），并移除 `body` 底部安全区 `padding-bottom`，消除移动浏览器大视口高度导致的可滚动余量。
+- **持仓走势铺满并对齐卡片、y 轴移到左侧**：`grid` 左右由 22 / 8 改为 0 / 0（整体与上方信息条 / 卡片内容左右边缘对齐），`yAxis.position` 由 `right` 改为 `left`（0/1K~4K 刻度列在左）；日期标签左对齐刻度，`pnlPlot` 自定义 `interval`（`i % step === 0 && i <= maxLast`）——步长按实测字宽 + 6px 计算、末位按 `W − 1 − yLabW − labW` 反推不越右缘；极值标注改为左伸避让左轴刻度列、右伸避让画布右缘。
+- **量宽与重绘**：`extTextWidth(label, fontSize, fontWeight)` 改用 2D canvas `measureText` 按绘制同款 `font` 简写现测（不缓存，避免 Web 字体加载前后的旧字宽）；`document.fonts.ready` 后重绘一次，`resizeAll` 在 `chart.resize()` 后重算日期标签间隔。
+- **测试与版本戳**：`tests/test-algorithm.js` 更新并新增 v1.1.29 断言（共 387 项，全过）；`build-apk.py` 1.1.29 / versionCode 34；README / docs/features / docs/packaging 同步。
+
 ## 1.1.28 - 2026-12-24
 
 **组合页布局与展示调整：更新明细移顶栏、今日 / 持有盈亏重排、走势图右轴整数刻度、新增调仓机会与最近调仓、极值标注去框改虚线**

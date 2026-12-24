@@ -189,7 +189,7 @@ ok(/x\.name === '未分类' \|\| x\.name === '未取到'\) \? C\[7\]/.test(html)
 ok(/const CAP_GROUPS = \['大盘股', '中盘股', '小盘股', '微盘股'\]/.test(html), '市值分析四档：大 / 中 / 小 / 微盘');
 ok(html.includes('RPT_F10_ORG_BASICINFO') && html.includes('ORG_FORM'), '企业性质取东方财富 F10 的 ORG_FORM');
 ok(html.includes('const totalMv = +f[45]'), '总市值取腾讯行情第 45 字段');
-ok(/grid: \[\{ left: 22, right: 8, top: 40, bottom: 18, containLabel: true \}\]/.test(html), '走势图左 22（首日期标签留白）/ 右 8 自适应 y 轴标签；顶 40 给最高标注留空、底 18 收紧');
+ok(/grid: \[\{ left: 0, right: 0, top: 40, bottom: 18, containLabel: true \}\]/.test(html), '走势图栅格左右 0（与卡片内容左右边缘对齐；y 轴在左由 containLabel 让列）；顶 40 给最高标注留空、底 18 收紧');
 ok(!/grid: \[\{ left: 54, right: 14/.test(html), '旧的大留白栅格已移除');
 ok(/renderEnterprise\(data\);/.test(html) && /renderMarketCap\(data\);/.test(html), '两卡随持仓数据一起重绘');
 ok(/EXTRA_CARDS = \[[^\]]*'entCard', 'mcapCard'\]/.test(html), '空态与切页时和瀑布·行业卡同批显隐');
@@ -356,7 +356,7 @@ ok(html.includes("document.body.classList.add('page-combo')") && html.includes("
 
 // ---- 13. v1.1.17 价值千金表：列表无增长买入价 + 弹窗十年股息回本 ----
 console.log('\n[13] 价值千金表（无增长买入价 + 弹窗明细）');
-ok(html.includes('<!-- build v1.1.28 -->'), '页面 build 注释为 v1.1.28');
+ok(html.includes('<!-- build v1.1.29 -->'), '页面 build 注释为 v1.1.29');
 ok(html.includes('V_RZERO = Math.pow(2, 0.1) - 1') && /V_RFIVE = 0\.06/.test(html), '常数：零增长回本股息率 7.177%（2^(1/10)−1）、5% 增速口径 6%');
 ok(html.includes("DIV_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'") && html.includes('reportName=RPT_SHAREBONUS_DET') && html.includes('&callback='), '分红数据：东财 RPT_SHAREBONUS_DET（datacenter-web JSONP，与成本股息率同通道）');
 ok(html.includes("REPORT_DATE>='\" + DIV_SINCE + \"'") && html.includes('(PRETAX_BONUS_RMB>0)') && html.includes("DIV_SINCE = '2018-01-01'"), '分红查询：每股派息 > 0 且 2018 年起（控制单批条数）');
@@ -394,9 +394,9 @@ ok(/\.ana-row-name\{[^}]*font-size:16px;line-height:22px;font-weight:700/.test(h
 ok(/@media \(max-width:360px\)\{\n  \.ana-row\{column-gap:8px;padding-left:12px;padding-right:12px\}\n  \.ana-row-diff\{font-size:16px\}\n  \.ana-row-price,\.ana-row-buy-num\{font-size:14px\}/.test(html), '≤360px 降一档字号（差值 16px、数值 14px）');
 ok(/\.ana-row-diff\[data-sign="pos"\]\{color:var\(--ink-danger-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="neg"\]\{color:var\(--ink-success-ink\)\}/.test(html) && /\.ana-row-diff\{[^}]*color:var\(--ink-text-tertiary\)\}/.test(html), '差值着色：正红（高于买入价）/ 负绿 / 零与无分红灰');
 ok(html.includes("item.name + '，现价 ' + priceText(item.code) + '，无增长买入价 ' + buyText(item.code) + '，差值 ' + diffInfo(item.code).t"), '无障碍标签含现价、无增长买入价与差值%');
-ok(html.includes('>现价 · 无增长买入价 · 差值，点击看估值<') && html.includes('<!-- build v1.1.28 -->'), '说明行与版本戳 1.1.28');
+ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.1.29 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
 ok(!html.includes("A('anaCols')"), '脚本不再引用已移除的表头节点');
-ok(html.indexOf('id="anaAddBtn"') < html.indexOf('id="anaRows"') && /#tabAnalysis \.ana-add\{[^}]*height:44px;margin:0 0 8px;padding:0;border:1px dashed var\(--ink-primary-soft-line\)/.test(html), '「添加自选」回到列表顶部，虚线浅底 44px');
+ok(html.indexOf('id="anaRows"') < html.indexOf('id="anaAddBtn"') && /#tabAnalysis \.ana-add\{[^}]*position:fixed;left:50%;bottom:calc\(70px \+ var\(--sab, 0px\)\);transform:translateX\(-50%\)[^}]*width:50px;height:50px[^}]*border-radius:var\(--ink-r-full\);background:var\(--ink-primary\);color:var\(--ink-on-primary\)/.test(html) && !html.includes('border:1px dashed var(--ink-primary-soft-line)'), '「添加自选」改底部居中圆形悬浮键（50×50 实心主色、圆角 full、Dock 上方 14px）');
 
 
 
@@ -509,8 +509,8 @@ ok(html.includes("var valAll = A('anaDValAll'), derived = valAll.querySelectorAl
 // ---- 19. v1.1.24 求值页（股息定投中枢）：四格 Dock + 两行卡片 + 求值弹窗 + 选档弹窗 + 解锁规则 ----
 console.log('\n[19] v1.1.24 股息定投中枢（求值页 / 选档弹窗 / 解锁规则）');
 ok(html.includes('id="tabValuation"') && /<section id="tabValuation" role="tabpanel" aria-labelledby="dkVal" hidden>/.test(html), '求值页 section 存在且默认隐藏');
-ok(html.includes('id="valRows"') && html.includes('id="valEmpty"') && html.includes('id="valSource"') && !html.includes('id="valAddBtn"'), '求值页含列表 / 空态 / 来源说明，不放添加自选按钮（沿用分析页自选）');
-ok(html.includes('初始成本 · 定投次数 · 预估成本，点击调整') && html.includes('自选与分红取自「分析」页 · 24 档数据同源'), '求值页说明行与来源文案');
+ok(html.includes('id="valRows"') && html.includes('id="valEmpty"') && !html.includes('id="valSource"') && !html.includes('id="valAddBtn"'), '求值页含列表 / 空态（v1.1.29 移除来源说明），不放添加自选按钮（沿用分析页自选）');
+ok(html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整') && !html.includes('自选与分红取自「分析」页 · 24 档数据同源') && !html.includes('.val-source'), '求值页说明行改「· 分析同源 · 点击调整」，下方来源说明行移除（HTML / CSS / JS 全清）');
 ok(html.includes('id="valMask"') && html.includes('id="valSheet"') && html.includes('id="valTiers"') && html.includes('id="valSave"') && html.includes('定投区间 · 读取分析页 24 档'), '求值弹窗（区间选择 + 定投档位 + 保存）存在');
 ok(html.includes('id="valPickMask"') && html.includes('id="valPickSheet"') && html.includes('id="valPickList"') && html.includes('24 档 · 1.0%~12.5% · 每 0.5% 一档'), '选档弹窗（24 档滚动列表）存在');
 ok(html.includes('起始档买入价即初始成本 · 现价到达档位价（最多高出 1%）才解锁填写'), '解锁说明文案（现价到达档位价，最多高出 1%）');
@@ -597,7 +597,7 @@ ok(html.includes('<div class="ms-item"><div class="ms-label">持有回撤</div><
 ok(!html.includes('function maxDrawdown(') && html.includes('function holdDrawdown(data) {') && html.includes('function pnlSeries(data) {'), '移除 maxDrawdown（净值跌幅%），新增 holdDrawdown / pnlSeries');
 ok(html.includes('dEl.innerHTML = `<span class="${hd.diff > 0 ? \'green\' : \'\'}">${hd.diff > 0 ? \'-\' : \'\'}${fmt(hd.diff)}</span>`;') && html.includes('dEl.title = `较高点盈利 ${fmt(hd.peak)} 元（${hd.peakDate}）回落 ${fmt(hd.diff)} 元；当前累计盈亏 ${signed(hd.cur)} 元（${hd.curDate}）`;'), '持有回撤显示金额差值（-x.xx 绿色），title 带最高点/当前盈亏明细');
 ok(!html.includes('markPoint') && html.includes("name: '__ext', type: 'custom'") && html.includes('renderItem: (params, api) => {'), '走势图极值改用 custom 系列 __ext（移除 markPoint 胶囊）');
-ok(html.includes('const extMarks = [];') && html.includes("extMarks.push({ name: '最高', date: dates[hiI], v: pnl[hiI][3], color: P.up, dir: 'left' });") && html.includes("extMarks.push({ name: '最低', date: dates[loI], v: pnl[loI][2], color: P.down, dir: 'right' });") && html.includes('function extTextWidth(label) {'), '最高/最低标注仅在有数据时生成，取盘中最高/最低与 palette 配色；extTextWidth 实测宽');
+ok(html.includes('const extMarks = [];') && html.includes("extMarks.push({ name: '最高', date: dates[hiI], v: pnl[hiI][3], color: P.up, dir: 'left' });") && html.includes("extMarks.push({ name: '最低', date: dates[loI], v: pnl[loI][2], color: P.down, dir: 'right' });") && html.includes('function extTextWidth(label, fontSize, fontWeight) {'), '最高/最低标注仅在有数据时生成，取盘中最高/最低与 palette 配色；extTextWidth 支持字号/字重实测宽');
 ok(html.includes("const gap = 5, pad = 5, total = gap + tw + pad;") && html.includes("lineDash: [3, 2]") && html.includes("textVerticalAlign: 'bottom'"), '虚线从圆点延伸到数值文本末端下方（gap/pad 5px），文字底部贴线悬浮在虚线上方');
 
 const pnlFn = (() => { const i = html.indexOf('function pnlSeries(data) {'); const j = html.indexOf('\n}', i); return html.slice(i, j + 2); })();
@@ -641,11 +641,12 @@ ok(html.includes("EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbRecen
 ok(html.includes('<span class="rb-meta">TOP6</span>') && html.includes('<span class="rb-meta">近 6 笔</span>')
    && html.includes('id="rbOppList"') && html.includes('id="rbRecentList"') && html.includes('renderRebalance(data);'),
    '调仓机会 TOP6 / 最近调仓 近 6 笔卡片与 renderExtra 调用');
-ok(html.includes("position: 'right', min: yAxisCfg.min, max: yAxisCfg.max, interval: yAxisCfg.interval")
+ok(html.includes("position: 'left', min: yAxisCfg.min, max: yAxisCfg.max, interval: yAxisCfg.interval")
+   && !html.includes("position: 'right', min: yAxisCfg.min")
    && html.includes('formatter: yAxisCfg.fmtTick')
    && html.includes("const unitTag = unit === 10000 ? 'W' : unit === 1000 ? 'K' : '';")
    && html.includes("if (Math.round(v) === 0) return '0';"),
-   'y 轴移到右侧：步长 1/2/5×10ⁿ，刻度取整 K / W，0 显示 0');
+   'y 轴在左侧（v1.1.29 由右侧左移）：步长 1/2/5×10ⁿ，刻度取整 K / W，0 显示 0');
 const yFn = (() => { const i = html.indexOf('const yAxisCfg = (() => {'); const j = html.indexOf('})();', i); return html.slice(i, j + 5).replace('const yAxisCfg =', 'globalThis._y ='); })();
 function yRun(pnl) { const ctx = {}; vm.createContext(ctx); vm.runInContext('const pnl = ' + JSON.stringify(pnl) + ';\n' + yFn, ctx); return ctx._y; }
 const y1 = yRun([[0, 600, 500, 800], [0, 1400, 700, 1500]]);
@@ -661,10 +662,9 @@ ok(html.includes('if (!pnl.length) { lo = 0; hi = 1; }'), '空数据 y 轴范围
 ok(html.includes("const gap = 5, pad = 5, total = gap + tw + pad;")
    && html.includes("const x0 = pt[0] + sgn * gap, x1 = pt[0] + sgn * (gap + tw + pad);")
    && html.includes("const tx = pt[0] + sgn * gap")
-   && html.includes("if (dir === 'left' && pt[0] - total < 2) dir = 'right';"),
-   '虚线从圆点 5px 拉到文字末端下方再外延 5px，文字起点距圆点 5px；贴边自动翻转');
-ok(html.includes("new echarts.graphic.Text({ style: { text: label, fontSize: 10, fontWeight: 700, fontFamily: CHART_FONT } })"),
-   '虚线长度按 zrender 实测文字宽（echarts.graphic.Text）自适应');
+   && html.includes("if (dir === 'left' && pt[0] - total < pnlPlot.yLabW + 2) dir = 'right';")
+   && html.includes("else if (dir === 'right' && pt[0] + total > W - 2) dir = 'left';"),
+   '虚线从圆点 5px 拉到文字末端下方再外延 5px，文字起点距圆点 5px；左伸避让左轴刻度列、右伸避让画布右缘');
 ok(html.includes('function currentTrades() {') && html.includes('function rebalanceEvents(trades) {') && html.includes('function renderRebalance(data) {')
    && html.includes('const rbQuoteCache = {};') && html.includes('const rbQuoteTried = new Set();'),
    '调仓渲染器：currentTrades / rebalanceEvents / renderRebalance / 行情缓存与去重请求');
@@ -704,6 +704,41 @@ ok(RBX.rbFmtAmt(9999) === '9,999' && RBX.rbFmtAmt(10000) === '1.0万' && RBX.rbF
    'rbFmtAmt：千分位整数 / ≥1 万 x.x万（取绝对值）', [RBX.rbFmtAmt(9999), RBX.rbFmtAmt(10000), RBX.rbFmtAmt(-86700)]);
 ok(RBX.rbPct(2.23) === '+2.23%' && RBX.rbPct(-1.26) === '1.26%' && RBX.rbPct(0) === '0.00%',
    'rbPct：涨带 +，跌不带符号（文案已写「下跌」），持平 0.00%', [RBX.rbPct(2.23), RBX.rbPct(-1.26), RBX.rbPct(0)]);
+
+
+// ---- 23. v1.1.29 分析/求值页 UI 收口 + 持仓走势铺满与 y 轴左移 ----
+console.log('\n[23] v1.1.29 分析/求值页 · 圆形添加键 · 副标题 · 不可滚动 · 走势图 y 轴左移');
+ok(html.includes('<!-- build v1.1.29 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
+   && html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整'),
+   '副标题：分析页「· 点击查看详情」、求值页「· 分析同源 · 点击调整」');
+ok(html.includes('id="anaAddBtn"') && html.includes('aria-label="添加自选"')
+   && html.includes('.ana-add svg{width:22px;height:22px;flex:none;display:block}')
+   && html.includes('z-index:40') && html.includes('#tabAnalysis{padding:10px 10px 78px}')
+   && html.includes('@media (min-width:840px){#tabAnalysis{padding:14px 18px 78px}}'),
+   '圆形添加键：固定悬浮（z-index 40）、图标 22px、列表底部留白 78px 不被遮');
+ok(!html.includes("A('valSource')") && !html.includes('id="valSource"') && !html.includes('.val-source{'),
+   '求值页来源说明行：DOM / JS / CSS 全部移除');
+ok(html.includes('@media (max-width:360px){#tabAnalysis .ana-sub,#tabValuation .ana-sub{font-size:10px;letter-spacing:0}}')
+   && !html.includes('@media (max-width:360px){#tabValuation .ana-sub{font-size:10px;letter-spacing:0}}'),
+   '≤360px 两页灰色副标题同一规则 10px（字号统一取求值页）');
+ok(html.includes('.app { max-width: 760px; margin: 0 auto; min-height: var(--ink-vvh, 100vh); background: var(--bg); padding-bottom: 20px; }')
+   && !html.includes('padding-bottom: var(--sab, 0px);'),
+   '不满一屏不可滚动：.app 高度取真实可视高度 --ink-vvh，移除 body 底部安全区 padding');
+ok(html.includes("grid: [{ left: 0, right: 0, top: 40, bottom: 18, containLabel: true }],")
+   && html.includes("yAxis: {\n      scale: true, position: 'left', min: yAxisCfg.min"),
+   '持仓走势：grid 左右 0 与卡片内容对齐、y 轴刻度移到左侧');
+ok(html.includes('const pnlPlot = (() => {') && html.includes("extTextWidth(yAxisCfg.fmtTick(v), 9, 'normal')")
+   && html.includes('Math.floor(maxLast / step) * step')
+   && html.includes("axisLabel: { color: P.axis, fontSize: 9, align: 'left', interval: function (i) { return i % pnlPlot.step === 0 && i <= pnlPlot.maxLast; }, hideOverlap: true },"),
+   '日期标签左对齐刻度：间隔按实测字宽、末个不越右缘（自定义 interval 函数，计入左侧 y 轴占位）');
+ok(html.includes("const _twCtx = document.createElement('canvas').getContext('2d');")
+   && html.includes("_twCtx.font = 'normal ' + fontWeight + ' ' + fontSize + 'px ' + CHART_FONT;")
+   && html.includes('return _twCtx.measureText(label).width;') && !html.includes('_extWCache'),
+   'extTextWidth 改用 2D canvas measureText 现测（不缓存，避免字体加载前后的旧字宽）');
+ok(html.includes('if (!state.fontRerender && document.fonts && document.fonts.ready)')
+   && html.includes('document.fonts.ready.then(function () { try { if (state.chart && state.data) renderChart(state.data); } catch (e) {} });')
+   && html.includes('if (state.chart) { state.chart.resize(); if (state.data) renderChart(state.data); }'),
+   'Web 字体就绪后重绘一次 + resize 后重算日期标签间隔');
 
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);
