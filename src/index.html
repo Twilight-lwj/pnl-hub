@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.2.0 -->
+<!-- build v1.2.1 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1343,6 +1343,40 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .k-headpnl b { font-weight: inherit; }
+</style>
+<style>
+  /* ===== v1.2.1 分析页自选卡片左滑删除 ===== */
+  .ana-item { position: relative; overflow: hidden; border-radius: var(--ink-r-lg); }
+  .ana-item > .ana-row {
+    position: relative; z-index: 1; touch-action: pan-y;
+    -webkit-user-select: none; user-select: none;
+    transition: transform .22s var(--ink-ease), background-color var(--ink-mo-press) linear;
+  }
+  .ana-item.swiping > .ana-row { transition: none; }
+  .ana-item.open > .ana-row { transform: translateX(-72px); }
+  .ana-item > .ana-del {
+    position: absolute; top: 4px; right: 2px; bottom: 4px; z-index: 0;
+    display: flex; align-items: center; justify-content: center;
+    width: 60px; padding: 0; border: 0; border-radius: 12px;
+    background: var(--ink-danger); color: #fff;
+    font-family: var(--ink-font-interface); font-size: 14px; line-height: 20px;
+    font-weight: 700; letter-spacing: .02em; cursor: pointer;
+    opacity: 0; transform: scale(.88);
+    transition: transform .2s var(--ink-ease), opacity .16s linear;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ana-item.swiping > .ana-del { opacity: 1; transform: none; transition: none; }
+  .ana-item.open > .ana-del { opacity: 1; transform: none; }
+  body.dark .ana-item > .ana-del { color: #141414; }
+  .ana-item > .ana-del:active { filter: brightness(.92); }
+  /* ===== v1.2.1 求值：手动填写初始成本后数值文本高亮（未填写 --） ===== */
+  .val-input::placeholder { color: var(--ink-text-tertiary); font-weight: 400; opacity: 1; }
+  .val-row-num.is-manual, .ana-tile-v.is-manual {
+    color: var(--ink-primary-ink);
+    background: var(--ink-primary-soft);
+    border-radius: 6px;
+    padding: 0 5px;
+  }
 </style>
 </head>
 <body>
@@ -4857,6 +4891,7 @@ $('fileImport').addEventListener('change', e => {
   function renderList() {
     var ul = A('anaRows');
     var has = st.list.length > 0;
+    closeSwipe();
     ul.textContent = '';
     A('anaListCard').hidden = !has;
     A('anaEmpty').hidden = has;
@@ -4865,6 +4900,7 @@ $('fileImport').addEventListener('change', e => {
     var frag = document.createDocumentFragment();
     st.list.forEach(function (item) {
       var li = document.createElement('li');
+      li.className = 'ana-item';
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ana-row';
@@ -4891,10 +4927,116 @@ $('fileImport').addEventListener('change', e => {
       var kvDiff = kv('差值', 'ana-kv-diff', 'ana-row-diff', '');
       setDiff(kvDiff.v, item.code);
       btn.appendChild(nm); btn.appendChild(kvPx.w); btn.appendChild(kvBuy.w); btn.appendChild(kvDiff.w);
-      li.appendChild(btn); frag.appendChild(li);
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'ana-del';
+      del.dataset.code = item.code;
+      del.tabIndex = -1;
+      del.setAttribute('aria-hidden', 'true');
+      del.setAttribute('aria-label', '删除 ' + item.name + ' 自选');
+      del.textContent = '删除';
+      li.appendChild(btn); li.appendChild(del); frag.appendChild(li);
     });
     ul.appendChild(frag);
   }
+  /* ---------- v1.2.1 自选卡片左滑显示删除键 ---------- */
+  var DELETE_W = 72;
+  var swipe = { item: null, row: null, pid: null, startX: 0, startY: 0, base: 0, dx: 0, horiz: false, justSwiped: 0 };
+  function setSwipeOpen(item, open) {
+    if (!item) return;
+    item.classList.toggle('open', !!open);
+    item.classList.remove('swiping');
+    var row = item.querySelector('.ana-row');
+    if (row) row.style.transform = '';
+    var del = item.querySelector('.ana-del');
+    if (del) {
+      del.tabIndex = open ? 0 : -1;
+      if (open) del.removeAttribute('aria-hidden'); else del.setAttribute('aria-hidden', 'true');
+    }
+  }
+  function closeSwipe(except) {
+    var open = A('anaRows') ? A('anaRows').querySelectorAll('.ana-item.open') : [];
+    Array.prototype.forEach.call(open, function (it) { if (it !== except) setSwipeOpen(it, false); });
+  }
+  function cancelSwipeGesture() {
+    if (!swipe.item) return;
+    swipe.item.classList.remove('swiping');
+    if (swipe.row) swipe.row.style.transform = '';
+    swipe.item = null; swipe.row = null; swipe.pid = null; swipe.horiz = false; swipe.dx = 0;
+  }
+  function removeWatch(code) {
+    var idx = -1, name = '';
+    for (var i = 0; i < st.list.length; i++) {
+      if (st.list[i].code === code) { idx = i; name = st.list[i].name; break; }
+    }
+    if (idx < 0) return;
+    st.list.splice(idx, 1);
+    saveWatch();
+    closeSwipe();
+    if (st.detail && st.detail.code === code) closeDetail();
+    renderList();
+    if (typeof renderValList === 'function') renderValList();
+    toast('已删除：' + name);
+  }
+  function bindSwipe() {
+    var ul = A('anaRows');
+    if (!ul) return;
+    ul.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      var row = e.target.closest ? e.target.closest('.ana-row') : null;
+      if (!row) return;
+      if (Date.now() - swipe.justSwiped < 400) return;
+      var item = row.parentNode;
+      if (!item || !item.classList.contains('ana-item')) return;
+      closeSwipe(item);
+      swipe.item = item; swipe.row = row; swipe.pid = e.pointerId;
+      swipe.startX = e.clientX; swipe.startY = e.clientY;
+      swipe.base = item.classList.contains('open') ? -DELETE_W : 0;
+      swipe.dx = swipe.base; swipe.horiz = false;
+      item.classList.add('swiping');
+      row.style.transform = 'translateX(' + swipe.base + 'px)';
+    });
+    document.addEventListener('pointermove', function (e) {
+      if (!swipe.item || (swipe.pid !== null && e.pointerId !== swipe.pid)) return;
+      var dx = e.clientX - swipe.startX, dy = e.clientY - swipe.startY;
+      if (!swipe.horiz) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) {
+          if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) cancelSwipeGesture();
+          return;
+        }
+        if (dx > 0 && swipe.base === 0) { cancelSwipeGesture(); return; }
+        swipe.horiz = true;
+        try { swipe.row.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      if (e.cancelable) e.preventDefault();
+      var pos = Math.max(-DELETE_W, Math.min(0, swipe.base + dx));
+      swipe.row.style.transform = 'translateX(' + pos + 'px)';
+      swipe.dx = pos;
+    }, { passive: false });
+    function finishSwipe(e) {
+      if (!swipe.item || (e && swipe.pid !== null && e.pointerId !== swipe.pid)) return;
+      var item = swipe.item, horiz = swipe.horiz, pos = swipe.dx, wasOpen = swipe.base !== 0;
+      if (horiz) {
+        setSwipeOpen(item, pos <= -DELETE_W / 2);
+        swipe.justSwiped = Date.now();
+      } else {
+        setSwipeOpen(item, false);
+        if (wasOpen) swipe.justSwiped = Date.now();
+      }
+      swipe.item = null; swipe.row = null; swipe.pid = null; swipe.horiz = false; swipe.dx = 0;
+    }
+    document.addEventListener('pointerup', finishSwipe);
+    document.addEventListener('pointercancel', function (e) {
+      if (!swipe.item || (swipe.pid !== null && e.pointerId !== swipe.pid)) return;
+      cancelSwipeGesture();
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (swipe.item) return;
+      var it = e.target.closest ? e.target.closest('.ana-item') : null;
+      if (!it) closeSwipe();
+    });
+  }
+
   function applyPrices() {
     var nodes = A('anaRows').querySelectorAll('.ana-row');
     Array.prototype.forEach.call(nodes, function (btn) {
@@ -5374,9 +5516,15 @@ $('fileImport').addEventListener('change', e => {
   /* ---------- 事件绑定 ---------- */
   A('anaAddBtn').addEventListener('click', openAdd);
   A('anaRows').addEventListener('click', function (e) {
+    var del = e.target.closest ? e.target.closest('.ana-del') : null;
+    if (del && del.dataset.code) { removeWatch(del.dataset.code); return; }
+    if (Date.now() - swipe.justSwiped < 400) return;
+    var item = e.target.closest ? e.target.closest('.ana-item') : null;
+    if (item && item.classList.contains('open')) { setSwipeOpen(item, false); return; }
     var b = e.target.closest ? e.target.closest('.ana-row') : null;
     if (b && b.dataset.code) openDetail(b.dataset.code);
   });
+  bindSwipe();
   A('anaAddClose').addEventListener('click', closeAdd);
   A('anaDClose').addEventListener('click', closeDetail);
   A('anaDRefresh').addEventListener('click', manualDetailRefresh);
@@ -5477,13 +5625,18 @@ $('fileImport').addEventListener('change', e => {
       var v = (t.on && cfg.over[k] != null) ? cfg.over[k] : valTierTheo(r.dps, k);
       ks.push(k); prices.push(v); sum += v;
     }
-    var init = prices[0], corrected = 0;
+    /* v1.2.1：初始成本以手动填写的起始档买入价为准；未填写 init = null（界面显示 --） */
+    var startOn = valTierState(r.price, r.dps, cfg.s).on;
+    var hasInit = !!(startOn && cfg.over[cfg.s] != null);
+    var init = hasInit ? cfg.over[cfg.s] : null;
+    var corrected = 0;
     for (i = 0; i < ks.length; i++) {
       var kk = ks[i];
       if (valTierState(r.price, r.dps, kk).on && cfg.over[kk] != null &&
           Math.abs(cfg.over[kk] - valTierTheo(r.dps, kk)) > 0.005) corrected++;
     }
-    return { ks: ks, prices: prices, init: init, yld: r.dps / init * 100,
+    return { ks: ks, prices: prices, init: init, initTheo: prices[0], hasInit: hasInit,
+             yld: hasInit ? (r.dps / init * 100) : null,
              est: sum / prices.length, count: prices.length, corrected: corrected,
              dps: r.dps, price: r.price, y: r.y };
   }
@@ -5512,11 +5665,11 @@ $('fileImport').addEventListener('change', e => {
     var frag = document.createDocumentFragment();
     st.list.forEach(function (item) {
       var c = valCalc(item.code), has = !!c;
-      var initTxt = has ? fmt2(c.init) : '—';
+      var initTxt = has ? (c.init != null ? fmt2(c.init) : '--') : '—';
       var countTxt = has ? (c.count + ' 次') : '—';
       var estTxt = has ? fmt2(c.est) : '—';
       var aria = has
-        ? item.name + '，初始成本 ' + initTxt + '，定投 ' + c.count + ' 次，预估成本 ' + estTxt + '，点击调整定投区间'
+        ? item.name + '，初始成本 ' + (c.init != null ? initTxt : '未填写') + '，定投 ' + c.count + ' 次，预估成本 ' + estTxt + '，点击调整定投区间'
         : item.name + '，暂无行情或分红数据，暂无法求值';
       var li = document.createElement('li');
       var btn = document.createElement('button');
@@ -5528,7 +5681,9 @@ $('fileImport').addEventListener('change', e => {
       var nm = document.createElement('span'); nm.className = 'val-row-name'; nm.textContent = item.name;
       btn.appendChild(nm);
       btn.appendChild(valKv('定投次数', 'val-kv-count', 'val-count-num', countTxt));
-      btn.appendChild(valKv('初始成本', 'val-kv-init', 'val-row-num', initTxt));
+      var kvInit = valKv('初始成本', 'val-kv-init', 'val-row-num', initTxt);
+      if (has && c.init != null) { var kvInitVal = kvInit.querySelector('.val-row-num'); if (kvInitVal) kvInitVal.classList.add('is-manual'); }
+      btn.appendChild(kvInit);
       btn.appendChild(valKv('预估成本', 'val-kv-est', 'val-row-num val-est-num', estTxt));
       li.appendChild(btn); frag.appendChild(li);
     });
@@ -5594,7 +5749,7 @@ $('fileImport').addEventListener('change', e => {
 
   /* 定投档位：每档 股息率+起始/结束标签 ｜ 档位价 ｜ 实际买入价（已解锁可改）/ 未解锁只读 */
   function renderValTiers() {
-    var code = openValCode, r = valRaw(code), c = valCalc(code);
+    var code = openValCode, r = valRaw(code), c = valCalc(code), cfg = valCfgOf(code);
     var ol = A('valTiers');
     ol.textContent = '';
     if (!c) return;
@@ -5623,7 +5778,12 @@ $('fileImport').addEventListener('change', e => {
         inp.setAttribute('autocomplete', 'off');
         inp.setAttribute('spellcheck', 'false');
         inp.dataset.k = String(k); inp.value = fmt2(v);
-        inp.setAttribute('aria-label', yTxt + ' 档实际买入价' + (t.kind === 'near' ? '（现价高出档位价，1% 内已解锁）' : ''));
+        var isInit = (k === cfg.s);
+        if (isInit) {
+          inp.dataset.init = '1';
+          if (cfg.over[k] == null) { inp.value = ''; inp.placeholder = '--'; diff = false; }
+        }
+        inp.setAttribute('aria-label', (isInit ? yTxt + ' 档实际买入价（初始成本）' : yTxt + ' 档实际买入价') + (t.kind === 'near' ? '（现价高出档位价，1% 内已解锁）' : ''));
         if (diff) inp.dataset.diff = '1';
         li.appendChild(inp);
       } else {
@@ -5643,13 +5803,30 @@ $('fileImport').addEventListener('change', e => {
     ol.appendChild(frag);
   }
 
+  /* 头部两卡：初始成本未填写显示 --；手动填写后加 .is-manual 高亮 */
+  function paintValHead(c, bad) {
+    if (!c) return;
+    var hasInit = (c.init != null);
+    var dInit = A('valDInit');
+    if (bad || !hasInit) {
+      dInit.textContent = '--';
+      dInit.classList.remove('is-manual');
+    } else {
+      dInit.textContent = fmt2(c.init);
+      dInit.classList.add('is-manual');
+    }
+    A('valDInitSub').textContent = bad
+      ? '起始档 ' + valFmtY(c.ks[0]) + ' 买入价无效'
+      : (hasInit ? '起始档 ' + valFmtY(c.ks[0]) + ' · 手动输入' : '起始档 ' + valFmtY(c.ks[0]) + ' · 未填写');
+    A('valDYield').textContent = (bad || !hasInit) ? '--' : c.yld.toFixed(2) + '%';
+    A('valDYieldSub').textContent = bad
+      ? '请填写有效的初始成本'
+      : (hasInit ? fmt2(c.dps) + ' 元 ÷ ' + fmt2(c.init) : '请填写初始成本');
+  }
   function renderValSheet() {
     var code = openValCode, c = valCalc(code), cfg = valCfgOf(code);
     if (!c || !cfg) return;
-    A('valDInit').textContent = fmt2(c.init);
-    A('valDInitSub').textContent = '起始档 ' + valFmtY(c.ks[0]);
-    A('valDYield').textContent = c.yld.toFixed(2) + '%';
-    A('valDYieldSub').textContent = fmt2(c.dps) + ' 元 ÷ ' + fmt2(c.init);
+    paintValHead(c, false);
     A('valStartTxt').textContent = valFmtY(cfg.s);
     A('valEndTxt').textContent = valFmtY(cfg.e);
     A('valRangeSum').textContent = '区间 ' + valFmtY(cfg.s) + ' ~ ' + valFmtY(cfg.e) + ' · 共 ' + c.count + ' 档 → 定投 ' + c.count + ' 次';
@@ -5664,10 +5841,7 @@ $('fileImport').addEventListener('change', e => {
     var inputs = A('valTiers').querySelectorAll('.val-input');
     var bad = false, i;
     for (i = 0; i < inputs.length; i++) if (inputs[i].dataset.invalid === '1') bad = true;
-    A('valDInit').textContent = bad ? '—' : fmt2(c.init);
-    A('valDInitSub').textContent = bad ? '起始档 ' + valFmtY(c.ks[0]) + ' 买入价无效' : '起始档 ' + valFmtY(c.ks[0]);
-    A('valDYield').textContent = bad ? '—' : c.yld.toFixed(2) + '%';
-    A('valDYieldSub').textContent = bad ? '请填写有效的初始成本' : (fmt2(c.dps) + ' 元 ÷ ' + fmt2(c.init));
+    paintValHead(c, bad);
     A('valStartTxt').textContent = valFmtY(cfg.s);
     A('valEndTxt').textContent = valFmtY(cfg.e);
     A('valRangeSum').textContent = '区间 ' + valFmtY(cfg.s) + ' ~ ' + valFmtY(cfg.e) + ' · 共 ' + c.count + ' 档 → 定投 ' + c.count + ' 次';
@@ -5753,7 +5927,11 @@ $('fileImport').addEventListener('change', e => {
       inp.value = inp.value.replace(/[^0-9.]/g, '');
       raw = inp.value.trim(); v = Number(raw);
     }
-    if (raw === '' || !isFinite(v) || v <= 0) {
+    if (raw === '') {
+      inp.removeAttribute('data-diff');
+      if (k === cfg.s) { inp.removeAttribute('data-invalid'); delete cfg.over[k]; }
+      else inp.dataset.invalid = '1';
+    } else if (!isFinite(v) || v <= 0) {
       inp.dataset.invalid = '1'; inp.removeAttribute('data-diff');
     } else {
       inp.removeAttribute('data-invalid');
@@ -5770,6 +5948,14 @@ $('fileImport').addEventListener('change', e => {
     if (!cfg) return;
     var k = Number(inp.dataset.k), v = Number(inp.value.trim());
     if (inp.value.trim() === '' || !isFinite(v) || v <= 0) {
+      if (k === cfg.s) {
+        inp.value = '';
+        inp.removeAttribute('data-invalid');
+        inp.removeAttribute('data-diff');
+        delete cfg.over[k];
+        refreshValComputed();
+        return;
+      }
       inp.value = fmt2(valTierPrice(code, k));
       inp.removeAttribute('data-invalid');
       if (Math.abs(valTierPrice(code, k) - valTierTheo(r.dps, k)) > 0.005) inp.dataset.diff = '1'; else inp.removeAttribute('data-diff');
@@ -5791,7 +5977,8 @@ $('fileImport').addEventListener('change', e => {
       if (inputs[i].value.trim() !== '' && isFinite(v) && v > 0) cfg.over[k] = round2(v);
       else {
         inputs[i].removeAttribute('data-invalid');
-        inputs[i].value = fmt2(valTierPrice(code, k));
+        if (k === cfg.s) { delete cfg.over[k]; inputs[i].value = ''; }
+        else inputs[i].value = fmt2(valTierPrice(code, k));
       }
     }
     /* 未解锁档不保留校正值 */

@@ -356,7 +356,7 @@ ok(html.includes("document.body.classList.add('page-combo')") && html.includes("
 
 // ---- 13. v1.1.17 价值千金表：列表无增长买入价 + 弹窗十年股息回本 ----
 console.log('\n[13] 价值千金表（无增长买入价 + 弹窗明细）');
-ok(html.includes('<!-- build v1.2.0 -->'), '页面 build 注释为 v1.2.0');
+ok(html.includes('<!-- build v1.2.1 -->'), '页面 build 注释为 v1.2.1');
 ok(html.includes('V_RZERO = Math.pow(2, 0.1) - 1') && /V_RFIVE = 0\.06/.test(html), '常数：零增长回本股息率 7.177%（2^(1/10)−1）、5% 增速口径 6%');
 ok(html.includes("DIV_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'") && html.includes('reportName=RPT_SHAREBONUS_DET') && html.includes('&callback='), '分红数据：东财 RPT_SHAREBONUS_DET（datacenter-web JSONP，与成本股息率同通道）');
 ok(html.includes("REPORT_DATE>='\" + DIV_SINCE + \"'") && html.includes('(PRETAX_BONUS_RMB>0)') && html.includes("DIV_SINCE = '2018-01-01'"), '分红查询：每股派息 > 0 且 2018 年起（控制单批条数）');
@@ -394,7 +394,7 @@ ok(/\.ana-row-name\{[^}]*font-size:16px;line-height:22px;font-weight:700/.test(h
 ok(/@media \(max-width:360px\)\{\n  \.ana-row\{column-gap:8px;padding-left:12px;padding-right:12px\}\n  \.ana-row-diff\{font-size:16px\}\n  \.ana-row-price,\.ana-row-buy-num\{font-size:14px\}/.test(html), '≤360px 降一档字号（差值 16px、数值 14px）');
 ok(/\.ana-row-diff\[data-sign="pos"\]\{color:var\(--ink-danger-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="neg"\]\{color:var\(--ink-success-ink\)\}/.test(html) && /\.ana-row-diff\{[^}]*color:var\(--ink-text-tertiary\)\}/.test(html), '差值着色：正红（高于买入价）/ 负绿 / 零与无分红灰');
 ok(html.includes("item.name + '，现价 ' + priceText(item.code) + '，无增长买入价 ' + buyText(item.code) + '，差值 ' + diffInfo(item.code).t"), '无障碍标签含现价、无增长买入价与差值%');
-ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.2.0 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
+ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.2.1 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
 ok(!html.includes("A('anaCols')"), '脚本不再引用已移除的表头节点');
 ok(html.indexOf('id="anaRows"') < html.indexOf('id="anaAddBtn"') && /#tabAnalysis \.ana-add\{[^}]*position:fixed;left:50%;bottom:calc\(70px \+ var\(--sab, 0px\)\);transform:translateX\(-50%\)[^}]*width:50px;height:50px[^}]*border-radius:var\(--ink-r-full\);background:var\(--ink-primary\);color:var\(--ink-on-primary\)/.test(html) && !html.includes('border:1px dashed var(--ink-primary-soft-line)'), '「添加自选」改底部居中圆形悬浮键（50×50 实心主色、圆角 full、Dock 上方 14px）');
 
@@ -519,7 +519,7 @@ ok(/body\.page-valuation \.topbar \.top-right,\nbody\.page-valuation \.topbar \.
 ok(html.includes('--ink-dock-cell-w:min(var(--ink-dock-cell-max),calc((100vw - 24px) / 4))') && /width:calc\(var\(--ink-dock-cell-w\) \* 4 \+ var\(--ink-dock-inset\) \* 2\)/.test(html) && html.includes("else if (b.id === 'dkVal') dockTap('valuation');"), '四格 Dock：格宽按 4 格分，点求值格切页');
 ok(/<button class="ink-dock-item" id="dkVal"[^>]*aria-controls="tabValuation"/.test(html) && /<section id="tabValuation"[^>]*aria-labelledby="dkVal"/.test(html), '求值格与求值页无障碍关联（aria-controls / aria-labelledby）');
 ok(/body\.val-sheet \.ink-dock\{opacity:0;pointer-events:none\}/.test(html) && html.includes("document.body.classList.add('val-sheet')"), '打开求值弹窗隐藏 Dock');
-ok(/\.val-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"name count" "init est";/.test(html) && html.includes("btn.appendChild(valKv('定投次数', 'val-kv-count', 'val-count-num', countTxt));") && html.includes("btn.appendChild(valKv('初始成本', 'val-kv-init', 'val-row-num', initTxt));") && html.includes("btn.appendChild(valKv('预估成本', 'val-kv-est', 'val-row-num val-est-num', estTxt));"), '求值列表两行卡片：名称+定投次数 / 初始成本+预估成本（同分析页排版）');
+ok(/\.val-row\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;grid-template-areas:"name count" "init est";/.test(html) && html.includes("btn.appendChild(valKv('定投次数', 'val-kv-count', 'val-count-num', countTxt));") && html.includes("var kvInit = valKv('初始成本', 'val-kv-init', 'val-row-num', initTxt);") && html.includes("btn.appendChild(kvInit);") && html.includes("btn.appendChild(valKv('预估成本', 'val-kv-est', 'val-row-num val-est-num', estTxt));"), '求值列表两行卡片：名称+定投次数 / 初始成本+预估成本（同分析页排版）');
 ok(html.includes("var VAL_KEY = 'pnl_valcfg_v1', VAL_MIN = 2, VAL_MAX = 25;") && /function loadValCfg\(\)/.test(html) && /function saveValCfg\(\)/.test(html) && html.includes('valCfg: loadValCfg(),'), '定投配置持久化键 pnl_valcfg_v1（档位 k=2→1.0% … k=25→12.5%）');
 ok(/function valTierTheo\(dps, k\) \{ return dps \/ \(\(k \/ 2\) \/ 100\); \}/.test(html), '档位价 = 每股分红 ÷ 目标股息率（与分析页 24 档同源）');
 ok(html.includes("if (price <= theo + 1e-9) return { on: true, kind: 'hit', txt: '已到档位价' };") && html.includes("if (price <= theo * 1.01 + 1e-9) return { on: true, kind: 'near', txt: '1% 内可解锁' };") && html.includes("var pct = Number(((price / theo - 1) * 100).toFixed(6));") && html.includes("return { on: false, kind: 'far', txt: '现价高 ' + pct.toFixed(1) + '%' };"), '解锁规则：现价 ≤ 档位价（已到）或 ≤ 档位价×1.01（1% 内可解锁），否则未解锁（超出量按十进制一位小数）');
@@ -535,9 +535,9 @@ ok(html.includes("list.scrollTop += Math.round((sr.top + sr.height / 2) - (lr.to
 ok(html.includes("if (valPickWhich === 'start') { cfg.s = k; if (cfg.e < k) cfg.e = k; }") && html.includes("else { cfg.e = k; if (cfg.s > k) cfg.s = k; }") && html.includes("closeValPicker();\n    renderValSheet();"), '点选档位写回区间并夹紧（结束 < 起始时互为下限），关闭选档并刷新求值弹窗');
 ok(/\.val-foot\{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;/.test(html) && html.includes('id="valEstBig"') && html.includes('id="valSave"'), '吸底条：预估成本（24px 主色）+ 保存');
 ok(html.includes("var s = Math.floor(r.dps / r.price * 200 * 1.01 + 1e-9);") && html.includes("return { s: s, e: Math.min(VAL_MAX, s + 3), over: {} };"), '默认区间：起始 = 现价可解锁的最大档，结束 = 起始 + 3 档（4 档，12.5% 封顶）');
-ok(html.includes("var init = prices[0], corrected = 0;") && html.includes("yld: r.dps / init * 100,") && html.includes("est: sum / prices.length, count: prices.length, corrected: corrected,"), '口径：初始成本 = 起始档买入价，股息率 = 每股分红 ÷ 初始成本，预估成本 = 各档买入价均值');
+ok(html.includes("var hasInit = !!(startOn && cfg.over[cfg.s] != null);") && html.includes("var init = hasInit ? cfg.over[cfg.s] : null;") && html.includes("yld: hasInit ? (r.dps / init * 100) : null,") && html.includes("est: sum / prices.length, count: prices.length, corrected: corrected,"), '口径：初始成本 = 手动填写的起始档买入价（未填写 null，股息率 null），股息率 = 每股分红 ÷ 初始成本，预估成本 = 各档买入价均值');
 ok(html.includes("if (valTierState(r.price, r.dps, kk).on && cfg.over[kk] != null &&\n          Math.abs(cfg.over[kk] - valTierTheo(r.dps, kk)) > 0.005) corrected++;"), '已校正档数只统计已解锁档（未解锁按档位价计）');
-ok(html.includes("A('valDInitSub').textContent = bad ? '起始档 ' + valFmtY(c.ks[0]) + ' 买入价无效' : '起始档 ' + valFmtY(c.ks[0]);") && html.includes("A('valDYieldSub').textContent = bad ? '请填写有效的初始成本' : (fmt2(c.dps) + ' 元 ÷ ' + fmt2(c.init));") && html.includes("A('valFootSub').textContent = bad ? '请填写有效的实际买入价' : (c.count + ' 次均值' + (c.corrected ? ' · 已校正 ' + c.corrected + ' 档' : ''));"), '非法输入：顶部两卡与底部显示「—」并提示（买入价无效 / 请填写有效的初始成本 / 实际买入价）');
+ok(html.includes("'起始档 ' + valFmtY(c.ks[0]) + ' 买入价无效'") && html.includes("' · 未填写'") && html.includes("' · 手动输入'") && html.includes("A('valFootSub').textContent = bad ? '请填写有效的实际买入价' : (c.count + ' 次均值' + (c.corrected ? ' · 已校正 ' + c.corrected + ' 档' : ''));"), '未填写/非法输入提示（起始档买入价无效 · 未填写 / 请填写初始成本 / 请填写有效的实际买入价）');
 ok(html.includes("inp.value = fmt2(valTierPrice(code, k));") && html.includes("inp.removeAttribute('data-invalid');") && html.includes("inp.value = fmt2(round2(v));") && html.includes("cfg.over[k] = round2(v);") && html.includes("function round2(v) {\n    var n = Number(v), r = Math.round(Number(n + 'e2')) / 100;"), '失焦恢复：非法值还原为当前买入价，合法值十进制四舍五入到两位小数（35.555 → 35.56）');
 ok(html.includes("if (input[i].value.trim()") === false && html.includes("if (!valTierState(r.price, r.dps, kk2).on) delete cfg.over[kk];") || html.includes("!valTierState(r.price, r.dps, kk2).on) delete cfg.over[kk];"), '保存前清理未解锁档的校正值');
 ok(html.includes("saveValCfg();") && html.includes("toast('已保存 · ' + name + ' 预估成本 ' + fmt2(c.est));"), '保存落 localStorage 并轻提示「已保存 · 名称 预估成本 x」');
@@ -708,7 +708,7 @@ ok(RBX.rbPct(2.23) === '+2.23%' && RBX.rbPct(-1.26) === '1.26%' && RBX.rbPct(0) 
 
 // ---- 23. v1.1.29 分析/求值页 UI 收口 + 持仓走势铺满与 y 轴左移 ----
 console.log('\n[23] v1.1.29 分析/求值页 · 圆形添加键 · 副标题 · 不可滚动 · 走势图 y 轴左移');
-ok(html.includes('<!-- build v1.2.0 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
+ok(html.includes('<!-- build v1.2.1 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
    && html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整'),
    '副标题：分析页「· 点击查看详情」、求值页「· 分析同源 · 点击调整」');
 ok(html.includes('id="anaAddBtn"') && html.includes('aria-label="添加自选"')
@@ -742,7 +742,7 @@ ok(html.includes('if (!state.fontRerender && document.fonts && document.fonts.re
 
 // ---- 24. v1.2.0 今日盈亏全个股 + 走势标题行右侧盈亏 + 卡头右侧字号统一 ----
 console.log('\n[24] v1.2.0 组合页 · 今日盈亏全个股 · 走势盈亏 · 字号与合计一致');
-ok(html.includes('<!-- build v1.2.0 -->'), '页面版本戳 v1.2.0');
+ok(html.includes('<!-- build v1.2.1 -->'), '页面版本戳 v1.2.1');
 const daySrc = (() => { const i = html.indexOf('const dayItems = hs'); return html.slice(i, html.indexOf("renderWaterfall('wfDay'", i)); })();
 ok(daySrc.includes("const dayItems = hs\n    .map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));")
    && !daySrc.includes('.filter('),
@@ -774,6 +774,42 @@ ok(!html.includes('最大累计盈利') && !html.includes('kTopStats') && !html.
    '已移除「最大累计盈利」与旧右上浮层（kTopStats / kchart-wrap / .k-topstats）');
 ok(html.includes("(function () { const kh0 = $('kHeadPnl'); if (kh0) { kh0.style.display = 'none'; kh0.innerHTML = ''; delete kh0.dataset.v; } })();"),
    '空态：隐藏并清空盈亏（含 data-v）');
+
+// ---- 25. v1.2.1 分析侧滑删除 + 求值初始成本手动填写高亮 ----
+console.log('\n[25] v1.2.1 分析页卡片左滑删除 · 求值页初始成本未填 -- · 手动填写高亮');
+ok(html.includes('<!-- build v1.2.1 -->'), '页面版本戳 v1.2.1');
+ok(html.includes('.ana-item > .ana-del {') && html.includes('width: 60px; padding: 0; border: 0; border-radius: 12px;')
+   && html.includes('position: absolute; top: 4px; right: 2px; bottom: 4px; z-index: 0;')
+   && html.includes('opacity: 0; transform: scale(.88);')
+   && html.includes('transition: transform .2s var(--ink-ease), opacity .16s linear;')
+   && html.includes('.ana-item.open > .ana-del { opacity: 1; transform: none; }')
+   && html.includes('.ana-item.open > .ana-row { transform: translateX(-72px); }'),
+   '删除键：独立圆角矩形（宽 60 / 右内缩 2 / 上下 4 / 圆角 12px）、与卡片留 10px 间隙、淡入缩放过渡');
+ok(html.includes("li.className = 'ana-item';") && html.includes("btn.className = 'ana-row';")
+   && html.includes("del.className = 'ana-del';") && html.includes("del.textContent = '删除';")
+   && html.includes('var DELETE_W = 72;') && html.includes('function bindSwipe() {') && html.includes('bindSwipe();')
+   && html.includes('function removeWatch(code) {') && html.includes('saveWatch();')
+   && html.includes("if (typeof renderValList === 'function') renderValList();")
+   && html.includes("toast('已删除：' + name);"),
+   '分析页侧滑：卡片包装 .ana-item + 删除键 .ana-del，指针左滑吸附（过半 36px），删除移除自选并同步求值列表');
+ok(html.includes("del.tabIndex = -1;") && html.includes("del.setAttribute('aria-hidden', 'true');")
+   && html.includes("del.tabIndex = open ? 0 : -1;") && html.includes("if (open) del.removeAttribute('aria-hidden'); else del.setAttribute('aria-hidden', 'true');"),
+   '删除键默认不可聚焦且对辅助技术隐藏，展开后可聚焦');
+ok(html.includes("var hasInit = !!(startOn && cfg.over[cfg.s] != null);")
+   && html.includes("var init = hasInit ? cfg.over[cfg.s] : null;")
+   && html.includes("yld: hasInit ? (r.dps / init * 100) : null,")
+   && html.includes(".val-input::placeholder { color: var(--ink-text-tertiary); font-weight: 400; opacity: 1; }")
+   && html.includes(".val-row-num.is-manual, .ana-tile-v.is-manual {")
+   && html.includes("color: var(--ink-primary-ink);") && html.includes("background: var(--ink-primary-soft);"),
+   '求值页：初始成本仅取手动填写的起始档买入价（未填 init=null / 股息率 null）；placeholder -- 与 .is-manual 高亮样式');
+ok(html.includes("if (bad || !hasInit) {") && html.includes("dInit.textContent = '--';")
+   && html.includes("dInit.textContent = fmt2(c.init);")
+   && html.includes("dInit.classList.add('is-manual');")
+   && html.includes("' · 手动输入'") && html.includes("' · 未填写'")
+   && html.includes("A('valDYield').textContent = (bad || !hasInit) ? '--' : c.yld.toFixed(2) + '%';")
+   && html.includes("请填写初始成本")
+   && html.includes("if (has && c.init != null) { var kvInitVal = kvInit.querySelector('.val-row-num'); if (kvInitVal) kvInitVal.classList.add('is-manual'); }"),
+   '求值弹窗与列表：未填写初始成本显示 --（副行「未填写」/「请填写初始成本」），手动填写后高亮并标「手动输入」，列表卡片同步');
 
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);

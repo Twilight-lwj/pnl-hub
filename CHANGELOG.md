@@ -2,6 +2,14 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.2.1 - 2026-12-24
+
+**分析页卡片左滑删除 + 求值页初始成本手动填写高亮 / 未填显示 `--`**
+
+- **分析页侧滑删除**：自选卡片改为 `.ana-item`（`position: relative; overflow: hidden; border-radius: var(--ink-r-lg)`）包裹 `.ana-row` 与红色「删除」键 `.ana-del`——独立圆角矩形：宽 60px、右侧内缩 2px、上下各内缩 4px、`border-radius: 12px`，与卡片右缘留 10px 间隙不贴卡；默认 `opacity: 0; transform: scale(.88)`，加 `transition: transform .2s var(--ink-ease), opacity .16s linear`，滑动中 / 展开后放大淡入。指针事件左滑（触摸 / 鼠标拖动均可，`touch-action: pan-y` 不影响竖向滚动）：拖动跟手，松手过半（36px）吸附展开、否则回弹；同时只开一张；点击展开中的卡片只收起、不误进详情；点击其他区域自动收起。删除键默认 `aria-hidden="true"` + `tabIndex=-1`，展开后可聚焦；点击「删除」从自选移除、写 `pnl_watchlist_v1`、同步求值列表、关闭该股详情并提示「已删除：名称」（无二次确认弹窗）。
+- **求值页初始成本**：`valCalc` 的 `init` 仅取手动填写的起始档买入价（`cfg.over[cfg.s]`），未填写为 `null`、`yld` 为 `null`；起始档输入框默认空、placeholder `--`，不预填档位价。未填写时顶部「初始成本」显示 `--`（副行「起始档 x% · 未填写」）、股息率显示 `--`（副行「请填写初始成本」）；手动填写后初始成本数值加 `.is-manual` 高亮（`--ink-primary-ink` 文字 + `--ink-primary-soft` 浅底、圆角 6px），副行「手动输入」，股息率按 `每股分红 ÷ 初始成本` 重算；清空删除 `over[s]` 回到 `--`，失焦不自动回填；非法输入标红提示且顶部显示 `--`；求值列表卡片同步 `--` / 高亮。预估成本仍按区间各档买入价均值计算。
+- **测试与版本戳**：`tests/test-algorithm.js` 更新求值页旧断言并新增 [25] v1.2.1 断言（共 402 项全过）；`src/android/build-apk.py` 升至 **1.2.1 / versionCode 36**；README / docs/features / docs/packaging / CHANGELOG 同步。
+
 ## 1.2.0 - 2026-12-24
 
 **组合页：今日盈亏显示全部个股 + 持仓走势标题行右侧盈亏 + 卡头右侧字号统一**
