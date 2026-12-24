@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> pendingCallback;
     private float density = 1f;
     private int insetTop, insetBottom;   // 系统栏安全区（px）
+    private int insetIme;                // 软键盘高度（px，API 30+；边到边 WebView 不随键盘缩放，注入给页面避让）
     private int lastOrientation = Configuration.ORIENTATION_UNDEFINED;
 
     @Override
@@ -298,9 +299,11 @@ public class MainActivity extends Activity {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     insetTop = insets.getInsets(WindowInsets.Type.statusBars()).top;
                     insetBottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
+                    insetIme = insets.getInsets(WindowInsets.Type.ime()).bottom;
                 } else {
                     insetTop = insets.getSystemWindowInsetTop();
                     insetBottom = insets.getSystemWindowInsetBottom();
+                    insetIme = 0;
                 }
                 injectSafeArea();
                 return insets;
@@ -319,7 +322,12 @@ public class MainActivity extends Activity {
         int bot = Math.round(insetBottom / density);
         if (top > 0) js.append("document.documentElement.style.setProperty('--sat','").append(top).append("px');");
         if (bot > 0) js.append("document.documentElement.style.setProperty('--sab','").append(bot).append("px');");
-        if (js.length() > 0) web.evaluateJavascript(js.toString(), null);
+        // 软键盘高度注入 --ime（CSS px）；页面据此把底部弹层抬到键盘上沿并限制高度
+        int ime = Math.round(insetIme / density);
+        if (ime > 0) js.append("document.documentElement.style.setProperty('--ime','").append(ime).append("px');");
+        else js.append("document.documentElement.style.removeProperty('--ime');");
+        js.append("window.dispatchEvent(new Event('resize'));");
+        web.evaluateJavascript(js.toString(), null);
     }
 
     /** 供桥接层在页面首帧同步读取安全区（CSS 像素）。 */
