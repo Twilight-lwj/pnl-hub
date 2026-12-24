@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.1.27 -->
+<!-- build v1.1.28 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1299,6 +1299,41 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     .wf-list .wf-name, .wf-list .wf-amt { font-size: 0.78rem; }
   }
 </style>
+<style>
+  /* ===== v1.1.28 调仓机会 / 最近调仓 ===== */
+  .rb-meta { font-size: 0.62rem; color: var(--ink3); white-space: nowrap; flex: 0 0 auto; }
+  .rb-list { display: block; }
+  .rb-row {
+    display: grid; align-items: center; column-gap: 8px; padding: 8px 2px;
+    border-bottom: 1px solid var(--line); min-height: 44px;
+  }
+  .rb-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .rb-row--opp { grid-template-columns: 18px minmax(0, 1fr) auto; }
+  .rb-row--recent { grid-template-columns: 52px 34px minmax(0, 1fr) auto; min-height: 34px; padding: 6px 2px; }
+  .rb-rank { font-size: 0.9rem; font-weight: 700; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }
+  .rb-main { min-width: 0; }
+  .rb-name { font-size: 0.8rem; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rb-sub { font-size: 0.62rem; color: var(--ink3); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rb-sub b { font-weight: 700; }
+  .rb-amt { font-size: 0.8rem; font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rb-date { font-size: 0.68rem; color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .rb-tag { font-size: 0.66rem; font-weight: 700; text-align: center; white-space: nowrap; }
+  .rb-tag--buy { color: var(--red); }
+  .rb-tag--sell { color: var(--green); }
+  .rb-row--recent .rb-name { font-size: 0.78rem; font-weight: 600; }
+  .rb-row--recent .rb-amt { font-size: 0.78rem; color: var(--ink); }
+  .rb-empty { padding: 12px 2px 4px; color: var(--ink3); font-size: 0.7rem; text-align: center; }
+  /* 更新明细（4 字）比另两键左右各宽 7px */
+  .top-right #navUpd { width: calc(var(--navbtn-w, 56px) + 14px) !important; padding: 0 7px !important; }
+  /* ≤340 超窄屏：标题降一档字号，保证更新明细加宽后标题仍完整显示 */
+  @media (max-width: 340px) { .brand { font-size: 13px !important; } }
+  @media (max-width: 360px) {
+    .rb-row--opp { grid-template-columns: 15px minmax(0, 1fr) auto; column-gap: 5px; }
+    .rb-row--recent { grid-template-columns: 44px 30px minmax(0, 1fr) auto; column-gap: 5px; }
+    .rb-name, .rb-amt { font-size: 0.74rem; }
+    .rb-sub { font-size: 0.58rem; }
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -1308,6 +1343,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
       <span class="time" id="updateTime">—</span>
     </div>
     <div class="top-right">
+      <button class="ghost-btn" id="navUpd" title="打开同花顺网页版：登录后点「数据导出」选 Excel，文件自动导入">更新明细</button>
       <button class="ghost-btn" id="btnStrategy">策略</button>
     </div>
     <button class="ghost-btn nav-refresh" id="btnRefresh" title="刷新当前页持仓的实时行情">刷新</button>
@@ -1356,17 +1392,22 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     </div>
 
 
-    <!-- 持仓走势 K 线 -->
+    <!-- 今日盈亏（原「个股当日盈亏」，v1.1.28 移到持仓走势上方） -->
+    <div class="chart-card" id="wfDayCard">
+      <div class="card-head">
+        <div class="c-title">今日盈亏</div>
+        <span class="wf-sum" id="wfDayBadge">—</span>
+      </div>
+      <div class="c-sub" id="wfDaySub">按个股今日价格变动贡献排序（元）</div>
+      <div id="wfDay" class="wf-chart"></div>
+    </div>
+
+    <!-- 持仓走势 K 线（v1.1.28：更新明细移顶栏、单位净值移除） -->
     <div class="chart-card">
       <div class="card-head">
         <div class="c-title">持仓走势<span class="c-badge" id="srcBadge">同花顺账本</span></div>
         <div class="head-ops">
-          <button class="nav-upd" id="navUpd" title="打开同花顺网页版：登录后点「数据导出」选 Excel，文件自动导入">更新明细</button>
           <button class="nav-upd" id="navAdd" style="display:none" title="手动添加买卖记录">添加明细</button>
-          <div class="nav-box" id="navBox">
-            <span class="nav-label">单位净值</span>
-            <span class="nav-val" id="navValue">—</span>
-          </div>
         </div>
       </div>
       <div class="c-sub" id="chartSub">累计盈亏日 K（总资产 − 总入金）· 买卖记录结合腾讯行情自动计算</div>
@@ -1374,25 +1415,32 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
       <div id="kchart" class="chart"></div>
     </div>
 
-    <!-- 个股当日/累计盈亏瀑布：平板端并列均分，手机端上下堆叠（.wf-row 控制） -->
-    <div class="wf-row">
-      <div class="chart-card" id="wfDayCard">
-        <div class="card-head">
-          <div class="c-title">个股当日盈亏</div>
-          <span class="wf-sum" id="wfDayBadge">—</span>
-        </div>
-        <div class="c-sub" id="wfDaySub">按个股今日价格变动贡献排序（元）</div>
-        <div id="wfDay" class="wf-chart"></div>
+    <!-- 持有盈亏（原「个股累计盈亏」） -->
+    <div class="chart-card" id="wfPnlCard">
+      <div class="card-head">
+        <div class="c-title">持有盈亏</div>
+        <span class="wf-sum" id="wfPnlBadge">—</span>
       </div>
+      <div class="c-sub" id="wfPnlSub">按个股持有盈亏贡献排序（元）</div>
+      <div id="wfPnl" class="wf-chart"></div>
+    </div>
 
-      <div class="chart-card" id="wfPnlCard">
-        <div class="card-head">
-          <div class="c-title">个股累计盈亏</div>
-          <span class="wf-sum" id="wfPnlBadge">—</span>
-        </div>
-        <div class="c-sub" id="wfPnlSub">按个股持有盈亏贡献排序（元）</div>
-        <div id="wfPnl" class="wf-chart"></div>
+    <!-- 调仓机会：卖出/清仓后至今跌幅最大的 6 笔（v1.1.28） -->
+    <div class="chart-card rb-card" id="rbOppCard">
+      <div class="card-head">
+        <div class="c-title">调仓机会</div>
+        <span class="rb-meta">TOP6</span>
       </div>
+      <div class="rb-list" id="rbOppList"><div class="rb-empty">暂无调仓记录</div></div>
+    </div>
+
+    <!-- 最近调仓：近 6 笔（v1.1.28） -->
+    <div class="chart-card rb-card" id="rbRecentCard">
+      <div class="card-head">
+        <div class="c-title">最近调仓</div>
+        <span class="rb-meta">近 6 笔</span>
+      </div>
+      <div class="rb-list" id="rbRecentList"><div class="rb-empty">暂无调仓记录</div></div>
     </div>
 
     <!-- 行业分析 -->
@@ -2359,6 +2407,16 @@ function activatePage(key) {
   }
 }
 
+const _extWCache = {};
+function extTextWidth(label) {
+  // 用 zrender 自身 Text 量宽，与图表实际渲染宽度严格一致（canvas measureText 会被本机等宽字体放大）
+  if (_extWCache[label] != null) return _extWCache[label];
+  try {
+    const t = new echarts.graphic.Text({ style: { text: label, fontSize: 10, fontWeight: 700, fontFamily: CHART_FONT } });
+    return (_extWCache[label] = t.getBoundingRect().width);
+  } catch (e) { return (_extWCache[label] = label.length * 6.2); }
+}
+
 function renderChart(data) {
   if (!state.chart) state.chart = echarts.init($('kchart'));
   const dates = data.dates;
@@ -2368,31 +2426,48 @@ function renderChart(data) {
   const hasFlow = Array.isArray(liquid) && Array.isArray(deps);   // 账本口径（有每日资金流）
   // 累计盈亏 OHLC：与「持有回撤」共用 pnlSeries（总资产 − 总入金 / 手动页 市值 − 成本）
   const pnl = pnlSeries(data);
-  // 最高点（盘中最高）/ 最低点（盘中最低）坐标，供 markPoint 标注
+  // 最高点（盘中最高）/ 最低点（盘中最低）坐标
   let hiI = 0, loI = 0;
   pnl.forEach((r, i) => {
     if (r[3] > pnl[hiI][3]) hiI = i;
     if (r[2] < pnl[loI][2]) loI = i;
   });
-  const P = palette();   // 提前取色：标注点在 setOption 之前就要用
-  const cardBg = (() => { try { const c = $('kchart').closest('.chart-card'); return c ? getComputedStyle(c).backgroundColor : '#fff'; } catch (e) { return '#fff'; } })();
-  const markTip = (t) => ({ backgroundColor: cardBg, borderColor: t, borderWidth: 1, borderRadius: 4,
-    color: t, fontSize: 10, fontWeight: 700, padding: [2, 5] });
-  // 空数据（首次启动尚无账本）时不生成标注点，避免坐标 undefined 让 ECharts 抛错、中断后续初始化
-  const mpData = [];
+  const P = palette();
+
+  // y 轴（右侧）：刻度取整数 K / W（1K、2K、3K、1W、2W…），不足 1000 显示整数元
+  const yAxisCfg = (() => {
+    let lo = 0, hi = 0;
+    pnl.forEach(r => { lo = Math.min(lo, r[2]); hi = Math.max(hi, r[3]); });
+    if (!pnl.length) { lo = 0; hi = 1; }
+    const span = Math.max(hi - lo, 1e-9);
+    const cands = [];
+    [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000].forEach(p =>
+      [1, 2, 5].forEach(m => cands.push(m * p)));
+    const minStep = span >= 1000 ? 1000 : 1;
+    let step = cands.find(c => c >= minStep && Math.ceil(span / c) <= 5);
+    if (!step) step = Math.pow(10, Math.ceil(Math.log10(span / 5)));
+    const unit = step >= 10000 ? 10000 : step >= 1000 ? 1000 : 1;
+    const unitTag = unit === 10000 ? 'W' : unit === 1000 ? 'K' : '';
+    const min = Math.floor(lo / step) * step;
+    let max = Math.ceil(hi / step) * step;
+    if (max <= min) max = min + step;
+    const fmtTick = v => {
+      if (Math.round(v) === 0) return '0';
+      if (!unitTag) return String(Math.round(v));
+      const q = Math.round(v / unit);
+      return (q < 0 ? '-' : '') + Math.abs(q) + unitTag;
+    };
+    return { min: min, max: max, interval: step, fmtTick: fmtTick };
+  })();
+
+  // 最高/最低标注：圆点 + 同色虚线拉出 + 无外框文字（custom 系列，随 resize 自动重算坐标）
+  const extMarks = [];
   if (pnl.length) {
-    mpData.push(
-      { name: '最高', coord: [dates[hiI], pnl[hiI][3]],
-        itemStyle: { color: P.up, borderColor: cardBg, borderWidth: 1.5 },
-        label: Object.assign(markTip(P.up), { show: true, position: 'left', distance: 7, formatter: '最高 ' + fmt(pnl[hiI][3]) }) },
-      { name: '最低', coord: [dates[loI], pnl[loI][2]],
-        itemStyle: { color: P.down, borderColor: cardBg, borderWidth: 1.5 },
-        label: Object.assign(markTip(P.down), { show: true, position: 'right', distance: 7, offset: [0, -10], formatter: '最低 ' + fmt(pnl[loI][2]) }) }
-    );
+    extMarks.push({ name: '最高', date: dates[hiI], v: pnl[hiI][3], color: P.up, dir: 'left' });
+    extMarks.push({ name: '最低', date: dates[loI], v: pnl[loI][2], color: P.down, dir: 'right' });
   }
   const trend = pnl.map(r => r[1]);
   const zeroLine = pnl.map(() => 0);
-  const yFmt = v => fmt0(v);
   const names = ['累计盈亏', '盈亏线', '零轴'];
 
   state.chart.setOption({
@@ -2424,8 +2499,9 @@ function renderChart(data) {
       }
     },
     legend: { data: names, textStyle: { fontSize: 10, color: P.axis }, top: 0, itemWidth: 12, itemHeight: 8 },
-    // containLabel 让 y 轴标签自适应占位，左右各留 2~6px，图形铺到卡片两侧
-    grid: [{ left: 2, right: 8, top: 40, bottom: 18, containLabel: true }],
+    // containLabel 让左右轴标签自适应占位；顶 40 给「最高」标注留空、底 18 收紧日期轴下方空白
+    // 左 22 给首个日期标签留出半宽（y 轴在右侧后不再占左列）；右 8 由 containLabel 自适应右轴标签
+    grid: [{ left: 22, right: 8, top: 40, bottom: 18, containLabel: true }],
     xAxis: {
       type: 'category', data: dates, boundaryGap: true,
       axisLine: { lineStyle: { color: P.xline } },
@@ -2433,20 +2509,42 @@ function renderChart(data) {
       splitLine: { show: false }
     },
     yAxis: {
-      scale: true, axisLine: { show: false }, axisTick: { show: false },
-      axisLabel: { color: P.axis, fontSize: 9, formatter: yFmt },
+      scale: true, position: 'right', min: yAxisCfg.min, max: yAxisCfg.max, interval: yAxisCfg.interval,
+      axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: { color: P.axis, fontSize: 9, formatter: yAxisCfg.fmtTick, margin: 5 },
       splitLine: { lineStyle: { color: P.split } }
     },
     dataZoom: [{ type: 'inside', start: 0, end: 100 }],
     series: [
       { name: names[0], type: 'candlestick', data: pnl, barMaxWidth: 14, barMinWidth: 3,
-        itemStyle: { color: P.up, color0: P.down, borderColor: P.up, borderColor0: P.down }, z: 2,
-        // 最高点 / 最低点标注：圆点贴在极值处；最高点标签放左侧、最低点标签放右侧，避开右缘与日期轴
-        markPoint: { symbol: 'circle', symbolSize: 7, silent: true, z: 10, animation: false, data: mpData } },
+        itemStyle: { color: P.up, color0: P.down, borderColor: P.up, borderColor0: P.down }, z: 2 },
       { name: names[1], type: 'line', data: trend, showSymbol: false, smooth: true,
         lineStyle: { width: 1, color: P.up + '73' }, itemStyle: { color: P.up }, z: 1, silent: true },
       { name: names[2], type: 'line', data: zeroLine, showSymbol: false, smooth: true,
-        lineStyle: { width: 1.2, color: '#d9821f', type: 'dashed' }, itemStyle: { color: '#d9821f' }, z: 3 }
+        lineStyle: { width: 1.2, color: '#d9821f', type: 'dashed' }, itemStyle: { color: '#d9821f' }, z: 3 },
+      { name: '__ext', type: 'custom', silent: true, z: 10, animation: false, data: extMarks,
+        renderItem: (params, api) => {
+          const it = extMarks[params.dataIndex];
+          const pt = api.coord([it.date, it.v]);
+          const W = api.getWidth();
+          const label = it.name + ' ' + fmt(it.v);
+          const tw = extTextWidth(label);
+          // 虚线从圆点拉到数值文本末端下方（覆盖整段文字），数值悬浮在虚线上方（底部贴线）
+          const gap = 5, pad = 5, total = gap + tw + pad;
+          let dir = it.dir;
+          if (dir === 'left' && pt[0] - total < 2) dir = 'right';
+          else if (dir === 'right' && pt[0] + total > W - 2) dir = 'left';
+          const sgn = dir === 'left' ? -1 : 1;
+          const x0 = pt[0] + sgn * gap, x1 = pt[0] + sgn * (gap + tw + pad);
+          const tx = pt[0] + sgn * gap, ta = dir === 'left' ? 'right' : 'left';
+          return { type: 'group', children: [
+            { type: 'circle', shape: { cx: pt[0], cy: pt[1], r: 2.6 }, style: { fill: it.color } },
+            { type: 'line', shape: { x1: x0, y1: pt[1], x2: x1, y2: pt[1] },
+              style: { stroke: it.color, lineWidth: 1, lineDash: [3, 2] } },
+            { type: 'text', style: { text: label, x: tx, y: pt[1], fill: it.color, textAlign: ta,
+                textVerticalAlign: 'bottom', fontSize: 10, fontWeight: 700, fontFamily: CHART_FONT } }
+          ] };
+        } }
     ]
   }, true);
 }
@@ -2481,12 +2579,6 @@ function renderStats(data, extra) {
     (data.dates.length
       ? `<span>区间 <b>${data.dates[0]} → ${data.dates[data.dates.length - 1]}</b></span>`
       : `<span>区间 <b>等待导入</b></span>`);
-}
-
-function setNav(nav) {
-  const box = $('navBox');
-  $('navValue').textContent = isFinite(nav) ? Number(nav).toFixed(4) : '—';
-  box.className = 'nav-box ' + (nav >= 1 ? 'pos' : nav < 1 ? 'neg' : '');
 }
 
 // 累计盈亏逐日 OHLC（持仓走势与持有回撤共用同一口径）：
@@ -2844,7 +2936,7 @@ const CAP_GROUPS = ['大盘股', '中盘股', '小盘股', '微盘股'];
 const CAP_EDGES = [500, 100, 30];          // 亿元：大盘 ≥500 / 中盘 100–500 / 小盘 30–100 / 微盘 <30
 const entCache = {};                       // code -> ORG_FORM
 const bucketInst = {};                     // id -> ECharts 实例（企业 / 市值两张卡）
-const EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'indCard', 'entCard', 'mcapCard'];  // 随持仓一起显隐
+const EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard'];  // 随持仓一起显隐
 let entFetching = false, capFetching = false;
 
 /* 企业性质归并（顺序即优先级）：
@@ -3050,16 +3142,124 @@ function renderMarketCap(data) {
   }
 }
 
+/* ============ 调仓机会 / 最近调仓（v1.1.28） ============ */
+const rbQuoteCache = {};          // 已卖出股票的现价（非持仓，单独取行情后缓存）
+const rbQuoteTried = new Set();   // 已请求过的代码（失败不重复打扰）
+let rbQuoteLoading = false;
+
+// 当前页面的逐笔买卖流水：同花顺页来自账本快照，策略页来自本地买卖记录
+function currentTrades() {
+  if (state.key === 'ths') return Array.isArray(state.thsTrades) ? state.thsTrades : [];
+  try { return strategyTrades(state.key) || []; } catch (e) { return []; }
+}
+
+// 逐笔附「调仓类型」：买入 = 加仓；卖出后该股清零 = 清仓，否则 = 减仓
+function rebalanceEvents(trades) {
+  const pos = new Map(), evs = [];
+  (trades || []).forEach((t, i) => {
+    if (!t || (t.side !== 'buy' && t.side !== 'sell')) return;
+    const code = String(t.code || ''), qty = +t.qty || 0, price = +t.price || 0;
+    if (!code || qty <= 0) return;
+    let tag;
+    if (t.side === 'buy') {
+      pos.set(code, (pos.get(code) || 0) + qty);
+      tag = '加仓';
+    } else {
+      const left = (pos.get(code) || 0) - qty;
+      pos.set(code, Math.max(0, left));
+      tag = left <= 0 ? '清仓' : '减仓';
+    }
+    evs.push({ idx: i, date: String(t.date || ''), code: code, name: t.name || code,
+               side: t.side, qty: qty, price: price, amt: qty * price, tag: tag });
+  });
+  return evs;
+}
+
+function rbFmtAmt(v) {
+  const a = Math.abs(+v || 0);
+  if (a >= 10000) return (Math.round(a / 1000) / 10).toFixed(1) + '万';
+  return String(Math.round(a)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+// 涨带 +，跌不带符号（文案已写「下跌」），持平 0.00%
+function rbPct(v) { return (v > 0 ? '+' : '') + Math.abs(v).toFixed(2) + '%'; }
+
+function renderRebalance(data) {
+  const listEl = $('rbOppList'), recentEl = $('rbRecentList');
+  if (!listEl || !recentEl) return;
+  const evs = rebalanceEvents(currentTrades());
+
+  // ----- 最近调仓：近 6 笔买卖（日期倒序，同日取流水靠后在前） -----
+  const recent = evs.slice()
+    .sort((a, b) => (a.date === b.date ? b.idx - a.idx : b.date.localeCompare(a.date)))
+    .slice(0, 6);
+  recentEl.innerHTML = recent.length
+    ? recent.map(e =>
+        '<div class="rb-row rb-row--recent" title="' + wfEsc(e.name) + ' · ' + e.date + ' ' + wfEsc(e.tag) + ' ' + fmt(e.amt) + ' 元">'
+        + '<span class="rb-date">' + e.date.slice(5) + '</span>'
+        + '<span class="rb-tag ' + (e.side === 'buy' ? 'rb-tag--buy' : 'rb-tag--sell') + '">' + e.tag + '</span>'
+        + '<span class="rb-name">' + wfEsc(e.name) + '</span>'
+        + '<span class="rb-amt">' + rbFmtAmt(e.amt) + '</span>'
+        + '</div>').join('')
+    : '<div class="rb-empty">暂无调仓记录</div>';
+
+  // ----- 调仓机会：卖出/清仓后至今跌幅最大的 6 只个股（按跌幅由大到小，只取下跌、同股去重） -----
+  const sells = evs.filter(e => e.side === 'sell');
+  if (!sells.length) {
+    listEl.innerHTML = '<div class="rb-empty">暂无调仓记录</div>';
+    return;
+  }
+  const hs = (data && data.holdings) || [];
+  const heldPrice = {};
+  hs.forEach(h => { if (h && h.code && +h.price > 0) heldPrice[String(h.code)] = +h.price; });
+  const need = [...new Set(sells.map(e => e.code))]
+    .filter(c => heldPrice[c] == null && rbQuoteCache[c] == null && !rbQuoteTried.has(c));
+  if (need.length && !rbQuoteLoading) {
+    rbQuoteLoading = true;
+    need.forEach(c => rbQuoteTried.add(c));
+    fetchQuotes(need).then(q => {
+      need.forEach(c => { const p = q && q[c] && +q[c].price; if (p > 0) rbQuoteCache[c] = p; });
+    }).catch(() => {}).then(() => {
+      rbQuoteLoading = false;
+      renderRebalance(state.data);
+    });
+  }
+  const rows = [];
+  sells.forEach(e => {
+    const cur = heldPrice[e.code] != null ? heldPrice[e.code] : rbQuoteCache[e.code];
+    if (!(cur > 0) || !(e.price > 0)) return;
+    rows.push(Object.assign({}, e, { cur: cur, chg: (cur - e.price) / e.price * 100, opp: e.qty * (cur - e.price) }));
+  });
+  const downs = rows.filter(e => e.chg < 0).sort((a, b) => a.chg - b.chg);
+  // 按个股去重（同一只票多次卖出/分批清仓只占 1 行，保留跌幅最大的那笔）
+  const seen = new Set();
+  const top = downs.filter(e => { if (seen.has(e.code)) return false; seen.add(e.code); return true; }).slice(0, 6);
+  listEl.innerHTML = top.length
+    ? top.map((e, i) => {
+        const dirTxt = e.chg > 0 ? '上涨' : e.chg < 0 ? '下跌' : '持平';
+        const tone = e.chg > 0 ? 'pos' : e.chg < 0 ? 'neg' : 'neutral';
+        return '<div class="rb-row rb-row--opp" data-code="' + e.code + '" data-date="' + e.date + '" data-pct="' + e.chg.toFixed(4) + '" data-opp="' + e.opp.toFixed(2) + '" data-avoid="' + Math.abs(e.opp).toFixed(2) + '" title="'
+          + wfEsc(e.name) + ' ' + e.date + ' 卖出价 ' + e.price.toFixed(2) + ' · 现价 ' + e.cur.toFixed(2)
+          + ' · 避免损失 ' + rbFmtAmt(e.opp) + ' 元">'
+          + '<span class="rb-rank">' + (i + 1) + '</span>'
+          + '<div class="rb-main"><div class="rb-name">' + wfEsc(e.name) + '</div>'
+          + '<div class="rb-sub">' + e.date.slice(5) + ' 卖出至今股价' + dirTxt + ' <b class="' + tone + '">' + rbPct(e.chg) + '</b></div></div>'
+          + '<span class="rb-amt pos">避免损失' + rbFmtAmt(e.opp) + '元</span>'
+          + '</div>';
+      }).join('')
+    : (rows.length ? '<div class="rb-empty">暂无下跌的调仓记录</div>' : '<div class="rb-empty">暂无卖出后行情数据</div>');
+}
+
 function renderExtra(data) {
   const hs = (data && data.holdings) || [];
   const dayItems = hs
     .map(h => ({ name: h.name || h.code, v: ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) }))
     .filter(x => Math.abs(x.v) >= 0.005);
-  renderWaterfall('wfDay', 'wfDayBadge', dayItems, '当日', 'wfDaySub');
+  renderWaterfall('wfDay', 'wfDayBadge', dayItems, '今日', 'wfDaySub');
   const pnlItems = hs
     .map(h => ({ name: h.name || h.code, v: (+h.qty || 0) * ((+h.price || 0) - (+h.cost || 0)) }))
     .filter(x => Math.abs(x.v) >= 0.005);
-  renderWaterfall('wfPnl', 'wfPnlBadge', pnlItems, '累计', 'wfPnlSub');
+  renderWaterfall('wfPnl', 'wfPnlBadge', pnlItems, '持有', 'wfPnlSub');
+  renderRebalance(data);
   renderIndustry(data);
   renderEnterprise(data);
   renderMarketCap(data);
@@ -3076,10 +3276,6 @@ function showData(data, extra, meta) {
   const hasHoldings = !!(data.holdings && data.holdings.length);
   EXTRA_CARDS.forEach(id => { const c = $(id); if (c) c.style.display = hasHoldings ? '' : 'none'; });
   renderExtra(data);
-  const li = data.dates.length - 1;
-  const lastCost = data.cost[li] || 0, lastMv = data.ohlc[li] ? data.ohlc[li][1] : 0;
-  const navNow = lastCost > 0 ? lastMv / lastCost : 1;
-  setNav(navNow);
   $('navAdd').style.display = state.key === 'ths' ? 'none' : '';
   $('navUpd').style.display = state.key === 'ths' ? '' : 'none';
   $('srcBadge').textContent = meta.badge;
@@ -3134,11 +3330,10 @@ function showEmptyStrategy(key) {
   // 无持仓时不展示瀑布图与行业分析
   EXTRA_CARDS.forEach(id => { const c = $(id); if (c) c.style.display = 'none'; });
   renderExtra({ holdings: [] });
-  $('statStrip').innerHTML = '<span>暂无买卖记录：到设置页「账本流水导入」批量导入，或点单位净值左侧「添加明细」逐笔手动添加</span>';
+  $('statStrip').innerHTML = '<span>暂无买卖记录：到设置页「账本流水导入」批量导入，或点走势卡头「添加明细」逐笔手动添加</span>';
   $('srcBadge').textContent = label;
   $('navAdd').style.display = '';
   $('navUpd').style.display = 'none';
-  setNav(NaN);
   $('chartSub').textContent = '导入/录入买卖记录后，自动拉取腾讯行情计算累计盈亏';
   $('tableSub').textContent = '数量与成本来自导入或手动录入';
   renderTable([], 0);
@@ -5659,29 +5854,15 @@ function fitBtnText(){
 
 <script>
 (function(){
-  // 单位净值：确保始终固定四位小数（源码 setNav 已 toFixed(4)，此处兜底防御）
-  function fixNavDecimals(){
-    var el = document.getElementById('navValue');
-    if(!el) return;
-    var t = (el.textContent||'').trim();
-    if(t === '' || t === '—' || t === '-') return;
-    var n = Number(t);
-    if(isFinite(n) && !/^-?\d+\.\d{4}$/.test(t)) el.textContent = n.toFixed(4);
-  }
   // 顶栏键宽：按原周期键宽（卡头整组宽 ÷ 3）推算下发，保证顶栏三键等宽
   function syncBtnWidth(){
     var bar = document.querySelector('.topbar');
     if(!bar) return;
     var win = document.getElementById('winGroup');
     var key = win ? win.querySelector('.mini-btn') : null;
-    // 顶栏键宽 = 原周期键宽：优先读周期键实测，周期组已移除时按「更新明细 + 单位净值」整组宽 ÷ 3 推算
+    // 顶栏键宽：优先读周期键实测，否则用三键等宽基准（52px）
     var w = key ? Math.round(key.getBoundingClientRect().width * 100) / 100 : 0;
-    if(!(w > 0)){
-      var head = document.querySelector('.chart-card .head-ops');
-      var hw = head ? head.getBoundingClientRect().width : 0;
-      if(hw > 0) w = Math.round((hw - 8) / 3 * 100) / 100;
-    }
-    if(!(w > 0)) return;
+    if(!(w > 0)) w = 52;   // 三键（更新明细 / 策略 / 刷新）统一等宽基准
     // 保护上限：整栏扣掉左右留白、三处间隙与标题最少 88px，均分给三键，避免标题被挤没
     var cs = getComputedStyle(bar);
     var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
@@ -5689,11 +5870,11 @@ function fitBtnText(){
     var tr = document.querySelector('.top-right');
     var trGap = tr ? (parseFloat(getComputedStyle(tr).gap) || 0) : 0;
     var avail = bar.getBoundingClientRect().width - padL - padR - barGap - trGap * 2 - 2 - 88;
-    var cap = Math.floor(avail / 3);
+    var cap = Math.floor((avail - 14) / 3);   // 更新明细比另两键宽 14px，先扣再均分
     if(cap > 0 && w > cap) w = Math.max(42, cap);
     document.documentElement.style.setProperty('--navbtn-w', w + 'px');
   }
-  function apply(){ syncBtnWidth(); fixNavDecimals(); }
+  function apply(){ syncBtnWidth(); }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply);
   apply();
   window.addEventListener('load', function(){ apply(); setTimeout(apply, 150); });
@@ -5702,13 +5883,6 @@ function fitBtnText(){
   if(window.ResizeObserver){
     var headOps = document.querySelector('.chart-card .head-ops');
     if(headOps) new ResizeObserver(function(){ syncBtnWidth(); }).observe(headOps);
-  }
-  if(window.MutationObserver){
-    var nav = document.getElementById('navValue');
-    if(nav){
-      var mo = new MutationObserver(fixNavDecimals);
-      mo.observe(nav, {childList:true, characterData:true, subtree:true});
-    }
   }
   if(document.fonts && document.fonts.ready){ document.fonts.ready.then(function(){ syncBtnWidth(); }); }
 })();

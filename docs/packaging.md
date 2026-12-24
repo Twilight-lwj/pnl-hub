@@ -72,7 +72,7 @@ printf '%s' '把口令写这里' > 密钥/keystore.pass && chmod 600 密钥/keys
 ```bash
 cd 组合收益回测中枢
 ANDROID_TOOLS=/path/to/android-tools python3 src/android/build-apk.py
-# 产物：发行版/组合收益回测中枢-发行版1.1.27.apk
+# 产物：发行版/组合收益回测中枢-发行版1.1.28.apk
 ```
 
 脚本七步，任何一步不过都会中止：
@@ -114,9 +114,9 @@ Linux 形态已停用，本节仅作历史说明。
 
 ```bash
 cd 组合收益回测中枢
-sha256sum src/index.html 发行版/组合收益回测中枢-发行版1.1.27.apk
-"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/组合收益回测中枢-发行版1.1.27.apk | head -8
-"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/组合收益回测中枢-发行版1.1.27.apk | head -6
+sha256sum src/index.html 发行版/组合收益回测中枢-发行版1.1.28.apk
+"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/组合收益回测中枢-发行版1.1.28.apk | head -8
+"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/组合收益回测中枢-发行版1.1.28.apk | head -6
 node tests/test-algorithm.js | tail -3
 ```
 
