@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.1.29 -->
+<!-- build v1.2.0 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1334,6 +1334,16 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     .rb-sub { font-size: 0.58rem; }
   }
 </style>
+<style>
+  /* ===== v1.2.0 走势卡头右侧盈亏 + TOP6 / 近 6 笔：字号/字重/颜色与「合计」（body #wfDayBadge/#wfPnlBadge）完全一致 =====
+     「合计」= 0.76rem / 600 / var(--ink2)，数值 span 同字号同字重仅按涨跌着色（.pos/.neg/.neutral） */
+  .k-headpnl, .rb-meta {
+    display: inline-flex; align-items: baseline; gap: 4px;
+    font-size: 0.76rem; font-weight: 600; color: var(--ink2);
+    white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .k-headpnl b { font-weight: inherit; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -1408,6 +1418,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
         <div class="c-title">持仓走势<span class="c-badge" id="srcBadge">同花顺账本</span></div>
         <div class="head-ops">
           <button class="nav-upd" id="navAdd" style="display:none" title="手动添加买卖记录">添加明细</button>
+          <span class="k-headpnl" id="kHeadPnl" style="display:none" aria-label="走势盈亏"></span>
         </div>
       </div>
       <div class="c-sub" id="chartSub">累计盈亏日 K（总资产 − 总入金）· 买卖记录结合腾讯行情自动计算</div>
@@ -2430,6 +2441,15 @@ function renderChart(data) {
   const hasFlow = Array.isArray(liquid) && Array.isArray(deps);   // 账本口径（有每日资金流）
   // 累计盈亏 OHLC：与「持有回撤」共用 pnlSeries（总资产 − 总入金 / 手动页 市值 − 成本）
   const pnl = pnlSeries(data);
+  // v1.2.0 标题行右侧盈亏 = 走势图最新收盘累计盈亏（与曲线口径一致）
+  const kHead = $('kHeadPnl');
+  if (kHead) {
+    const lastV = pnl.length ? (+pnl[pnl.length - 1][1] || 0) : 0;
+    kHead.innerHTML = '<span class="kl">盈亏</span><b class="' + clsOf(lastV) + '">' + signed(lastV) + '</b>';
+    kHead.style.display = '';
+    kHead.title = '走势图最新收盘累计盈亏（总资产 − 总入金 / 市值 − 成本）';
+    kHead.dataset.v = lastV;
+  }
   // 最高点（盘中最高）/ 最低点（盘中最低）坐标
   let hiI = 0, loI = 0;
   pnl.forEach((r, i) => {
@@ -3277,9 +3297,9 @@ function renderRebalance(data) {
 
 function renderExtra(data) {
   const hs = (data && data.holdings) || [];
+  // v1.2.0：今日盈亏列出全部持仓个股（此前 |v|≥0.005 会漏掉当日持平 0.00 的票；无昨收按 0 计）
   const dayItems = hs
-    .map(h => ({ name: h.name || h.code, v: ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) }))
-    .filter(x => Math.abs(x.v) >= 0.005);
+    .map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));
   renderWaterfall('wfDay', 'wfDayBadge', dayItems, '今日', 'wfDaySub');
   const pnlItems = hs
     .map(h => ({ name: h.name || h.code, v: (+h.qty || 0) * ((+h.price || 0) - (+h.cost || 0)) }))
@@ -3353,6 +3373,7 @@ function showEmptyStrategy(key) {
   state.key = key;
   const label = pageName(key);
   $('kchart').style.display = 'none';
+  (function () { const kh0 = $('kHeadPnl'); if (kh0) { kh0.style.display = 'none'; kh0.innerHTML = ''; delete kh0.dataset.v; } })();
   // 无持仓时不展示瀑布图与行业分析
   EXTRA_CARDS.forEach(id => { const c = $(id); if (c) c.style.display = 'none'; });
   renderExtra({ holdings: [] });

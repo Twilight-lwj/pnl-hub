@@ -356,7 +356,7 @@ ok(html.includes("document.body.classList.add('page-combo')") && html.includes("
 
 // ---- 13. v1.1.17 价值千金表：列表无增长买入价 + 弹窗十年股息回本 ----
 console.log('\n[13] 价值千金表（无增长买入价 + 弹窗明细）');
-ok(html.includes('<!-- build v1.1.29 -->'), '页面 build 注释为 v1.1.29');
+ok(html.includes('<!-- build v1.2.0 -->'), '页面 build 注释为 v1.2.0');
 ok(html.includes('V_RZERO = Math.pow(2, 0.1) - 1') && /V_RFIVE = 0\.06/.test(html), '常数：零增长回本股息率 7.177%（2^(1/10)−1）、5% 增速口径 6%');
 ok(html.includes("DIV_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'") && html.includes('reportName=RPT_SHAREBONUS_DET') && html.includes('&callback='), '分红数据：东财 RPT_SHAREBONUS_DET（datacenter-web JSONP，与成本股息率同通道）');
 ok(html.includes("REPORT_DATE>='\" + DIV_SINCE + \"'") && html.includes('(PRETAX_BONUS_RMB>0)') && html.includes("DIV_SINCE = '2018-01-01'"), '分红查询：每股派息 > 0 且 2018 年起（控制单批条数）');
@@ -394,7 +394,7 @@ ok(/\.ana-row-name\{[^}]*font-size:16px;line-height:22px;font-weight:700/.test(h
 ok(/@media \(max-width:360px\)\{\n  \.ana-row\{column-gap:8px;padding-left:12px;padding-right:12px\}\n  \.ana-row-diff\{font-size:16px\}\n  \.ana-row-price,\.ana-row-buy-num\{font-size:14px\}/.test(html), '≤360px 降一档字号（差值 16px、数值 14px）');
 ok(/\.ana-row-diff\[data-sign="pos"\]\{color:var\(--ink-danger-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="neg"\]\{color:var\(--ink-success-ink\)\}/.test(html) && /\.ana-row-diff\{[^}]*color:var\(--ink-text-tertiary\)\}/.test(html), '差值着色：正红（高于买入价）/ 负绿 / 零与无分红灰');
 ok(html.includes("item.name + '，现价 ' + priceText(item.code) + '，无增长买入价 ' + buyText(item.code) + '，差值 ' + diffInfo(item.code).t"), '无障碍标签含现价、无增长买入价与差值%');
-ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.1.29 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
+ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.2.0 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
 ok(!html.includes("A('anaCols')"), '脚本不再引用已移除的表头节点');
 ok(html.indexOf('id="anaRows"') < html.indexOf('id="anaAddBtn"') && /#tabAnalysis \.ana-add\{[^}]*position:fixed;left:50%;bottom:calc\(70px \+ var\(--sab, 0px\)\);transform:translateX\(-50%\)[^}]*width:50px;height:50px[^}]*border-radius:var\(--ink-r-full\);background:var\(--ink-primary\);color:var\(--ink-on-primary\)/.test(html) && !html.includes('border:1px dashed var(--ink-primary-soft-line)'), '「添加自选」改底部居中圆形悬浮键（50×50 实心主色、圆角 full、Dock 上方 14px）');
 
@@ -708,7 +708,7 @@ ok(RBX.rbPct(2.23) === '+2.23%' && RBX.rbPct(-1.26) === '1.26%' && RBX.rbPct(0) 
 
 // ---- 23. v1.1.29 分析/求值页 UI 收口 + 持仓走势铺满与 y 轴左移 ----
 console.log('\n[23] v1.1.29 分析/求值页 · 圆形添加键 · 副标题 · 不可滚动 · 走势图 y 轴左移');
-ok(html.includes('<!-- build v1.1.29 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
+ok(html.includes('<!-- build v1.2.0 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
    && html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整'),
    '副标题：分析页「· 点击查看详情」、求值页「· 分析同源 · 点击调整」');
 ok(html.includes('id="anaAddBtn"') && html.includes('aria-label="添加自选"')
@@ -739,6 +739,41 @@ ok(html.includes('if (!state.fontRerender && document.fonts && document.fonts.re
    && html.includes('document.fonts.ready.then(function () { try { if (state.chart && state.data) renderChart(state.data); } catch (e) {} });')
    && html.includes('if (state.chart) { state.chart.resize(); if (state.data) renderChart(state.data); }'),
    'Web 字体就绪后重绘一次 + resize 后重算日期标签间隔');
+
+// ---- 24. v1.2.0 今日盈亏全个股 + 走势标题行右侧盈亏 + 卡头右侧字号统一 ----
+console.log('\n[24] v1.2.0 组合页 · 今日盈亏全个股 · 走势盈亏 · 字号与合计一致');
+ok(html.includes('<!-- build v1.2.0 -->'), '页面版本戳 v1.2.0');
+const daySrc = (() => { const i = html.indexOf('const dayItems = hs'); return html.slice(i, html.indexOf("renderWaterfall('wfDay'", i)); })();
+ok(daySrc.includes("const dayItems = hs\n    .map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));")
+   && !daySrc.includes('.filter('),
+   '今日盈亏 dayItems：去掉 |v|≥0.005 过滤，列出全部持仓个股（无昨收按 0 计）');
+const dayMap = hs => hs.map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));
+const dm = dayMap([
+  { name: '甲', price: 10, prev: 10, qty: 100 },
+  { name: '乙', price: 5, prev: 0, qty: 100 },
+  { name: '丙', price: 8, prev: 10, qty: 100 },
+]);
+ok(dm.length === 3 && dm[0].v === 0 && dm[1].v === 0 && dm[2].v === -200,
+   '今日盈亏公式：持平=0 保留、无昨收=0（不误算成 价×量）、亏损=价差×量', dm);
+ok(html.includes('<div class="head-ops">\n          <button class="nav-upd" id="navAdd" style="display:none" title="手动添加买卖记录">添加明细</button>\n          <span class="k-headpnl" id="kHeadPnl" style="display:none" aria-label="走势盈亏"></span>\n        </div>'),
+   '走势卡头右侧：盈亏节点 #kHeadPnl 位于 .head-ops 内（添加明细之后、标题行对面靠边）');
+ok(html.includes('.k-headpnl, .rb-meta {') && html.includes('font-size: 0.76rem; font-weight: 600; color: var(--ink2);')
+   && html.includes('.k-headpnl b { font-weight: inherit; }')
+   && !html.includes('.k-headpnl .kl { font-size: 10px') && !html.includes('.k-headpnl b { font-size: 13px'),
+   '卡头右侧字号统一：盈亏 / TOP6 / 近 6 笔 与「合计」一致（0.76rem / 600 / ink2），无独立 10/13px 字号');
+ok(html.includes("legend: { data: names, textStyle: { fontSize: 10, color: P.axis }, top: 0, itemWidth: 12, itemHeight: 8 },")
+   && !html.includes('legend: { data: names, textStyle: { fontSize: 10, color: P.axis }, left: 0'),
+   '走势图例保持原居中配置（未改 left）');
+ok(html.includes("const kHead = $('kHeadPnl');")
+   && html.includes("const lastV = pnl.length ? (+pnl[pnl.length - 1][1] || 0) : 0;")
+   && html.includes("kHead.innerHTML = '<span class=\"kl\">盈亏</span><b class=\"' + clsOf(lastV) + '\">' + signed(lastV) + '</b>';")
+   && html.includes("kHead.title = '走势图最新收盘累计盈亏（总资产 − 总入金 / 市值 − 成本）';")
+   && html.includes('kHead.dataset.v = lastV;'),
+   '走势盈亏：取 pnlSeries 最新收盘累计盈亏（走势图对应金额），带口径 title 与 data-v');
+ok(!html.includes('最大累计盈利') && !html.includes('kTopStats') && !html.includes('kchart-wrap') && !html.includes('.k-topstats'),
+   '已移除「最大累计盈利」与旧右上浮层（kTopStats / kchart-wrap / .k-topstats）');
+ok(html.includes("(function () { const kh0 = $('kHeadPnl'); if (kh0) { kh0.style.display = 'none'; kh0.innerHTML = ''; delete kh0.dataset.v; } })();"),
+   '空态：隐藏并清空盈亏（含 data-v）');
 
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);

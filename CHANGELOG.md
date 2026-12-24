@@ -2,6 +2,15 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.2.0 - 2026-12-24
+
+**组合页：今日盈亏显示全部个股 + 持仓走势标题行右侧盈亏 + 卡头右侧字号统一**
+
+- **今日盈亏显示全部个股**：`renderExtra` 的 `dayItems` 去掉 `.filter(x => Math.abs(x.v) >= 0.005)`，列出全部持仓个股——当日持平（涨跌 0.00）的票也显示 `0`（无条、金额 0，排序按贡献降序、0 居中）；无昨收（`prev<=0`）时按 0 计，不再误算为 价×量。持有盈亏的过滤口径保持不变。
+- **持仓走势标题行右侧盈亏**：`card-head` 右侧 `.head-ops` 内（「添加明细」按钮之后）新增 `#kHeadPnl`（`aria-label="走势盈亏"`），与「持仓走势」标题同行、靠右贴齐卡头右缘；显示 `盈亏 ±x.xx`——取走势图 `pnlSeries` 最新收盘累计盈亏（总资产 − 总入金 / 手动页 市值 − 成本），随 `renderChart` 更新（刷新行情 / 更新或添加明细 / resize / 旋屏 / 字体就绪重绘同步），`title` 注明口径、`data-v` 存原值；空态由 `showEmptyStrategy` 隐藏并清空（含 `data-v`）。数值复用 `.pos/.neg/.neutral` 着色（涨红跌绿/零灰）。不展示「最大累计盈利」。
+- **卡头右侧字号统一**：新增 `.k-headpnl, .rb-meta { display:inline-flex; align-items:baseline; gap:4px; font-size:.76rem; font-weight:600; color:var(--ink2); white-space:nowrap; font-variant-numeric:tabular-nums }`、`.k-headpnl b { font-weight: inherit }`——盈亏、调仓机会「TOP6」、最近调仓「近 6 笔」与「合计」（`body #wfDayBadge / #wfPnlBadge`）字号 / 字重 / 颜色完全一致（0.76rem ≈ 9.88px、600、ink2；此前分别为 10/13px、0.62rem/400/ink3），不再有独立字号与窄屏降档；走势图例保持原居中配置（不设 left）。
+- **测试与版本戳**：`tests/test-algorithm.js` 新增 [24] v1.2.0 断言并更新版本戳（共 396 项全过）；`src/android/build-apk.py` 升至 **1.2.0 / versionCode 35**；README / docs/features / docs/packaging / CHANGELOG 同步。语义化版本按用户要求由 1.1.29 跳至 1.2.0。
+
 ## 1.1.29 - 2026-12-24
 
 **分析 / 求值页 UI 收口 + 持仓走势铺满对齐、y 轴刻度移到左侧**
