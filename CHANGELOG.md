@@ -2,6 +2,15 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.3.0 - 2026-12-25
+
+**组合页：回调榜单 / 踏空榜单双榜 + 最近调仓序号与列序**
+
+- **修复「调仓机会只显示 3 个」**：原逻辑 `rows.filter(chg < 0)` 只保留下跌记录后再取前 6，卖出后上涨/持平的票全部被丢弃；现改为全部卖出按涨跌幅排序取个股前 6，始终 6 行。
+- **双榜口径：按最新一笔卖出为时间节点**：`renderRebalance` 用 `latest = new Map()` 按个股取**最新一笔卖出**（`date` 最新；同日取流水 `idx` 靠后）作为时间节点与基准价，`chg=(cur−price)/price×100`、`opp=qty×(cur−price)`；更早的卖出不再参与（样例中永新股份 10-23 卖 11.29、12-17 再卖 12.88 → 取 12-17 / 12.88）。回调榜单（原「调仓机会」）按 `chg` 升序 TOP6、右侧「`回调xx元`」（旧文案「避免损失」全面移除，title 同步）；**新增「踏空榜单」**（`#rbMissCard` / `#rbMissList`，置于回调榜单下方、最近调仓上方，纳入 `EXTRA_CARDS`）按 `chg` 降序 TOP6、右侧「`踏空xx元`」；不足 6 只时由上涨/持平个股补齐并按方向显示文案；两榜 `data-label` 为 `pullback / miss / flat`，保留 `data-code / date / pct / opp` 与 title 明细；空态「暂无调仓记录 / 暂无卖出后行情数据」。
+- **最近调仓：序号 + 列重排 + 间距统一**：列为 `序号 ｜ 日期 ｜ 股票名称 ｜ 状态 ｜ 金额`（`rb-seq / rb-date / rb-name / rb-tag / rb-amt`，序号 `i+1` 金色 700），网格固定 `16px 42px minmax(0,1fr) auto 48px` + `column-gap: 8px`（≤360px `14px 38px minmax(0,1fr) auto 42px` + 5px），`rb-tag` 左对齐、`rb-amt` 右对齐；日期倒序规则不变。
+- **测试与版本戳**：`tests/test-algorithm.js` 更新调仓相关旧断言并新增 [26] v1.3.0 断言（共 **412 项全过**）；`src/android/build-apk.py` 升至 **1.3.0 / versionCode 37**；README / docs/features / docs/packaging / CHANGELOG 同步。
+
 ## 1.2.1 - 2026-12-24
 
 **分析页卡片左滑删除 + 求值页初始成本手动填写高亮 / 未填显示 `--`**

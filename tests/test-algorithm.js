@@ -356,7 +356,7 @@ ok(html.includes("document.body.classList.add('page-combo')") && html.includes("
 
 // ---- 13. v1.1.17 价值千金表：列表无增长买入价 + 弹窗十年股息回本 ----
 console.log('\n[13] 价值千金表（无增长买入价 + 弹窗明细）');
-ok(html.includes('<!-- build v1.2.1 -->'), '页面 build 注释为 v1.2.1');
+ok(html.includes('<!-- build v1.3.0 -->'), '页面 build 注释为 v1.3.0');
 ok(html.includes('V_RZERO = Math.pow(2, 0.1) - 1') && /V_RFIVE = 0\.06/.test(html), '常数：零增长回本股息率 7.177%（2^(1/10)−1）、5% 增速口径 6%');
 ok(html.includes("DIV_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'") && html.includes('reportName=RPT_SHAREBONUS_DET') && html.includes('&callback='), '分红数据：东财 RPT_SHAREBONUS_DET（datacenter-web JSONP，与成本股息率同通道）');
 ok(html.includes("REPORT_DATE>='\" + DIV_SINCE + \"'") && html.includes('(PRETAX_BONUS_RMB>0)') && html.includes("DIV_SINCE = '2018-01-01'"), '分红查询：每股派息 > 0 且 2018 年起（控制单批条数）');
@@ -394,7 +394,7 @@ ok(/\.ana-row-name\{[^}]*font-size:16px;line-height:22px;font-weight:700/.test(h
 ok(/@media \(max-width:360px\)\{\n  \.ana-row\{column-gap:8px;padding-left:12px;padding-right:12px\}\n  \.ana-row-diff\{font-size:16px\}\n  \.ana-row-price,\.ana-row-buy-num\{font-size:14px\}/.test(html), '≤360px 降一档字号（差值 16px、数值 14px）');
 ok(/\.ana-row-diff\[data-sign="pos"\]\{color:var\(--ink-danger-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="neg"\]\{color:var\(--ink-success-ink\)\}/.test(html) && /\.ana-row-diff\{[^}]*color:var\(--ink-text-tertiary\)\}/.test(html), '差值着色：正红（高于买入价）/ 负绿 / 零与无分红灰');
 ok(html.includes("item.name + '，现价 ' + priceText(item.code) + '，无增长买入价 ' + buyText(item.code) + '，差值 ' + diffInfo(item.code).t"), '无障碍标签含现价、无增长买入价与差值%');
-ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.2.1 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
+ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.3.0 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
 ok(!html.includes("A('anaCols')"), '脚本不再引用已移除的表头节点');
 ok(html.indexOf('id="anaRows"') < html.indexOf('id="anaAddBtn"') && /#tabAnalysis \.ana-add\{[^}]*position:fixed;left:50%;bottom:calc\(70px \+ var\(--sab, 0px\)\);transform:translateX\(-50%\)[^}]*width:50px;height:50px[^}]*border-radius:var\(--ink-r-full\);background:var\(--ink-primary\);color:var\(--ink-on-primary\)/.test(html) && !html.includes('border:1px dashed var(--ink-primary-soft-line)'), '「添加自选」改底部居中圆形悬浮键（50×50 实心主色、圆角 full、Dock 上方 14px）');
 
@@ -628,19 +628,19 @@ ok(!html.includes('function setNav(') && !html.includes('function fixNavDecimals
    '单位净值：DOM / setNav / fixNavDecimals / navValue 引用全部移除');
 const iDay = html.indexOf('id="wfDayCard"'), iChart = html.indexOf('id="kchart"'),
       iPnl = html.indexOf('id="wfPnlCard"'), iOpp = html.indexOf('id="rbOppCard"'),
-      iRec = html.indexOf('id="rbRecentCard"'), iInd = html.indexOf('id="indCard"');
-ok(iDay > 0 && iDay < iChart && iChart < iPnl && iPnl < iOpp && iOpp < iRec && iRec < iInd,
-   '卡片顺序：今日盈亏 → 持仓走势 → 持有盈亏 → 调仓机会 → 最近调仓 → 行业分析',
-   [iDay, iChart, iPnl, iOpp, iRec, iInd]);
+      iMiss = html.indexOf('id="rbMissCard"'), iRec = html.indexOf('id="rbRecentCard"'), iInd = html.indexOf('id="indCard"');
+ok(iDay > 0 && iDay < iChart && iChart < iPnl && iPnl < iOpp && iOpp < iMiss && iMiss < iRec && iRec < iInd,
+   '卡片顺序：今日盈亏 → 持仓走势 → 持有盈亏 → 回调榜单 → 踏空榜单 → 最近调仓 → 行业分析',
+   [iDay, iChart, iPnl, iOpp, iMiss, iRec, iInd]);
 ok(html.includes("renderWaterfall('wfDay', 'wfDayBadge', dayItems, '今日', 'wfDaySub');")
    && html.includes("renderWaterfall('wfPnl', 'wfPnlBadge', pnlItems, '持有', 'wfPnlSub');")
    && !html.includes('<div class="c-title">个股当日盈亏</div>') && !html.includes('<div class="c-title">个股累计盈亏</div>'),
    '改名：今日盈亏（在走势上方）/ 持有盈亏（在走势下方），合计前缀「今日 / 持有」');
-ok(html.includes("EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard']"),
-   'EXTRA_CARDS 纳入 rbOppCard / rbRecentCard（随持仓显隐）');
-ok(html.includes('<span class="rb-meta">TOP6</span>') && html.includes('<span class="rb-meta">近 6 笔</span>')
-   && html.includes('id="rbOppList"') && html.includes('id="rbRecentList"') && html.includes('renderRebalance(data);'),
-   '调仓机会 TOP6 / 最近调仓 近 6 笔卡片与 renderExtra 调用');
+ok(html.includes("EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbMissCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard']"),
+   'EXTRA_CARDS 纳入 rbOppCard / rbMissCard / rbRecentCard（随持仓显隐）');
+ok(html.split('<span class="rb-meta">TOP6</span>').length - 1 === 2 && html.includes('<span class="rb-meta">近 6 笔</span>')
+   && html.includes('id="rbOppList"') && html.includes('id="rbMissList"') && html.includes('id="rbRecentList"') && html.includes('renderRebalance(data);'),
+   '回调榜单 / 踏空榜单均 TOP6，最近调仓 近 6 笔，renderExtra 调用 renderRebalance');
 ok(html.includes("position: 'left', min: yAxisCfg.min, max: yAxisCfg.max, interval: yAxisCfg.interval")
    && !html.includes("position: 'right', min: yAxisCfg.min")
    && html.includes('formatter: yAxisCfg.fmtTick')
@@ -668,23 +668,31 @@ ok(html.includes("const gap = 5, pad = 5, total = gap + tw + pad;")
 ok(html.includes('function currentTrades() {') && html.includes('function rebalanceEvents(trades) {') && html.includes('function renderRebalance(data) {')
    && html.includes('const rbQuoteCache = {};') && html.includes('const rbQuoteTried = new Set();'),
    '调仓渲染器：currentTrades / rebalanceEvents / renderRebalance / 行情缓存与去重请求');
-ok(html.includes("const downs = rows.filter(e => e.chg < 0).sort((a, b) => a.chg - b.chg);")
-   && html.includes("const seen = new Set();")
-   && html.includes("const top = downs.filter(e => { if (seen.has(e.code)) return false; seen.add(e.code); return true; }).slice(0, 6);"),
-   '调仓机会：只取下跌、按跌幅由大到小、同股去重、取 TOP6');
-ok(html.includes(`+ '<span class="rb-amt pos">避免损失' + rbFmtAmt(e.opp) + '元</span>'`)
-   && html.includes(`+ ' · 避免损失 ' + rbFmtAmt(e.opp) + ' 元">'`)
-   && html.includes(`data-avoid="' + Math.abs(e.opp).toFixed(2) + '"`)
+ok(html.includes("const latest = new Map();")
+   && html.includes("if (!p || e.date > p.date || (e.date === p.date && e.idx > p.idx)) latest.set(e.code, e);")
+   && html.includes("latest.forEach(e => {")
+   && html.includes("function topByDir(desc) {")
+   && html.includes("return rows.slice().sort((a, b) => desc ? b.chg - a.chg : a.chg - b.chg)")
+   && html.includes("renderTop(listEl, rows.length ? topByDir(false) : [], 'pullback');")
+   && html.includes("renderTop(missEl, rows.length ? topByDir(true) : [], 'miss');")
+   && !html.includes('const downs = rows.filter'),
+   '双榜口径：每只股票取最新一笔卖出（日期最新、同日流水靠后）为时间节点与基准价，按涨跌幅升序/降序各取 TOP6（不再只保留下跌）');
+ok(html.includes(`const amtTxt = e.opp < 0 ? '回调' + rbFmtAmt(e.opp) + '元'`)
+   && html.includes(`: (e.opp > 0 ? '踏空' + rbFmtAmt(e.opp) + '元' : '持平');`)
+   && html.includes(`+ ' · ' + (e.opp < 0 ? '回调 ' + rbFmtAmt(e.opp) + ' 元' : e.opp > 0 ? '踏空 ' + rbFmtAmt(e.opp) + ' 元' : '持平') + '">'`)
+   && html.includes(`data-label="' + (e.opp < 0 ? 'pullback' : e.opp > 0 ? 'miss' : 'flat') + '"`)
+   && html.includes(`data-pct="' + e.chg.toFixed(4) + '" data-opp="' + e.opp.toFixed(2) + '"`)
    && html.includes(`' 卖出至今股价' + dirTxt`)
-   && html.includes(`const dirTxt = e.chg > 0 ? '上涨' : e.chg < 0 ? '下跌' : '持平';`),
-   '调仓机会行：副行「卖出至今股价下跌 x.xx%」，右侧红字「避免损失xx元」（正数），data-avoid 存绝对值');
-ok(html.includes('class="rb-row rb-row--opp"') && html.includes('class="rb-row rb-row--recent"')
+   && html.includes(`const dirTxt = e.chg > 0 ? '上涨' : e.chg < 0 ? '下跌' : '持平';`)
+   && !html.includes('避免损失'),
+   '双榜行：副行「MM-DD 卖出至今股价涨/跌 x.xx%」，右侧「回调xx元 / 踏空xx元 / 持平」（旧文案「避免损失」移除），data-label 标 pullback/miss/flat');
+ok(html.includes(`class="rb-row rb-row--opp rb-row--' + kind + '"`) && html.includes('class="rb-row rb-row--recent"')
    && html.includes('.rb-row--opp { grid-template-columns: 18px minmax(0, 1fr) auto; }')
    && html.includes('.rb-tag--buy { color: var(--red); }') && html.includes('.rb-tag--sell { color: var(--green); }')
    && html.includes("2 笔") === false,
-   '调仓卡片样式：序号/主列/金额三列，最近调仓 日期/标签/名称/金额四列；加仓红、减仓·清仓绿');
-ok(html.includes('暂无调仓记录') && html.includes('暂无下跌的调仓记录') && html.includes('暂无卖出后行情数据'),
-   '调仓空态区分：无流水 / 无下跌记录 / 无行情数据');
+   '调仓卡片样式：双榜 序号/主列/金额三列（rb-row--pullback / rb-row--miss），最近调仓 序号/日期/名称/状态/金额五列；加仓红、减仓·清仓绿');
+ok(html.includes('暂无调仓记录') && html.includes('暂无卖出后行情数据') && !html.includes('暂无下跌的调仓记录'),
+   '调仓空态：无流水 / 无行情数据（「暂无下跌的调仓记录」已随只取下跌逻辑移除）');
 ok((html.match(/wfEsc\(e\.name\)/g) || []).length >= 4, '调仓卡片股票名经 wfEsc 转义（防 XSS）', (html.match(/wfEsc\(e\.name\)/g) || []).length);
 
 const rbFns = (() => { const i = html.indexOf('function rebalanceEvents(trades) {'); const j = html.indexOf('function renderRebalance(data) {', i); return html.slice(i, j); })();
@@ -708,7 +716,7 @@ ok(RBX.rbPct(2.23) === '+2.23%' && RBX.rbPct(-1.26) === '1.26%' && RBX.rbPct(0) 
 
 // ---- 23. v1.1.29 分析/求值页 UI 收口 + 持仓走势铺满与 y 轴左移 ----
 console.log('\n[23] v1.1.29 分析/求值页 · 圆形添加键 · 副标题 · 不可滚动 · 走势图 y 轴左移');
-ok(html.includes('<!-- build v1.2.1 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
+ok(html.includes('<!-- build v1.3.0 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
    && html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整'),
    '副标题：分析页「· 点击查看详情」、求值页「· 分析同源 · 点击调整」');
 ok(html.includes('id="anaAddBtn"') && html.includes('aria-label="添加自选"')
@@ -742,7 +750,7 @@ ok(html.includes('if (!state.fontRerender && document.fonts && document.fonts.re
 
 // ---- 24. v1.2.0 今日盈亏全个股 + 走势标题行右侧盈亏 + 卡头右侧字号统一 ----
 console.log('\n[24] v1.2.0 组合页 · 今日盈亏全个股 · 走势盈亏 · 字号与合计一致');
-ok(html.includes('<!-- build v1.2.1 -->'), '页面版本戳 v1.2.1');
+ok(html.includes('<!-- build v1.3.0 -->'), '页面版本戳 v1.3.0');
 const daySrc = (() => { const i = html.indexOf('const dayItems = hs'); return html.slice(i, html.indexOf("renderWaterfall('wfDay'", i)); })();
 ok(daySrc.includes("const dayItems = hs\n    .map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));")
    && !daySrc.includes('.filter('),
@@ -777,7 +785,7 @@ ok(html.includes("(function () { const kh0 = $('kHeadPnl'); if (kh0) { kh0.style
 
 // ---- 25. v1.2.1 分析侧滑删除 + 求值初始成本手动填写高亮 ----
 console.log('\n[25] v1.2.1 分析页卡片左滑删除 · 求值页初始成本未填 -- · 手动填写高亮');
-ok(html.includes('<!-- build v1.2.1 -->'), '页面版本戳 v1.2.1');
+ok(html.includes('<!-- build v1.3.0 -->'), '页面版本戳 v1.3.0');
 ok(html.includes('.ana-item > .ana-del {') && html.includes('width: 60px; padding: 0; border: 0; border-radius: 12px;')
    && html.includes('position: absolute; top: 4px; right: 2px; bottom: 4px; z-index: 0;')
    && html.includes('opacity: 0; transform: scale(.88);')
@@ -810,6 +818,54 @@ ok(html.includes("if (bad || !hasInit) {") && html.includes("dInit.textContent =
    && html.includes("请填写初始成本")
    && html.includes("if (has && c.init != null) { var kvInitVal = kvInit.querySelector('.val-row-num'); if (kvInitVal) kvInitVal.classList.add('is-manual'); }"),
    '求值弹窗与列表：未填写初始成本显示 --（副行「未填写」/「请填写初始成本」），手动填写后高亮并标「手动输入」，列表卡片同步');
+
+// ---- 26. v1.3.0 组合页回调/踏空双榜 + 最近调仓序号与列序 ----
+console.log('\n[26] v1.3.0 回调榜单 / 踏空榜单 · 最近调仓序号与列序');
+ok(html.includes('<!-- build v1.3.0 -->'), '页面版本戳 v1.3.0');
+ok(html.includes('<div class="c-title">回调榜单</div>') && html.includes('<div class="c-title">踏空榜单</div>')
+   && html.includes('<div class="c-title">最近调仓</div>') && !html.includes('调仓机会'),
+   '卡片标题：回调榜单 / 踏空榜单 / 最近调仓，旧名「调仓机会」已移除');
+ok(html.includes("const latest = new Map();")
+   && html.includes("if (!p || e.date > p.date || (e.date === p.date && e.idx > p.idx)) latest.set(e.code, e);")
+   && html.includes("latest.forEach(e => {")
+   && html.includes("const cur = heldPrice[e.code] != null ? heldPrice[e.code] : rbQuoteCache[e.code];")
+   && html.includes("rows.push(Object.assign({}, e, { cur: cur, chg: (cur - e.price) / e.price * 100, opp: e.qty * (cur - e.price) }));"),
+   '双榜共用基准：每只股票按最新一笔卖出（日期最新、同日取流水靠后）的时间与价格计算 chg / opp');
+ok(html.includes("function topByDir(desc) {")
+   && html.includes("return rows.slice().sort((a, b) => desc ? b.chg - a.chg : a.chg - b.chg)")
+   && html.includes(".filter(e => { if (seen.has(e.code)) return false; seen.add(e.code); return true; })")
+   && html.includes(".slice(0, 6);")
+   && html.includes("renderTop(listEl, rows.length ? topByDir(false) : [], 'pullback');")
+   && html.includes("renderTop(missEl, rows.length ? topByDir(true) : [], 'miss');"),
+   '回调榜单按涨跌幅升序、踏空榜单按降序，个股去重、各取 6 行（始终 6 行）');
+ok(!html.includes('rows.filter(e => e.chg < 0)') && !html.includes('避免损失') && !html.includes('data-avoid'),
+   '已移除「只取下跌」过滤与「避免损失」文案/data-avoid');
+ok(html.includes(`const amtTxt = e.opp < 0 ? '回调' + rbFmtAmt(e.opp) + '元'`)
+   && html.includes(`e.opp > 0 ? '踏空' + rbFmtAmt(e.opp) + '元' : '持平'`)
+   && html.includes(`' · ' + (e.opp < 0 ? '回调 ' + rbFmtAmt(e.opp) + ' 元' : e.opp > 0 ? '踏空 ' + rbFmtAmt(e.opp) + ' 元' : '持平') + '">'`),
+   '金额文案：下跌「回调xx元」、上涨「踏空xx元」、持平「持平」，title 同步');
+ok(html.includes('.rb-row--recent { grid-template-columns: 16px 42px minmax(0, 1fr) auto 48px; min-height: 34px; padding: 6px 2px; column-gap: 8px; }')
+   && html.includes('grid-template-columns: 14px 38px minmax(0, 1fr) auto 42px; column-gap: 5px;')
+   && html.includes('.rb-seq { font-size: 0.72rem; font-weight: 700; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }')
+   && html.includes('.rb-row--recent .rb-tag { justify-self: start; }')
+   && html.includes('.rb-row--recent .rb-amt { justify-self: end; }')
+   && html.includes('@media (max-width: 360px) { .rb-seq { font-size: 0.66rem; } }') === false
+   && html.includes('.rb-seq { font-size: 0.66rem; }'),
+   '最近调仓五列固定网格（序号 16 / 日期 42 / 名称 1fr / 状态 auto / 金额 48）统一间距 8px，≤360px 收窄 14/38/1fr/auto/42 间距 5px');
+ok(html.includes("'<div class=\"rb-row rb-row--recent\" title=\"' + wfEsc(e.name) + ' · ' + e.date + ' ' + wfEsc(e.tag) + ' ' + fmt(e.amt) + ' 元\">'")
+   && html.includes("'<span class=\"rb-seq\">' + (i + 1) + '</span>'")
+   && html.includes("'<span class=\"rb-date\">' + e.date.slice(5) + '</span>'")
+   && html.includes("'<span class=\"rb-name\">' + wfEsc(e.name) + '</span>'")
+   && html.includes("'<span class=\"rb-tag ' + (e.side === 'buy' ? 'rb-tag--buy' : 'rb-tag--sell') + '\">' + e.tag + '</span>'")
+   && html.includes("'<span class=\"rb-amt\">' + rbFmtAmt(e.amt) + '</span>'"),
+   '最近调仓列渲染顺序：序号 → 日期 → 股票名称 → 状态 → 金额，序号 i+1，名称经 wfEsc 转义');
+ok(html.includes("const listEl = $('rbOppList'), missEl = $('rbMissList'), recentEl = $('rbRecentList');")
+   && html.includes("if (!listEl || !missEl || !recentEl) return;")
+   && html.includes("missEl.innerHTML = '<div class=\"rb-empty\">暂无调仓记录</div>';"),
+   'renderRebalance 同时渲染回调 / 踏空 / 最近调仓；无卖出记录时双榜均显示空态');
+ok(html.includes('id="rbMissCard"') && html.includes('id="rbMissList"')
+   && html.includes("EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbMissCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard']"),
+   '踏空榜单卡片 DOM 存在并纳入 EXTRA_CARDS（空态随其它卡片一并隐藏）');
 
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);

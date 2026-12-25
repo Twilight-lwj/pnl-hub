@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.2.1 -->
+<!-- build v1.3.0 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1300,7 +1300,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   }
 </style>
 <style>
-  /* ===== v1.1.28 调仓机会 / 最近调仓 ===== */
+  /* ===== v1.1.28 回调榜单 / 踏空榜单 / 最近调仓（v1.3.0 双榜） ===== */
   .rb-meta { font-size: 0.62rem; color: var(--ink3); white-space: nowrap; flex: 0 0 auto; }
   .rb-list { display: block; }
   .rb-row {
@@ -1309,7 +1309,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   }
   .rb-row:last-child { border-bottom: 0; padding-bottom: 2px; }
   .rb-row--opp { grid-template-columns: 18px minmax(0, 1fr) auto; }
-  .rb-row--recent { grid-template-columns: 52px 34px minmax(0, 1fr) auto; min-height: 34px; padding: 6px 2px; }
+  .rb-row--recent { grid-template-columns: 16px 42px minmax(0, 1fr) auto 48px; min-height: 34px; padding: 6px 2px; column-gap: 8px; }
   .rb-rank { font-size: 0.9rem; font-weight: 700; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }
   .rb-main { min-width: 0; }
   .rb-name { font-size: 0.8rem; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1320,7 +1320,10 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   .rb-tag { font-size: 0.66rem; font-weight: 700; text-align: center; white-space: nowrap; }
   .rb-tag--buy { color: var(--red); }
   .rb-tag--sell { color: var(--green); }
+  .rb-seq { font-size: 0.72rem; font-weight: 700; color: var(--gold); text-align: center; font-variant-numeric: tabular-nums; }
   .rb-row--recent .rb-name { font-size: 0.78rem; font-weight: 600; }
+  .rb-row--recent .rb-tag { justify-self: start; }
+  .rb-row--recent .rb-amt { justify-self: end; }
   .rb-row--recent .rb-amt { font-size: 0.78rem; color: var(--ink); }
   .rb-empty { padding: 12px 2px 4px; color: var(--ink3); font-size: 0.7rem; text-align: center; }
   /* 更新明细（4 字）比另两键左右各宽 7px */
@@ -1329,7 +1332,8 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   @media (max-width: 340px) { .brand { font-size: 13px !important; } }
   @media (max-width: 360px) {
     .rb-row--opp { grid-template-columns: 15px minmax(0, 1fr) auto; column-gap: 5px; }
-    .rb-row--recent { grid-template-columns: 44px 30px minmax(0, 1fr) auto; column-gap: 5px; }
+    .rb-row--recent { grid-template-columns: 14px 38px minmax(0, 1fr) auto 42px; column-gap: 5px; }
+    .rb-seq { font-size: 0.66rem; }
     .rb-name, .rb-amt { font-size: 0.74rem; }
     .rb-sub { font-size: 0.58rem; }
   }
@@ -1470,13 +1474,22 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
       <div id="wfPnl" class="wf-chart"></div>
     </div>
 
-    <!-- 调仓机会：卖出/清仓后至今跌幅最大的 6 笔（v1.1.28） -->
+    <!-- 回调榜单：卖出/清仓后至今涨跌幅排名（跌幅 TOP6，始终 6 行；v1.3.0） -->
     <div class="chart-card rb-card" id="rbOppCard">
       <div class="card-head">
-        <div class="c-title">调仓机会</div>
+        <div class="c-title">回调榜单</div>
         <span class="rb-meta">TOP6</span>
       </div>
       <div class="rb-list" id="rbOppList"><div class="rb-empty">暂无调仓记录</div></div>
+    </div>
+
+    <!-- 踏空榜单：卖出/清仓后至今涨幅最大的 6 只（v1.3.0） -->
+    <div class="chart-card rb-card" id="rbMissCard">
+      <div class="card-head">
+        <div class="c-title">踏空榜单</div>
+        <span class="rb-meta">TOP6</span>
+      </div>
+      <div class="rb-list" id="rbMissList"><div class="rb-empty">暂无调仓记录</div></div>
     </div>
 
     <!-- 最近调仓：近 6 笔（v1.1.28） -->
@@ -3016,7 +3029,7 @@ const CAP_GROUPS = ['大盘股', '中盘股', '小盘股', '微盘股'];
 const CAP_EDGES = [500, 100, 30];          // 亿元：大盘 ≥500 / 中盘 100–500 / 小盘 30–100 / 微盘 <30
 const entCache = {};                       // code -> ORG_FORM
 const bucketInst = {};                     // id -> ECharts 实例（企业 / 市值两张卡）
-const EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard'];  // 随持仓一起显隐
+const EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbMissCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard'];  // 随持仓一起显隐
 let entFetching = false, capFetching = false;
 
 /* 企业性质归并（顺序即优先级）：
@@ -3222,7 +3235,7 @@ function renderMarketCap(data) {
   }
 }
 
-/* ============ 调仓机会 / 最近调仓（v1.1.28） ============ */
+/* ============ 回调榜单 / 踏空榜单 / 最近调仓（v1.1.28，v1.3.0 双榜） ============ */
 const rbQuoteCache = {};          // 已卖出股票的现价（非持仓，单独取行情后缓存）
 const rbQuoteTried = new Set();   // 已请求过的代码（失败不重复打扰）
 let rbQuoteLoading = false;
@@ -3264,34 +3277,42 @@ function rbFmtAmt(v) {
 function rbPct(v) { return (v > 0 ? '+' : '') + Math.abs(v).toFixed(2) + '%'; }
 
 function renderRebalance(data) {
-  const listEl = $('rbOppList'), recentEl = $('rbRecentList');
-  if (!listEl || !recentEl) return;
+  const listEl = $('rbOppList'), missEl = $('rbMissList'), recentEl = $('rbRecentList');
+  if (!listEl || !missEl || !recentEl) return;
   const evs = rebalanceEvents(currentTrades());
 
-  // ----- 最近调仓：近 6 笔买卖（日期倒序，同日取流水靠后在前） -----
+  // ----- 最近调仓：近 6 笔买卖（日期倒序，同日取流水靠后在前）；列：序号 / 日期 / 名称 / 状态 / 金额 -----
   const recent = evs.slice()
     .sort((a, b) => (a.date === b.date ? b.idx - a.idx : b.date.localeCompare(a.date)))
     .slice(0, 6);
   recentEl.innerHTML = recent.length
-    ? recent.map(e =>
+    ? recent.map((e, i) =>
         '<div class="rb-row rb-row--recent" title="' + wfEsc(e.name) + ' · ' + e.date + ' ' + wfEsc(e.tag) + ' ' + fmt(e.amt) + ' 元">'
+        + '<span class="rb-seq">' + (i + 1) + '</span>'
         + '<span class="rb-date">' + e.date.slice(5) + '</span>'
-        + '<span class="rb-tag ' + (e.side === 'buy' ? 'rb-tag--buy' : 'rb-tag--sell') + '">' + e.tag + '</span>'
         + '<span class="rb-name">' + wfEsc(e.name) + '</span>'
+        + '<span class="rb-tag ' + (e.side === 'buy' ? 'rb-tag--buy' : 'rb-tag--sell') + '">' + e.tag + '</span>'
         + '<span class="rb-amt">' + rbFmtAmt(e.amt) + '</span>'
         + '</div>').join('')
     : '<div class="rb-empty">暂无调仓记录</div>';
 
-  // ----- 调仓机会：卖出/清仓后至今跌幅最大的 6 只个股（按跌幅由大到小，只取下跌、同股去重） -----
+  // ----- 回调榜单 / 踏空榜单：以每只股票最新一笔卖出为时间节点（基准价）计算至今涨跌幅，各取 TOP6 -----
   const sells = evs.filter(e => e.side === 'sell');
   if (!sells.length) {
     listEl.innerHTML = '<div class="rb-empty">暂无调仓记录</div>';
+    missEl.innerHTML = '<div class="rb-empty">暂无调仓记录</div>';
     return;
   }
   const hs = (data && data.holdings) || [];
   const heldPrice = {};
   hs.forEach(h => { if (h && h.code && +h.price > 0) heldPrice[String(h.code)] = +h.price; });
-  const need = [...new Set(sells.map(e => e.code))]
+  // 每只股票取最新一笔卖出（日期最新；同日取流水靠后）作为时间节点与基准价（更早的卖出记录不再作为基准）
+  const latest = new Map();
+  sells.forEach(e => {
+    const p = latest.get(e.code);
+    if (!p || e.date > p.date || (e.date === p.date && e.idx > p.idx)) latest.set(e.code, e);
+  });
+  const need = [...latest.keys()]
     .filter(c => heldPrice[c] == null && rbQuoteCache[c] == null && !rbQuoteTried.has(c));
   if (need.length && !rbQuoteLoading) {
     rbQuoteLoading = true;
@@ -3304,29 +3325,40 @@ function renderRebalance(data) {
     });
   }
   const rows = [];
-  sells.forEach(e => {
+  latest.forEach(e => {
     const cur = heldPrice[e.code] != null ? heldPrice[e.code] : rbQuoteCache[e.code];
     if (!(cur > 0) || !(e.price > 0)) return;
     rows.push(Object.assign({}, e, { cur: cur, chg: (cur - e.price) / e.price * 100, opp: e.qty * (cur - e.price) }));
   });
-  const downs = rows.filter(e => e.chg < 0).sort((a, b) => a.chg - b.chg);
-  // 按个股去重（同一只票多次卖出/分批清仓只占 1 行，保留跌幅最大的那笔）
-  const seen = new Set();
-  const top = downs.filter(e => { if (seen.has(e.code)) return false; seen.add(e.code); return true; }).slice(0, 6);
-  listEl.innerHTML = top.length
-    ? top.map((e, i) => {
-        const dirTxt = e.chg > 0 ? '上涨' : e.chg < 0 ? '下跌' : '持平';
-        const tone = e.chg > 0 ? 'pos' : e.chg < 0 ? 'neg' : 'neutral';
-        return '<div class="rb-row rb-row--opp" data-code="' + e.code + '" data-date="' + e.date + '" data-pct="' + e.chg.toFixed(4) + '" data-opp="' + e.opp.toFixed(2) + '" data-avoid="' + Math.abs(e.opp).toFixed(2) + '" title="'
-          + wfEsc(e.name) + ' ' + e.date + ' 卖出价 ' + e.price.toFixed(2) + ' · 现价 ' + e.cur.toFixed(2)
-          + ' · 避免损失 ' + rbFmtAmt(e.opp) + ' 元">'
-          + '<span class="rb-rank">' + (i + 1) + '</span>'
-          + '<div class="rb-main"><div class="rb-name">' + wfEsc(e.name) + '</div>'
-          + '<div class="rb-sub">' + e.date.slice(5) + ' 卖出至今股价' + dirTxt + ' <b class="' + tone + '">' + rbPct(e.chg) + '</b></div></div>'
-          + '<span class="rb-amt pos">避免损失' + rbFmtAmt(e.opp) + '元</span>'
-          + '</div>';
-      }).join('')
-    : (rows.length ? '<div class="rb-empty">暂无下跌的调仓记录</div>' : '<div class="rb-empty">暂无卖出后行情数据</div>');
+  // 按方向排序后取个股首条（同一只票多次卖出只占 1 行），各取前 6
+  function topByDir(desc) {
+    const seen = new Set();
+    return rows.slice().sort((a, b) => desc ? b.chg - a.chg : a.chg - b.chg)
+      .filter(e => { if (seen.has(e.code)) return false; seen.add(e.code); return true; })
+      .slice(0, 6);
+  }
+  function renderTop(el, top, kind) {
+    if (!top.length) {
+      el.innerHTML = rows.length ? '<div class="rb-empty">暂无卖出后行情数据</div>' : '<div class="rb-empty">暂无卖出后行情数据</div>';
+      return;
+    }
+    el.innerHTML = top.map((e, i) => {
+      const dirTxt = e.chg > 0 ? '上涨' : e.chg < 0 ? '下跌' : '持平';
+      const tone = e.chg > 0 ? 'pos' : e.chg < 0 ? 'neg' : 'neutral';
+      const amtTxt = e.opp < 0 ? '回调' + rbFmtAmt(e.opp) + '元'
+        : (e.opp > 0 ? '踏空' + rbFmtAmt(e.opp) + '元' : '持平');
+      return '<div class="rb-row rb-row--opp rb-row--' + kind + '" data-code="' + e.code + '" data-date="' + e.date + '" data-pct="' + e.chg.toFixed(4) + '" data-opp="' + e.opp.toFixed(2) + '" data-label="' + (e.opp < 0 ? 'pullback' : e.opp > 0 ? 'miss' : 'flat') + '" title="'
+        + wfEsc(e.name) + ' ' + e.date + ' 卖出价 ' + e.price.toFixed(2) + ' · 现价 ' + e.cur.toFixed(2)
+        + ' · ' + (e.opp < 0 ? '回调 ' + rbFmtAmt(e.opp) + ' 元' : e.opp > 0 ? '踏空 ' + rbFmtAmt(e.opp) + ' 元' : '持平') + '">'
+        + '<span class="rb-rank">' + (i + 1) + '</span>'
+        + '<div class="rb-main"><div class="rb-name">' + wfEsc(e.name) + '</div>'
+        + '<div class="rb-sub">' + e.date.slice(5) + ' 卖出至今股价' + dirTxt + ' <b class="' + tone + '">' + rbPct(e.chg) + '</b></div></div>'
+        + '<span class="rb-amt pos">' + amtTxt + '</span>'
+        + '</div>';
+    }).join('');
+  }
+  renderTop(listEl, rows.length ? topByDir(false) : [], 'pullback');
+  renderTop(missEl, rows.length ? topByDir(true) : [], 'miss');
 }
 
 function renderExtra(data) {
