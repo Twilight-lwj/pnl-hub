@@ -2,6 +2,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.3.2 - 2026-12-26
+
+**平板横屏微调：持仓走势与双榜换位 · 侧栏按钮组靠顶 · 顶部四卡居中**
+
+仅 `@media (orientation: landscape) and (min-width: 720px)` 生效，竖屏布局不变。
+
+- **持仓走势 ↔ 回调/踏空榜单互换位置**：持仓走势卡片加 `id="kCard"`，横屏 `#comboPanel` 子项用 `order` 重排——指标卡 1 → 今日/持有盈亏 2 → 回调/踏空榜单 3 → `#kCard` 4 → 最近调仓等其余卡片 5；页面顺序变为：顶部指标卡 → 今日盈亏 + 持有盈亏 → 回调榜单 + 踏空榜单 → 持仓走势 → 最近调仓 → 其余分析卡片。
+- **侧栏按钮组靠顶**：横屏 Rail `justify-content: center` 改为 `flex-start`，顶部内边距 16px（原 12px），四个按钮自栏顶向下排列。
+- **顶部一行四卡片居中**：横屏 `.metric-grid.top .card.metric` 改 `display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center`，四张指标卡（总资产 / 持仓市值 / 持仓盈亏 / 今日盈亏）标签、数值、副行水平垂直居中。
+- **版本戳与测试**：`tests/test-algorithm.js` 更新版本戳并新增 [28] v1.3.2 断言；`src/android/build-apk.py` 升至 **1.3.2 / versionCode 39**；README / docs / CHANGELOG 同步。
+
 ## 1.3.1 - 2026-12-26
 
 **平板横屏适配：左侧 Rail 侧边栏 + 组合页卡片并排 / 四列 + 分析求值双列**

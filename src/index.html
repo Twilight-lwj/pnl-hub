@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.3.1 -->
+<!-- build v1.3.2 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1395,8 +1395,8 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   .ink-dock {
     top: 0; bottom: 0; left: 0; transform: none;
     width: var(--ink-rail-w); height: auto;
-    flex-direction: column; justify-content: center; align-items: center; gap: 8px;
-    padding: calc(12px + var(--sat, 0px)) 8px calc(12px + var(--sab, 0px));
+    flex-direction: column; justify-content: flex-start; align-items: center; gap: 8px;
+    padding: calc(16px + var(--sat, 0px)) 8px calc(12px + var(--sab, 0px));
     background: var(--ink-canvas); border-radius: 0; box-shadow: none;
     overflow-y: auto; overscroll-behavior: contain;
   }
@@ -1423,12 +1423,16 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   #inkDock .ink-dock-item[aria-selected="true"].pressed .ink-dock-label { color: var(--ink-rail-selected-ink) !important; }
   #inkDock .ink-dock-item:focus-visible { border-radius: var(--ink-r-lg); }
 
-  /* 2) 组合页顶部四张指标卡：两行 → 一行四列均分；两张宽卡各占两列保持一行 */
+  /* 2) 组合页顶部四张指标卡：两行 → 一行四列均分、卡内居中；两张宽卡各占两列保持一行 */
   #comboPanel {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 10px; row-gap: 10px; grid-auto-flow: row dense;
   }
-  #comboPanel > * { grid-column: 1 / -1; min-width: 0; margin-bottom: 0 !important; }
+  #comboPanel > * { grid-column: 1 / -1; min-width: 0; margin-bottom: 0 !important; order: 5; }
+  #comboPanel > .metric-grid.top { order: 1; }
+  #comboPanel > #wfDayCard, #comboPanel > #wfPnlCard { order: 2; }
+  #comboPanel > #rbOppCard, #comboPanel > #rbMissCard { order: 3; }
+  #comboPanel > #kCard { order: 4; }
   #comboPanel > #wfDayCard, #comboPanel > #rbOppCard { grid-column: 1; }
   #comboPanel > #wfPnlCard, #comboPanel > #rbMissCard { grid-column: 2; }
   #comboPanel .metric-grid.top {
@@ -1436,6 +1440,10 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     grid-auto-rows: 1fr; gap: 10px !important; margin-bottom: 0 !important;
   }
   #comboPanel .metric-grid.top .card.wide { grid-column: span 2; }
+  #comboPanel .metric-grid.top .card.metric {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+  }
 
   /* 5) 分析 / 求值：一行两个股票卡片均分 */
   .ana-rows, .val-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1519,7 +1527,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     </div>
 
     <!-- 持仓走势 K 线（v1.1.28：更新明细移顶栏、单位净值移除） -->
-    <div class="chart-card">
+    <div class="chart-card" id="kCard">
       <div class="card-head">
         <div class="c-title">持仓走势<span class="c-badge" id="srcBadge">同花顺账本</span></div>
         <div class="head-ops">
