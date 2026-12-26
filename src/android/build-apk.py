@@ -27,8 +27,8 @@ APP = HERE / "app"
 
 LABEL = "组合收益回测中枢"
 PACKAGE = "com.pnlboard.pnlhub"
-VERSION_NAME = "1.3.2"
-VERSION_CODE = 39
+VERSION_NAME = "1.3.3"
+VERSION_CODE = 40
 MIN_SDK = 24
 TARGET_SDK = 34
 

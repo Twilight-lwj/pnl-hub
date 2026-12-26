@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.3.2 -->
+<!-- build v1.3.3 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1423,7 +1423,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   #inkDock .ink-dock-item[aria-selected="true"].pressed .ink-dock-label { color: var(--ink-rail-selected-ink) !important; }
   #inkDock .ink-dock-item:focus-visible { border-radius: var(--ink-r-lg); }
 
-  /* 2) 组合页顶部四张指标卡：两行 → 一行四列均分、卡内居中；两张宽卡各占两列保持一行 */
+  /* 2) 组合页顶部四张指标卡：两行 → 一行四列均分、内容靠左；第二行两张宽卡压低高度 */
   #comboPanel {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 10px; row-gap: 10px; grid-auto-flow: row dense;
@@ -1437,13 +1437,9 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   #comboPanel > #wfPnlCard, #comboPanel > #rbMissCard { grid-column: 2; }
   #comboPanel .metric-grid.top {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    grid-auto-rows: 1fr; gap: 10px !important; margin-bottom: 0 !important;
+    grid-auto-rows: auto; gap: 10px !important; margin-bottom: 0 !important;
   }
-  #comboPanel .metric-grid.top .card.wide { grid-column: span 2; }
-  #comboPanel .metric-grid.top .card.metric {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center;
-  }
+  #comboPanel .metric-grid.top .card.wide { grid-column: span 2; padding-top: 5px; padding-bottom: 5px; }
 
   /* 5) 分析 / 求值：一行两个股票卡片均分 */
   .ana-rows, .val-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -1696,6 +1692,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
         <button class="btn plain" id="nsRestore">从云端恢复</button>
         <button class="btn primary" id="nsBackup">立即备份</button>
       </div>
+      <div class="hint" style="margin-top:6px">备份覆盖三页：组合（持仓 / 流水 / 入金 / 货币收益 / 策略）、分析（自选股与分红缓存）、定投（档位区间 / 各档买入价 / 初始成本）。</div>
       <div class="set-status" id="nsStatus">未配置</div>
     </div>
 
@@ -1729,7 +1726,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
         <button class="btn plain" id="btnExport">导出数据</button>
         <label class="btn primary" style="display:flex;align-items:center;justify-content:center">导入数据<input type="file" id="fileImport" accept=".json,application/json" style="display:none"></label>
       </div>
-      <div class="set-status" id="ioStatus">导出文件包含各页面的买卖记录、页面配置、货币收益、外观设置与坚果云邮箱/许可密码，换机可直接恢复；导入只接受本页导出的文件。</div>
+      <div class="set-status" id="ioStatus">导出文件包含组合 / 分析 / 定投三页数据（持仓与流水、自选与分红缓存、定投配置）、页面配置、货币收益、外观设置与坚果云邮箱/许可密码，换机可直接恢复；导入只接受本页导出的文件。</div>
     </div>
 
     <div class="sheet-actions" style="margin-top:16px">
@@ -4551,16 +4548,24 @@ function b64ToFile(b64, name) {
     { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
 
+function backupCounts(obj) {
+  const d = (obj && obj.data) || {};
+  const thsH = (d.ths && d.ths.data && Array.isArray(d.ths.data.holdings)) ? d.ths.data.holdings.length : 0;
+  const wl = Array.isArray(d.watchlist) ? d.watchlist.length : 0;
+  const vc = (d.valCfg && typeof d.valCfg === 'object') ? Object.keys(d.valCfg).length : 0;
+  return { combo: thsH, ana: wl, val: vc };
+}
 async function nsBackupNow() {
   const c = { user: $('nsUser').value.trim(), pass: $('nsPass').value, path: $('nsPath').value.trim() || 'PnlHub' };
   if (!c.user || !c.pass) { setNsStatus('请先填写坚果云邮箱与许可密码', 'err'); return; }
   nsSaveCfg(c);
   setNsStatus('正在上传…');
   try {
-    nsFail(await nsCall('PUT', 'backup.json', JSON.stringify(buildExport()), 999, false));
+    const bobj = buildExport(), bcnt = backupCounts(bobj);
+    nsFail(await nsCall('PUT', 'backup.json', JSON.stringify(bobj), 999, false));
     const now = new Date().toLocaleString('zh-CN');
     nsSaveCfg({ last: now });
-    setNsStatus('已备份到 坚果云/' + nsDir() + '/backup.json · ' + now, 'ok');
+    setNsStatus('已备份 组合 ' + bcnt.combo + ' 只 · 分析 ' + bcnt.ana + ' 只 · 定投 ' + bcnt.val + ' 只 → 坚果云/' + nsDir() + '/backup.json · ' + now, 'ok');
   } catch (e) { setNsStatus(nsErrText(e), 'err'); }
 }
 
@@ -4574,7 +4579,8 @@ async function nsRestoreNow() {
     if (r.status === 404) { setNsStatus('云端暂无备份文件（' + nsDir() + '/backup.json）', 'err'); return; }
     nsFail(r);
     applyImport(r.data, true);
-    setNsStatus('已从云端恢复 · ' + new Date().toLocaleString('zh-CN'), 'ok');
+    const rcnt = backupCounts(r.data);
+    setNsStatus('已从云端恢复 组合 ' + rcnt.combo + ' 只 · 分析 ' + rcnt.ana + ' 只 · 定投 ' + rcnt.val + ' 只 · ' + new Date().toLocaleString('zh-CN'), 'ok');
   } catch (e) { setNsStatus(nsErrText(e), 'err'); }
 }
 $('nsBackup').addEventListener('click', nsBackupNow);
@@ -4589,9 +4595,10 @@ function buildExport() {
       cash: loadLS(LS.cash, { repo: 0, wealth: 0, money: 0 }),
       strategies: loadLS(LS.strategies, {}),
       pages: loadPages(),
-      ths: loadThs(),
-      watchlist: window.pnlAna ? pnlAna.getList() : [],
-      valCfg: window.pnlAna ? pnlAna.getValCfg() : {},
+      ths: loadThs(),                                        // 组合：持仓明细 / 流水 / 入金
+      watchlist: window.pnlAna ? pnlAna.getList() : [],     // 分析：自选股
+      dividends: window.pnlAna ? pnlAna.getDivs() : {},     // 分析 / 定投：分红缓存（股息率与档位价依赖）
+      valCfg: window.pnlAna ? pnlAna.getValCfg() : {},      // 定投：档位区间 / 各档买入价 / 初始成本
       theme: loadLS(LS.theme, 'light'),
       orientation: readOrientation(),
       deposits: state.deposits
@@ -4620,6 +4627,7 @@ function applyImport(obj, fromCloud) {
   if (d.cash) saveLS(LS.cash, d.cash);
   if (d.strategies) saveLS(LS.strategies, d.strategies);
   if (d.pages) { savePages(d.pages); renderTabs(); renderPageSettings(); }
+  if (d.dividends && window.pnlAna) pnlAna.setDivs(d.dividends);
   if (d.watchlist && window.pnlAna) pnlAna.setList(d.watchlist);
   if (d.valCfg && window.pnlAna) pnlAna.setValCfg(d.valCfg);
   if (obj.nutstore) {
@@ -6147,6 +6155,22 @@ $('fileImport').addEventListener('change', e => {
       renderList();
       applyPrices();
       if (st.on && st.list.length) refreshList(false);
+    },
+    getDivs: function () { return JSON.parse(JSON.stringify(st.divs || {})); },
+    setDivs: function (obj) {
+      var out = {};
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+        Object.keys(obj).forEach(function (c) {
+          var d = obj[c];
+          if (/^\d{6}$/.test(c) && d && typeof d.d === 'number' && d.d >= 0 && typeof d.at === 'number') out[c] = d;
+        });
+      }
+      st.divs = out;
+      saveDivs();
+      applyPrices();
+      renderValList();
+      if (openValCode) syncValSheet();
+      if (st.detail.code) { try { fillValue(); } catch (e) {} }
     },
     getValCfg: function () { return JSON.parse(JSON.stringify(st.valCfg || {})); },
     setValCfg: function (obj) {
