@@ -2,6 +2,19 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.3.1 - 2026-12-26
+
+**平板横屏适配：左侧 Rail 侧边栏 + 组合页卡片并排 / 四列 + 分析求值双列**
+
+仅 `@media (orientation: landscape) and (min-width: 720px)` 生效，**竖屏模式布局保持原样**（基础 Dock 胶囊、两列三行指标卡、今日→走势→持有、回调→踏空上下堆叠、分析求值一行一张均未改写）。
+
+- **Dock → 左侧 Rail（Inkline 平板 Rail 规范）**：横屏时 `#inkDock` 由底部胶囊改为左侧固定侧栏，栏宽 84px（`--ink-rail-w`）、底色 `--ink-canvas` 无分割线与阴影、项 68×64（`--ink-rail-item-w/-h`）、圆角 14、项间距 8、组在栏内垂直居中；图标 24 + 间隙 4 + 文字标签 12px（Dock 按钮内新增 `.ink-dock-label`「组合 / 分析 / 求值 / 设置」，竖屏 `display:none` 保持原样）。选中态改为 Inkline Rail 规范：`--ink-rail-selected-bg`（浅 `rgba(63,73,173,.11)` / 深 `rgba(140,150,242,.12)`）淡底块 + `--ink-rail-selected-ink`（浅 `#3F49AD` / 深 `#8C96F2`）图标与 700 标签；未选中透明底 + 次要图标 / 三级文字；滑块隐藏、按压抵住墨账 `pressed` 靛蓝底。`body` 左侧留 84px，内容区在剩余宽度居中；`aria-orientation` 随横竖切换（vertical / horizontal），侧栏与 Dock 共用上下/左右方向键移项；悬浮「添加自选」与 Toast 按内容区居中，横屏取消底部 Dock 让位。
+- **组合页顶部指标卡**：`.metric-grid.top` 横屏改 `repeat(4, minmax(0, 1fr))` 一行四列均分（总资产 / 持仓市值 / 持仓盈亏 / 今日盈亏），两张宽卡（货币收益 / 清仓盈亏 / 累计分红 与 仓位程度 / 持有回撤 / 成本股息率）各 `grid-column: span 2` 仍在第二行并列。
+- **今日盈亏 / 持有盈亏并排**：`#comboPanel` 横屏改两列网格（`grid-auto-flow: row dense`），`#wfDayCard` 第 1 列、`#wfPnlCard` 第 2 列同排均分，置于今日盈亏原位置（走势图上方）；其余卡片跨两列；卡片外边距归零由 10px 网格间距统一。
+- **回调榜单 / 踏空榜单并排**：`#rbOppCard` 第 1 列、`#rbMissCard` 第 2 列同排均分，置于回调榜原位置（最近调仓上方）。
+- **分析 / 求值页双列**：`.ana-rows` / `.val-rows` 横屏改为 `repeat(2, minmax(0, 1fr))` 等宽网格（间距 8px），一行两张股票卡片均分。
+- **版本戳与测试**：`tests/test-algorithm.js` 更新版本戳并新增 [27] v1.3.1 断言；`src/android/build-apk.py` 升至 **1.3.1 / versionCode 38**；README / docs/features / docs/packaging / CHANGELOG 同步。
+
 ## 1.3.0 - 2026-12-25
 
 **组合页：回调榜单 / 踏空榜单双榜 + 最近调仓序号与列序**

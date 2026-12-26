@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>组合收益回测中枢</title>
-<!-- build v1.3.0 -->
+<!-- build v1.3.1 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -665,6 +665,7 @@ body.dark .btn.danger,body.dark .mini-btn.danger{background:#18181b!important;bo
   --ink-h-sm:36px;--ink-h-md:40px;--ink-h-lg:44px;--ink-h-xl:48px;--ink-h-xxl:64px;--ink-h-lg-dense:38px;
   --ink-dock-h:48px;--ink-dock-inset:3px;--ink-dock-pill-h:34px;--ink-dock-cell-max:72px;--ink-dock-icon:22px;--ink-dock-reserved:56px;
   --ink-dock-cell-w:min(var(--ink-dock-cell-max),calc((100vw - 24px) / 4));
+  --ink-rail-w:84px;--ink-rail-item-w:68px;--ink-rail-item-h:64px;--ink-rail-icon:24px;--ink-rail-icon-gap:4px;
   --ink-mo-press:120ms;--ink-mo-color:180ms;--ink-mo-icon:200ms;--ink-mo-tab:220ms;--ink-mo-sheet:240ms;--ink-mo-reveal:220ms;--ink-mo-shimmer:700ms;
   --ink-ease:cubic-bezier(.4,0,.2,1);
 
@@ -679,6 +680,7 @@ body.dark .btn.danger,body.dark .mini-btn.danger{background:#18181b!important;bo
   --ink-btn-bg:#FFFFFF;--ink-btn-line:rgba(26,34,49,.14);--ink-btn-off-bg:rgba(26,34,49,.06);--ink-btn-off-ink:#8B96A8;
   --ink-inverse-surface:#1A2231;--ink-inverse-ink:#FFFFFF;
   --ink-dock-solid-bg:#DFE3EB;--ink-dock-solid-pill:#FFFFFF;--ink-dock-solid-icon:#000000;
+  --ink-rail-selected-bg:rgba(63,73,173,.11);--ink-rail-selected-ink:#3F49AD;
   --ink-input-bg:#E9EBF2;
   --ink-shadow-none:none;
   --ink-shadow-key:0 2px 3px -1px rgba(23,28,40,.10), 0 5px 10px -2px rgba(23,28,40,.05);
@@ -706,6 +708,7 @@ body.dark{
   --ink-btn-bg:rgba(255,255,255,.07);--ink-btn-line:rgba(237,237,237,.16);--ink-btn-off-bg:rgba(237,237,237,.06);--ink-btn-off-ink:#8A8A8A;
   --ink-inverse-surface:#EDEDED;--ink-inverse-ink:#12161D;
   --ink-dock-solid-bg:#2E2E2E;--ink-dock-solid-pill:#000000;--ink-dock-solid-icon:#FFFFFF;
+  --ink-rail-selected-bg:rgba(140,150,242,.12);--ink-rail-selected-ink:#8C96F2;
   --ink-input-bg:rgba(255,255,255,.05);
   --ink-shadow-none:none;
   --ink-shadow-key:0 2px 3px -1px rgba(0,0,0,.055), 0 5px 10px -2px rgba(0,0,0,.028);
@@ -920,6 +923,7 @@ body.ana-sheet .ink-dock,body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   -webkit-tap-highlight-color:transparent;
 }
 .ink-dock-item svg{display:block;width:var(--ink-dock-icon);height:var(--ink-dock-icon);pointer-events:none;transition:transform var(--ink-mo-press) var(--ink-ease)}
+.ink-dock-label{display:none}
 .ink-dock-item:active svg{transform:scale(.94)}
 /* 抵御「墨账」覆盖层的 button.pressed 靛蓝底：Dock 选中只由滑块表达，按压只缩放图标 */
 #inkDock .ink-dock-item.pressed{background:transparent !important;border-color:transparent !important;color:var(--ink-dock-solid-icon) !important;box-shadow:none !important}
@@ -1381,6 +1385,70 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
     border-radius: 6px;
     padding: 0 5px;
   }
+</style>
+<style>
+/* ================= v1.3.1 平板横屏适配（仅横屏且宽 ≥720px 生效；竖屏保持原布局） ================= */
+@media (orientation: landscape) and (min-width: 720px) {
+  /* 1) 底部 Dock → 左侧 Rail（Inkline 平板 Rail：栏宽 84 / 项 68×64 / r14 / 间隙 8 / 图标 24 / 选中淡底块） */
+  body { padding-left: var(--ink-rail-w); }
+  .app { padding-bottom: 30px; }
+  .ink-dock {
+    top: 0; bottom: 0; left: 0; transform: none;
+    width: var(--ink-rail-w); height: auto;
+    flex-direction: column; justify-content: center; align-items: center; gap: 8px;
+    padding: calc(12px + var(--sat, 0px)) 8px calc(12px + var(--sab, 0px));
+    background: var(--ink-canvas); border-radius: 0; box-shadow: none;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  .ink-dock-pill { display: none; }
+  .ink-dock-item {
+    flex: 0 0 auto; width: var(--ink-rail-item-w); height: var(--ink-rail-item-h);
+    margin: 0; padding: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--ink-rail-icon-gap);
+    border-radius: var(--ink-r-lg); color: var(--ink-icon-secondary);
+    transition: background-color var(--ink-mo-color) var(--ink-ease), color var(--ink-mo-color) var(--ink-ease);
+  }
+  .ink-dock-item svg { width: var(--ink-rail-icon); height: var(--ink-rail-icon); }
+  .ink-dock-label {
+    display: block; font-family: var(--ink-font-interface);
+    font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: .01em;
+    color: var(--ink-text-tertiary); white-space: nowrap;
+  }
+  .ink-dock-item[aria-selected="true"] { background: var(--ink-rail-selected-bg); color: var(--ink-rail-selected-ink); }
+  .ink-dock-item[aria-selected="true"] .ink-dock-label { color: var(--ink-rail-selected-ink); font-weight: 700; }
+  .ink-dock-item[aria-selected="false"]:active { background: var(--ink-fill); }
+  #inkDock .ink-dock-item.pressed { background: var(--ink-fill) !important; border-color: transparent !important; color: var(--ink-icon-secondary) !important; box-shadow: none !important; }
+  #inkDock .ink-dock-item.pressed .ink-dock-label { color: var(--ink-text-tertiary) !important; }
+  #inkDock .ink-dock-item[aria-selected="true"].pressed { background: var(--ink-rail-selected-bg) !important; color: var(--ink-rail-selected-ink) !important; }
+  #inkDock .ink-dock-item[aria-selected="true"].pressed .ink-dock-label { color: var(--ink-rail-selected-ink) !important; }
+  #inkDock .ink-dock-item:focus-visible { border-radius: var(--ink-r-lg); }
+
+  /* 2) 组合页顶部四张指标卡：两行 → 一行四列均分；两张宽卡各占两列保持一行 */
+  #comboPanel {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 10px; row-gap: 10px; grid-auto-flow: row dense;
+  }
+  #comboPanel > * { grid-column: 1 / -1; min-width: 0; margin-bottom: 0 !important; }
+  #comboPanel > #wfDayCard, #comboPanel > #rbOppCard { grid-column: 1; }
+  #comboPanel > #wfPnlCard, #comboPanel > #rbMissCard { grid-column: 2; }
+  #comboPanel .metric-grid.top {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-auto-rows: 1fr; gap: 10px !important; margin-bottom: 0 !important;
+  }
+  #comboPanel .metric-grid.top .card.wide { grid-column: span 2; }
+
+  /* 5) 分析 / 求值：一行两个股票卡片均分 */
+  .ana-rows, .val-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ana-rows > li, .val-rows > li { min-width: 0; }
+
+  /* 侧栏模式不再给底部 Dock 让位：悬浮键 / Toast 以内容区居中 */
+  .toast { left: calc(50% + var(--ink-rail-w) / 2); bottom: calc(24px + var(--sab, 0px)); }
+  #tabAnalysis { padding-bottom: 84px; }
+  #tabAnalysis .ana-add { left: calc(50% + var(--ink-rail-w) / 2); bottom: calc(20px + var(--sab, 0px)); }
+}
+@media (orientation: landscape) and (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  .ink-dock-item[aria-selected="false"]:hover { background: var(--ink-fill); }
+}
 </style>
 </head>
 <body>
@@ -2001,15 +2069,23 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   <span class="ink-dock-pill" aria-hidden="true"></span>
   <button class="ink-dock-item" id="dkCombo" type="button" role="tab" aria-selected="true" aria-controls="comboPanel" aria-label="组合" title="组合">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 0 8.8 8.8H12V3.2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.4 3.9A8.8 8.8 0 0 1 20.1 8.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  
+    <span class="ink-dock-label">组合</span>
   </button>
   <button class="ink-dock-item" id="dkAnalysis" type="button" role="tab" aria-selected="false" aria-controls="tabAnalysis" aria-label="分析" title="分析">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 13h3.8l2.2-5.8 4 11.6 2.3-5.8H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  
+    <span class="ink-dock-label">分析</span>
   </button>
   <button class="ink-dock-item" id="dkVal" type="button" role="tab" aria-selected="false" aria-controls="tabValuation" aria-label="求值" title="求值">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 17.5l11-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7.6" cy="7.6" r="2.1" stroke="currentColor" stroke-width="1.8"/><circle cx="16.4" cy="16.4" r="2.1" stroke="currentColor" stroke-width="1.8"/></svg>
+  
+    <span class="ink-dock-label">求值</span>
   </button>
   <button class="ink-dock-item" id="dkSettings" type="button" role="tab" aria-selected="false" aria-controls="setMask" aria-label="设置" title="设置" tabindex="-1">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h8M16 8h4M4 16h4M12 16h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="8" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="16" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
+  
+    <span class="ink-dock-label">设置</span>
   </button>
 </nav>
 
@@ -5503,6 +5579,16 @@ $('fileImport').addEventListener('change', e => {
     goPage(kind);
   }
   var dockEl = A('inkDock');
+  function syncDockOrient() {
+    var landscape = !!(window.matchMedia && window.matchMedia('(orientation: landscape) and (min-width: 720px)').matches);
+    dockEl.setAttribute('aria-orientation', landscape ? 'vertical' : 'horizontal');
+  }
+  syncDockOrient();
+  if (window.matchMedia) {
+    var mqDock = window.matchMedia('(orientation: landscape) and (min-width: 720px)');
+    if (mqDock.addEventListener) mqDock.addEventListener('change', syncDockOrient);
+    else if (mqDock.addListener) mqDock.addListener(syncDockOrient);
+  }
   dockEl.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('.ink-dock-item') : null;
     if (!b) return;
@@ -5516,8 +5602,8 @@ $('fileImport').addEventListener('change', e => {
     var cur = items.indexOf(document.activeElement);
     if (cur < 0) return;
     var next = -1;
-    if (e.key === 'ArrowRight') next = (cur + 1) % items.length;
-    else if (e.key === 'ArrowLeft') next = (cur - 1 + items.length) % items.length;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (cur + 1) % items.length;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (cur - 1 + items.length) % items.length;
     else if (e.key === 'Home') next = 0;
     else if (e.key === 'End') next = items.length - 1;
     if (next < 0) return;

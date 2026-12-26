@@ -356,7 +356,7 @@ ok(html.includes("document.body.classList.add('page-combo')") && html.includes("
 
 // ---- 13. v1.1.17 价值千金表：列表无增长买入价 + 弹窗十年股息回本 ----
 console.log('\n[13] 价值千金表（无增长买入价 + 弹窗明细）');
-ok(html.includes('<!-- build v1.3.0 -->'), '页面 build 注释为 v1.3.0');
+ok(html.includes('<!-- build v1.3.1 -->'), '页面 build 注释为 v1.3.1');
 ok(html.includes('V_RZERO = Math.pow(2, 0.1) - 1') && /V_RFIVE = 0\.06/.test(html), '常数：零增长回本股息率 7.177%（2^(1/10)−1）、5% 增速口径 6%');
 ok(html.includes("DIV_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'") && html.includes('reportName=RPT_SHAREBONUS_DET') && html.includes('&callback='), '分红数据：东财 RPT_SHAREBONUS_DET（datacenter-web JSONP，与成本股息率同通道）');
 ok(html.includes("REPORT_DATE>='\" + DIV_SINCE + \"'") && html.includes('(PRETAX_BONUS_RMB>0)') && html.includes("DIV_SINCE = '2018-01-01'"), '分红查询：每股派息 > 0 且 2018 年起（控制单批条数）');
@@ -394,7 +394,7 @@ ok(/\.ana-row-name\{[^}]*font-size:16px;line-height:22px;font-weight:700/.test(h
 ok(/@media \(max-width:360px\)\{\n  \.ana-row\{column-gap:8px;padding-left:12px;padding-right:12px\}\n  \.ana-row-diff\{font-size:16px\}\n  \.ana-row-price,\.ana-row-buy-num\{font-size:14px\}/.test(html), '≤360px 降一档字号（差值 16px、数值 14px）');
 ok(/\.ana-row-diff\[data-sign="pos"\]\{color:var\(--ink-danger-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="neg"\]\{color:var\(--ink-success-ink\)\}/.test(html) && /\.ana-row-diff\{[^}]*color:var\(--ink-text-tertiary\)\}/.test(html), '差值着色：正红（高于买入价）/ 负绿 / 零与无分红灰');
 ok(html.includes("item.name + '，现价 ' + priceText(item.code) + '，无增长买入价 ' + buyText(item.code) + '，差值 ' + diffInfo(item.code).t"), '无障碍标签含现价、无增长买入价与差值%');
-ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.3.0 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
+ok(html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<') && html.includes('<!-- build v1.3.1 -->'), '说明行与版本戳 1.1.29（副标题改「· 点击查看详情」）');
 ok(!html.includes("A('anaCols')"), '脚本不再引用已移除的表头节点');
 ok(html.indexOf('id="anaRows"') < html.indexOf('id="anaAddBtn"') && /#tabAnalysis \.ana-add\{[^}]*position:fixed;left:50%;bottom:calc\(70px \+ var\(--sab, 0px\)\);transform:translateX\(-50%\)[^}]*width:50px;height:50px[^}]*border-radius:var\(--ink-r-full\);background:var\(--ink-primary\);color:var\(--ink-on-primary\)/.test(html) && !html.includes('border:1px dashed var(--ink-primary-soft-line)'), '「添加自选」改底部居中圆形悬浮键（50×50 实心主色、圆角 full、Dock 上方 14px）');
 
@@ -716,7 +716,7 @@ ok(RBX.rbPct(2.23) === '+2.23%' && RBX.rbPct(-1.26) === '1.26%' && RBX.rbPct(0) 
 
 // ---- 23. v1.1.29 分析/求值页 UI 收口 + 持仓走势铺满与 y 轴左移 ----
 console.log('\n[23] v1.1.29 分析/求值页 · 圆形添加键 · 副标题 · 不可滚动 · 走势图 y 轴左移');
-ok(html.includes('<!-- build v1.3.0 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
+ok(html.includes('<!-- build v1.3.1 -->') && html.includes('>现价 · 无增长买入价 · 差值 · 点击查看详情<')
    && html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整'),
    '副标题：分析页「· 点击查看详情」、求值页「· 分析同源 · 点击调整」');
 ok(html.includes('id="anaAddBtn"') && html.includes('aria-label="添加自选"')
@@ -750,7 +750,7 @@ ok(html.includes('if (!state.fontRerender && document.fonts && document.fonts.re
 
 // ---- 24. v1.2.0 今日盈亏全个股 + 走势标题行右侧盈亏 + 卡头右侧字号统一 ----
 console.log('\n[24] v1.2.0 组合页 · 今日盈亏全个股 · 走势盈亏 · 字号与合计一致');
-ok(html.includes('<!-- build v1.3.0 -->'), '页面版本戳 v1.3.0');
+ok(html.includes('<!-- build v1.3.1 -->'), '页面版本戳 v1.3.1');
 const daySrc = (() => { const i = html.indexOf('const dayItems = hs'); return html.slice(i, html.indexOf("renderWaterfall('wfDay'", i)); })();
 ok(daySrc.includes("const dayItems = hs\n    .map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));")
    && !daySrc.includes('.filter('),
@@ -785,7 +785,7 @@ ok(html.includes("(function () { const kh0 = $('kHeadPnl'); if (kh0) { kh0.style
 
 // ---- 25. v1.2.1 分析侧滑删除 + 求值初始成本手动填写高亮 ----
 console.log('\n[25] v1.2.1 分析页卡片左滑删除 · 求值页初始成本未填 -- · 手动填写高亮');
-ok(html.includes('<!-- build v1.3.0 -->'), '页面版本戳 v1.3.0');
+ok(html.includes('<!-- build v1.3.1 -->'), '页面版本戳 v1.3.1');
 ok(html.includes('.ana-item > .ana-del {') && html.includes('width: 60px; padding: 0; border: 0; border-radius: 12px;')
    && html.includes('position: absolute; top: 4px; right: 2px; bottom: 4px; z-index: 0;')
    && html.includes('opacity: 0; transform: scale(.88);')
@@ -821,7 +821,7 @@ ok(html.includes("if (bad || !hasInit) {") && html.includes("dInit.textContent =
 
 // ---- 26. v1.3.0 组合页回调/踏空双榜 + 最近调仓序号与列序 ----
 console.log('\n[26] v1.3.0 回调榜单 / 踏空榜单 · 最近调仓序号与列序');
-ok(html.includes('<!-- build v1.3.0 -->'), '页面版本戳 v1.3.0');
+ok(html.includes('<!-- build v1.3.1 -->'), '页面版本戳 v1.3.1');
 ok(html.includes('<div class="c-title">回调榜单</div>') && html.includes('<div class="c-title">踏空榜单</div>')
    && html.includes('<div class="c-title">最近调仓</div>') && !html.includes('调仓机会'),
    '卡片标题：回调榜单 / 踏空榜单 / 最近调仓，旧名「调仓机会」已移除');
@@ -866,6 +866,42 @@ ok(html.includes("const listEl = $('rbOppList'), missEl = $('rbMissList'), recen
 ok(html.includes('id="rbMissCard"') && html.includes('id="rbMissList"')
    && html.includes("EXTRA_CARDS = ['wfDayCard', 'wfPnlCard', 'rbOppCard', 'rbMissCard', 'rbRecentCard', 'indCard', 'entCard', 'mcapCard']"),
    '踏空榜单卡片 DOM 存在并纳入 EXTRA_CARDS（空态随其它卡片一并隐藏）');
+
+// ---- 27. v1.3.1 平板横屏适配（侧边 Rail / 卡片合并与双列） ----
+console.log('\n[27] v1.3.1 平板横屏适配（左侧 Rail / 四列指标卡 / 双列榜单与列表）');
+ok(html.includes('<!-- build v1.3.1 -->'), '页面版本戳 v1.3.1');
+ok(html.includes('@media (orientation: landscape) and (min-width: 720px) {')
+   && html.includes('body { padding-left: var(--ink-rail-w); }')
+   && html.includes('--ink-rail-w:84px;--ink-rail-item-w:68px;--ink-rail-item-h:64px;--ink-rail-icon:24px;--ink-rail-icon-gap:4px;')
+   && html.includes('--ink-rail-selected-bg:rgba(63,73,173,.11);--ink-rail-selected-ink:#3F49AD;')
+   && html.includes('--ink-rail-selected-bg:rgba(140,150,242,.12);--ink-rail-selected-ink:#8C96F2;'),
+   '横屏媒体查询（landscape + 宽 ≥720）+ Inkline Rail token（84 / 68×64 / 图标 24 / 选中淡底与主色，明暗双套）');
+ok(html.includes('.ink-dock-label{display:none}')
+   && (html.match(/<span class="ink-dock-label">/g) || []).length === 4
+   && html.includes('<span class="ink-dock-label">组合</span>') && html.includes('<span class="ink-dock-label">分析</span>')
+   && html.includes('<span class="ink-dock-label">求值</span>') && html.includes('<span class="ink-dock-label">设置</span>')
+   && html.includes('.ink-dock-pill { display: none; }')
+   && html.includes('flex-direction: column; justify-content: center; align-items: center; gap: 8px;')
+   && html.includes('.ink-dock-item[aria-selected="true"] { background: var(--ink-rail-selected-bg); color: var(--ink-rail-selected-ink); }')
+   && html.includes('.ink-dock-item[aria-selected="true"] .ink-dock-label { color: var(--ink-rail-selected-ink); font-weight: 700; }'),
+   'Dock → 左侧 Rail：四格补文字标签（竖屏隐藏）、隐藏滑块、纵向居中、选中淡底块 + 主色字 + 700');
+ok(html.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;')
+   && html.includes('#comboPanel .metric-grid.top .card.wide { grid-column: span 2; }'),
+   '组合页顶部四张指标卡：横屏一行四列均分，两张宽卡各占两列');
+ok(html.includes('#comboPanel > #wfDayCard, #comboPanel > #rbOppCard { grid-column: 1; }')
+   && html.includes('#comboPanel > #wfPnlCard, #comboPanel > #rbMissCard { grid-column: 2; }')
+   && html.includes('grid-auto-flow: row dense;'),
+   '今日盈亏 / 持有盈亏并排均分（今日盈亏原位置），回调榜 / 踏空榜并排均分（回调榜原位置）');
+ok(html.includes('.ana-rows, .val-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }'),
+   '分析 / 求值股票卡片横屏一行两列均分');
+ok(html.includes("dockEl.setAttribute('aria-orientation', landscape ? 'vertical' : 'horizontal');")
+   && html.includes("if (e.key === 'ArrowRight' || e.key === 'ArrowDown')")
+   && html.includes("else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')"),
+   '侧栏无障碍：横屏 tablist aria-orientation=vertical，上下方向键移项');
+ok(html.includes('.metric-grid { display: grid; grid-template-columns: 1fr 1fr;')
+   && html.includes('width:calc(var(--ink-dock-cell-w) * 4 + var(--ink-dock-inset) * 2);')
+   && html.includes('@media (min-width: 600px) {\n    html { font-size: 15px; }'),
+   '竖屏保持原布局：基础 Dock 胶囊与两列指标网格未改写，横屏规则全部收在媒体查询内');
 
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);
