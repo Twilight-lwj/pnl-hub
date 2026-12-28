@@ -2,6 +2,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.3.4 - 2026-12-28
+
+**求值 / 分析页卡片全胶囊化 · 全站字号统一 13 个 role · Inkline token 补全**
+
+- **求值页卡片全胶囊**：列表卡片四个文本项（定投次数 / 初始成本 / 预估成本 / 现价距离）全部改为胶囊——`.val-kv` 高 24px、内距 `0 10px`，`.val-row-dist` 高 22px、内距 `0 9px`，全圆角、`justify-content: center`，标签 micro 10.5px + 数值 num 15px 同胶囊内中轴对齐；新增「现价距离解锁价格 ±x%」胶囊（现价 ÷ 起始档档位价 − 1 的整数百分比，正红 / 负绿 / 零主色 / 无分红弱化）；胶囊底 `--ink-cap-bg: var(--ink-canvas)` 跟随页面底色（日 `#FFFFFF` / 深 `#000000`），初始成本有值时同样使用页面底色、文字 `--ink-cap-pri-ink` 主色高亮（删除 `--ink-cap-pri-bg`）；卡片内距 `12px 14px 13px`、行距 `5px`。
+- **分析页卡片移植求值页胶囊状态**：第 1 行名称 + 差值胶囊（高 22px、内距 `0 9px`），第 2 行现价胶囊（贴左）+ 无增长买入价胶囊（贴右，高 24px、内距 `0 10px`）；语义色走 `--ink-cap-pos-ink / neg-ink / pri-ink / val / ink`，数值为「—」时胶囊标 `data-na="1"` 弱化（新增 `markKvNa()`，渲染与刷新同步）；新增 `.ana-row:focus-visible` 焦点环，打印 / 强制色样式纳入 `.ana-kv`；≤360px 胶囊内距 8 / 7px、高 23 / 21px。
+- **全站字号统一为 13 个 role（11 文本 + 2 数值）**：新增 `--ink-fs-metric: 18px / --ink-lh-metric: 24px`、`--ink-fs-num: 15px / --ink-lh-num: 20px` 与 `.ink-metric / .ink-num`；5 个 `<style>` 块 201 条含字号规则中 134 条改写为 `var(--ink-fs-*)` 并同步 `line-height`，删除 9 条冗余覆盖（`html{font-size:15px}` 及各窄屏降档）；JS 内联 2 处改 token，全站无字面量 `font-size`。层级：品牌 / 页面标题 18 · 卡片标题 15 · 指标大数 18 · 次级数值 15 · 正文 / 输入 / 按钮 13 · 标签 11 · 角标 / 胶囊标签 10.5 · 表格 11（≤360px 10.5）。
+- **Inkline token 补全**：`--ink-focus / focus-halo / focus-w / focus-off` 统一 `:focus-visible` 焦点环；`--ink-ease-in / out / spring` 三档缓动；`--ink-z-sticky 20 / fab 40 / dock 45 / overlay 70 / toast 90` 五档层级；`--ink-link / hover / visited / active` 链接四态；`--ink-shadow-color` + `--ink-shadow-strength` 派生三档阴影；新增 `@media print` 与 `@media (forced-colors: active)` 样式。
+- **排版挤压修正**：组合页顶部两张宽卡六项小指标全屏宽改为「标签左 / 数值右」三行（15px 数值不再互压）；顶栏「更新明细」内距 `0 7px → 0 5px`（13px 不再被自动缩到 12.5px）；持仓明细 8 列表格收紧列距与字距（首列 4 / 末列 2 / 中间列 1 / 字距 -0.4px），自然宽 399 → 352px ≤ 354px，≤360px 表格降一档 micro（10.5px）。
+- **版本戳与测试**：`tests/test-algorithm.js` 更新至 438 项通过并新增 [30] v1.3.4 断言；`src/android/build-apk.py` 升至 **1.3.4 / versionCode 41**；README / docs / CHANGELOG 同步。
+
 ## 1.3.3 - 2026-12-26
 
 **横屏微调：四卡改回靠左、第二行宽卡压矮；坚果云备份覆盖组合 / 分析 / 定投三页**
