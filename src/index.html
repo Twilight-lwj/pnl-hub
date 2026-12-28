@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>组合收益回测中枢</title>
-<!-- build v1.3.46 -->
+<title>组合回撤中枢</title>
+<!-- build v1.3.47 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -665,7 +665,7 @@ body.dark{
   --ink-row-pos-bg:rgba(255,107,107,.12);--ink-row-neg-bg:rgba(52,211,153,.12);
   --ink-btn-bg:rgba(255,255,255,.07);--ink-btn-line:rgba(237,237,237,.16);--ink-btn-off-bg:rgba(237,237,237,.06);--ink-btn-off-ink:#8A8A8A;
   --ink-inverse-surface:#EDEDED;--ink-inverse-ink:#12161D;
-  --ink-dock-solid-bg:#2E2E2E;--ink-dock-solid-pill:rgba(140,150,242,.17);--ink-dock-solid-icon:#8E8E8E;--ink-dock-icon-off:#8E8E8E;--ink-dock-icon-on:#8C96F2;
+  --ink-dock-solid-bg:#32343C;--ink-dock-solid-pill:#454A66;--ink-dock-solid-icon:#B9BECB;--ink-dock-icon-off:#A2A7B4;--ink-dock-icon-on:#D2D7FF;
   --ink-rail-selected-bg:rgba(140,150,242,.12);--ink-rail-selected-ink:#8C96F2;
   --ink-input-bg:rgba(255,255,255,.05);
   --ink-focus:#A9B2F8;--ink-focus-halo:#000000;
@@ -1103,44 +1103,41 @@ body.dark #setMask > .sheet{background:transparent}
 #tabValuation .ana-head .ink-state{margin-top:0}
 #tabValuation [hidden]{display:none}
 @media (max-width:360px){#tabAnalysis .ana-sub,#tabValuation .ana-sub{font-size:var(--ink-fs-micro);letter-spacing:0;line-height:var(--ink-lh-micro);}}
-/* 求值列表：沿用分析页两行卡片（第1行 名称+定投次数；第2行 初始成本+预估成本） */
+/* 求值列表：股票名单开一行（靠左，20px 档），下方 2×2 胶囊每行两键均分整宽；胶囊标签与数值同字号 */
 .val-rows{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
-.val-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name count" "init est";align-items:baseline;column-gap:12px;row-gap:5px;width:100%;margin:0;padding:12px 14px 13px;border:0;border-radius:var(--ink-r-lg);background:var(--ink-surface);color:var(--ink-text-primary);text-align:left;font-family:var(--ink-font-interface);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--ink-mo-press) linear}
+.val-row{display:flex;flex-direction:column;align-items:stretch;row-gap:7px;width:100%;margin:0;padding:11px 12px;border:0;border-radius:var(--ink-r-lg);background:var(--ink-surface);color:var(--ink-text-primary);text-align:left;font-family:var(--ink-font-interface);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color var(--ink-mo-press) linear}
 .val-row:active{background:var(--ink-fill)}
 @media (hover:hover) and (pointer:fine){.val-row:hover{background:var(--ink-fill)}}
 .val-row:focus-visible{outline:var(--ink-focus-w) solid var(--ink-focus);outline-offset:var(--ink-focus-off)}
-.val-row-name{grid-area:name;min-width:0;display:flex;align-items:center;gap:6px;font-family:var(--ink-font-interface);font-size:var(--ink-fs-title-section);line-height:var(--ink-lh-title-section);font-weight:700;letter-spacing:0;color:var(--ink-text-primary)}
+.val-row-name{min-width:0;display:flex;align-items:center;justify-content:flex-start;font-family:var(--ink-font-interface);font-size:var(--ink-fs-title-page);line-height:var(--ink-lh-title-page);font-weight:700;letter-spacing:0;color:var(--ink-text-primary)}
 .val-row-nm{flex:none;white-space:nowrap}
-/* 距离胶囊：文案 + 数值（同胶囊内中轴对齐） */
-.val-row-dist{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:3px;height:22px;padding:0 9px;border-radius:var(--ink-r-full);white-space:nowrap;overflow:hidden;color:var(--ink-cap-ink);background:var(--ink-cap-bg)}
-.val-dist-k{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--ink-font-interface);font-size:var(--ink-fs-micro);line-height:1;font-weight:600;letter-spacing:.01em}
-.val-dist-v{flex:none;font-family:var(--ink-font-metric);font-size:var(--ink-fs-caption);line-height:1;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.val-row-kvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+/* 胶囊均分剩余区域：标签 + 数值同字号（control 13px），文案靠左、数值靠右 */
+.val-kv,.val-row-dist{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0;height:26px;padding:0 7px;border-radius:var(--ink-r-full);background:var(--ink-cap-bg);white-space:nowrap;overflow:hidden;color:var(--ink-cap-ink)}
+.val-k,.val-dist-k{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--ink-font-interface);font-size:var(--ink-fs-control);line-height:1;font-weight:400;letter-spacing:0}
+.val-dist-v{flex:none;font-family:var(--ink-font-metric);font-size:var(--ink-fs-control);line-height:1;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
 .val-row-dist[data-sign="pos"]{color:var(--ink-cap-pos-ink)}
 .val-row-dist[data-sign="neg"]{color:var(--ink-cap-neg-ink)}
 .val-row-dist[data-sign="zero"]{color:var(--ink-cap-pri-ink)}
-/* 字段胶囊：标签 + 数值（flex 居中对齐，数值中轴 = 文本中轴） */
-.val-kv{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:24px;padding:0 10px;border-radius:var(--ink-r-full);background:var(--ink-cap-bg);white-space:nowrap}
-.val-k{font-family:var(--ink-font-interface);font-size:var(--ink-fs-micro);line-height:1;font-weight:400;letter-spacing:.01em;color:var(--ink-cap-ink)}
-.val-kv-count{grid-area:count;justify-self:end}
-.val-kv-init{grid-area:init;justify-self:start;min-width:0;overflow:hidden}
-.val-kv-est{grid-area:est;justify-self:end}
-.val-count-num{font-family:var(--ink-font-metric);font-size:var(--ink-fs-num);line-height:1;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink-cap-val)}
-.val-row-num{font-family:var(--ink-font-metric);font-size:var(--ink-fs-num);line-height:1;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink-cap-val)}
+.val-count-num,.val-row-num{flex:none;font-family:var(--ink-font-metric);font-size:var(--ink-fs-control);line-height:1;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums;color:var(--ink-cap-val)}
 .val-est-num{color:var(--ink-cap-pri-ink)}
-.val-row[data-na="1"] .val-count-num,.val-row[data-na="1"] .val-row-num{color:var(--ink-cap-ink)}
+.val-row[data-na="1"] .val-count-num,.val-row[data-na="1"] .val-row-num,.val-row[data-na="1"] .val-dist-v{color:var(--ink-cap-ink)}
 /* 初始成本手动填写：整颗胶囊高亮 */
 .val-kv-init.is-manual{background:var(--ink-cap-bg)}
 .val-kv-init.is-manual .val-k,.val-kv-init.is-manual .val-row-num{color:var(--ink-cap-pri-ink)}
 @media (max-width:360px){
-  .val-row{column-gap:8px;padding-left:12px;padding-right:12px}
-  .val-row-name{gap:5px}
-  .val-row-dist{padding:0 7px;gap:2px;height:21px}
-  .val-dist-k{font-size:var(--ink-fs-micro);letter-spacing:0}
-  .val-dist-v{font-size:var(--ink-fs-micro)}
-  .val-kv{padding:0 8px;gap:3px;height:23px}
-  .val-k{font-size:var(--ink-fs-micro);letter-spacing:0}
+  .val-row{padding-left:10px;padding-right:10px;row-gap:6px}
+  .val-kv,.val-row-dist{padding:0 6px;gap:2px}
+  .val-row-kvs{gap:5px}
 }
-@media (min-width:840px){.val-row{min-height:0;padding:12px 18px}}
+@media (max-width:330px){
+  .val-row{padding-left:8px;padding-right:8px;row-gap:5px}
+  .val-row-name{font-size:var(--ink-fs-title-section);line-height:var(--ink-lh-title-section)}
+  .val-kv,.val-row-dist{padding:0 4px;gap:2px;height:24px}
+  .val-k,.val-dist-k,.val-dist-v,.val-count-num,.val-row-num{font-size:var(--ink-fs-micro)}
+  .val-row-kvs{gap:4px}
+}
+@media (min-width:840px){.val-row{min-height:0;padding:12px 16px;row-gap:8px}}
 .val-empty{margin:0;padding:18px 14px;text-align:left}
 .val-empty-t{margin:0;font-family:var(--ink-font-interface);font-size:var(--ink-fs-title-section);line-height:var(--ink-lh-title-section);font-weight:700;color:var(--ink-text-primary)}
 .val-empty-c{display:block;margin-top:4px;color:var(--ink-text-tertiary);font-family:var(--ink-font-interface);font-size:var(--ink-fs-caption);line-height:var(--ink-lh-caption);letter-spacing:.01em}
@@ -1454,11 +1451,9 @@ a:active{color:var(--ink-link-active)}
 /* ================= v1.3.4+ 本轮改造：只在末尾追加覆盖规则，不改旧样式层 ================= */
 /* 1) 股票卡片文本位置（分析页 / 求值页）：两列等宽、标签靠左数值靠右、长名截断、行内竖向居中 */
 .ana-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.ana-kv-px,.ana-kv-buy,.val-kv-init,.val-kv-est{width:100%;justify-content:space-between}
-.val-row{align-items:center;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.ana-kv-px,.ana-kv-buy{width:100%;justify-content:space-between}
 .val-row-name{min-width:0}
-.val-row-dist{flex:none}
-.val-row-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.val-row-nm{flex:none;min-width:0;overflow:hidden;text-overflow:ellipsis}
 
 /* 2) 持仓明细：4 个数值列表头排序 + 盈利 / 亏损行浅底（红涨绿跌） */
 .th-sort{font:inherit;color:inherit;background:none;border:0;padding:4px 1px;cursor:pointer;white-space:nowrap}
@@ -1525,17 +1520,43 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
 @media (max-width:330px){
   .metric-grid.top .card.metric .m-val{font-size:var(--ink-fs-num)!important;line-height:var(--ink-lh-num)!important}
   .metric-grid.top .card.metric .m-val small{display:none}
-  .val-row{grid-template-columns:minmax(0,1fr) auto}
-  .val-kv-count .val-k{display:none}
-  .val-kv-init,.val-kv-est{width:auto}
 }
+
+/* 8) 分析页股票卡片：名称独行，下方 2×2 胶囊（现价｜股息率 / 0%增速回本价格｜距回本价），字号配色同求值页 */
+.ana-row{display:flex;flex-direction:column;align-items:stretch;column-gap:0;row-gap:7px;padding:11px 12px;border-radius:var(--ink-r-lg)}
+.ana-row-name{font-size:var(--ink-fs-title-page);line-height:var(--ink-lh-title-page)}
+.ana-row-kvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}
+.ana-row .ana-kv{grid-area:auto;justify-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:3px;width:auto;height:26px;padding:0 7px;border-radius:var(--ink-r-full);background:var(--ink-cap-bg);white-space:nowrap;overflow:hidden;color:var(--ink-cap-ink)}
+.ana-row .ana-k{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--ink-font-interface);font-size:var(--ink-fs-control);line-height:1;font-weight:400;letter-spacing:0}
+.ana-row-price,.ana-row-yield,.ana-row-buy-num,.ana-row-diff{flex:none;margin:0;font-family:var(--ink-font-metric);font-size:var(--ink-fs-control);line-height:1;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.ana-row-price,.ana-row-buy-num{color:var(--ink-cap-val)}
+.ana-row-yield{color:var(--ink-cap-pri-ink)}
+.ana-row-diff{color:var(--ink-cap-ink)}
+.ana-row-diff[data-sign="pos"]{color:var(--ink-cap-pos-ink)}
+.ana-row-diff[data-sign="neg"]{color:var(--ink-cap-neg-ink)}
+.ana-row-diff[data-sign="zero"]{color:var(--ink-cap-pri-ink)}
+.ana-row-diff[data-sign="na"]{color:var(--ink-cap-ink)}
+.ana-row .ana-kv[data-na="1"] .ana-row-price,.ana-row .ana-kv[data-na="1"] .ana-row-yield,.ana-row .ana-kv[data-na="1"] .ana-row-buy-num{color:var(--ink-cap-ink)}
+@media (max-width:360px){
+  .ana-row{padding-left:10px;padding-right:10px;row-gap:6px}
+  .ana-row .ana-kv{padding:0 6px;gap:2px}
+  .ana-row-kvs{gap:5px}
+}
+@media (max-width:330px){
+  .ana-row{padding-left:8px;padding-right:8px;row-gap:5px}
+  .ana-row-name{font-size:var(--ink-fs-title-section);line-height:var(--ink-lh-title-section)}
+  .ana-row .ana-kv{padding:0 4px;gap:2px;height:24px}
+  .ana-row .ana-k,.ana-row-price,.ana-row-yield,.ana-row-buy-num,.ana-row-diff{font-size:var(--ink-fs-micro)}
+  .ana-row-kvs{gap:4px}
+}
+@media (min-width:840px){.ana-row{padding:12px 16px;row-gap:8px}}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
     <div class="brand-block">
-      <div class="brand" id="brand" title="长按打开设置页">组合收益回测中枢</div>
+      <div class="brand" id="brand" title="长按打开设置页">组合回撤中枢</div>
       <span class="time" id="updateTime">—</span>
     </div>
     <div class="top-right">
@@ -1721,12 +1742,12 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     </div>
   </div>
 
-  <!-- 分析：数据分析中枢（inkline 版式；自选卡片两行：名称+差值 / 现价+无增长买入价，点击看估值与价值千金表） -->
+  <!-- 分析：数据分析中枢（inkline 版式；自选卡片：名称独行 + 2×2 胶囊 现价｜股息率 / 0%增速回本价格｜距回本价，点击看估值与价值千金表） -->
   <section id="tabAnalysis" role="tabpanel" aria-labelledby="dkAnalysis" hidden>
     <header class="ana-head">
       <div>
         <h1 class="ink-title-page" id="anaTitle">数据分析中枢</h1>
-        <p class="ink-caption ana-sub">现价 · 无增长买入价 · 差值 · 点击查看详情</p>
+        <p class="ink-caption ana-sub">现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情</p>
       </div>
       <span class="ink-state" id="anaState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="anaStateText">待添加</span></span>
     </header>
@@ -1737,7 +1758,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
 
     <div class="ink-card ana-empty" id="anaEmpty">
       <p class="ana-empty-t ink-title-section">暂无自选股</p>
-      <span class="ink-caption">输入股票名称或 6 位代码查询 A 股，加入后可查看现价、无增长买入价与价值千金表</span>
+      <span class="ink-caption">输入股票名称或 6 位代码查询 A 股，加入后可查看现价、股息率、0%增速回本价格与价值千金表</span>
     </div>
 
     <!-- 添加自选：圆形悬浮键，固定页面底部居中（Dock 上方 14px；v1.1.29） -->
@@ -1979,7 +2000,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
           <span class="ana-tile-v" id="anaDPrice">—</span>
         </div>
         <div class="ana-tile ana-tile--lg">
-          <span class="ana-tile-k">千金表·差值</span>
+          <span class="ana-tile-k">距回本价</span>
           <span class="ana-tile-v" id="anaDRel" data-sign="na">—</span>
         </div>
       </div>
@@ -2000,8 +2021,8 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
           <div class="ana-tile t-yield v-derived"><span class="ana-tile-k">当前股息率</span><span class="ana-tile-v" id="anaDYield">—</span></div>
           <div class="ana-tile t-dps v-derived"><span class="ana-tile-k" id="anaDDpsLabel">25年每股分红</span><span class="ana-tile-v" id="anaDDps">—</span></div>
           <div class="ana-tile t-growth v-derived"><span class="ana-tile-k">十年回本所需增速</span><span class="ana-tile-v" id="anaDGrowth">—</span></div>
-          <div class="ana-tile t-zero"><span class="ana-tile-k">无增长买入价</span><span class="ana-tile-v" id="anaDZero">—</span></div>
-          <div class="ana-tile t-five v-derived"><span class="ana-tile-k">5% 增速回本价</span><span class="ana-tile-v" id="anaDFive">—</span></div>
+          <div class="ana-tile t-zero"><span class="ana-tile-k">0%增速回本价格</span><span class="ana-tile-v" id="anaDZero">—</span></div>
+          <div class="ana-tile t-five v-derived"><span class="ana-tile-k">5%增速回本价格</span><span class="ana-tile-v" id="anaDFive">—</span></div>
           <div class="ana-tile t-grade">
             <span class="ana-tile-k">分级</span>
             <span class="ana-tile-gslot">
@@ -2748,9 +2769,10 @@ function renderChart(data) {
     return { yLabW: yLabW, step: step, maxLast: Math.min(N - 1, Math.floor(maxLast / step) * step) };
   })();
 
-  // 最高/最低标注：圆点 + 同色虚线拉出 + 无外框文字（custom 系列，随 resize 自动重算坐标）
+  // 最高/最低标注：圆点 + 同色虚线拉出 + 无外框文字（custom 系列，随 resize 自动重算坐标）；仅「全部」+ K线走势显示
+  const showExt = pnl.length && kType === 'k' && kWin === 0;
   const extMarks = [];
-  if (pnl.length) {
+  if (showExt) {
     extMarks.push({ name: '最高', date: dates[hiI], v: pnl[hiI][3], color: P.up, dir: 'left' });
     extMarks.push({ name: '最低', date: dates[loI], v: pnl[loI][2], color: P.down, dir: 'right' });
   }
@@ -2786,11 +2808,11 @@ function renderChart(data) {
           `持仓成本 ${fmt(c)}<br/>盈亏率 <b style="color:${rate >= 0 ? P.up : P.down}">${(rate * 100).toFixed(2)}%</b>`;
       }
     },
-    // 图例已移到卡片底部（DOM #kLegend），画布内不再绘制；顶部留白只给「最高」标注
+    // 图例已移到卡片底部（DOM #kLegend），画布内不再绘制；顶部留白只给「最高」标注（不显示标注时收紧）
     legend: { show: false },
     // v1.1.29：grid 左右 0 → 整体（含左侧 y 轴刻度）与卡片内容左右边缘对齐（同上方信息条）；
-    // 顶 24 给「最高」标注留空、底 18 收紧日期轴下方空白；日期标签对齐/间隔见 pnlPlot
-    grid: [{ left: 0, right: 0, top: 24, bottom: 18, containLabel: true }],
+    // 顶 24 给「最高」标注留空（仅全部+K线），其余 8；底 18 收紧日期轴下方空白；日期标签对齐/间隔见 pnlPlot
+    grid: [{ left: 0, right: 0, top: showExt ? 24 : 8, bottom: 18, containLabel: true }],
     xAxis: {
       type: 'category', data: dates, boundaryGap: true,
       axisLine: { lineStyle: { color: P.xline } },
@@ -3594,7 +3616,7 @@ function renderRebalance(data) {
   if (!sells.length) {
     listEl.innerHTML = '<div class="rb-empty">暂无调仓记录</div>';
     missEl.innerHTML = '<div class="rb-empty">暂无调仓记录</div>';
-    const oc0 = $('rbOppCard'); if (oc0) oc0.style.display = 'none';
+    const oc0 = $('rbOppCard'); if (oc0) oc0.style.display = '';
     return;
   }
   const hs = (data && data.holdings) || [];
@@ -3636,7 +3658,7 @@ function renderRebalance(data) {
   });
   function renderTop(el, top, kind) {
     if (!top.length) {
-      el.innerHTML = '<div class="rb-empty">暂无卖出后行情数据</div>';
+      el.innerHTML = '<div class="rb-empty">' + (kind === 'pullback' ? '暂无回调个股' : '暂无踏空个股') + '</div>';
       return;
     }
     el.innerHTML = top.map((e, i) => {
@@ -3657,9 +3679,9 @@ function renderRebalance(data) {
   // 回调榜只取下跌（chg < 0）、踏空榜只取上涨（chg > 0），不互相凑数；各按方向排序取前 6
   const pull = rows.filter(e => e.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 6);
   const miss = rows.filter(e => e.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 6);
-  // 回调榜不足 6 条整卡不显示（不用踏空/持平条目填满 TOP6）
+  // 回调榜有下跌条目即显示（不足 6 条按实际条数显示，整卡常显）
   const oppCard = $('rbOppCard');
-  if (oppCard) oppCard.style.display = pull.length >= 6 ? '' : 'none';
+  if (oppCard) oppCard.style.display = '';
   renderTop(listEl, pull, 'pullback');
   renderTop(missEl, miss, 'miss');
 }
@@ -4952,7 +4974,7 @@ function doExport() {
   const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = '组合收益回测中枢_' + stampName() + '.json';
+  a.download = '组合回撤中枢_' + stampName() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   setIoStatus('已导出（含坚果云账号与许可密码）：' + a.download, 'ok');
@@ -5077,7 +5099,7 @@ $('fileImport').addEventListener('change', e => {
 
   var MKT_NAME = { sh: '沪A', sz: '深A', bj: '京A' };
   var st = {
-    page: 'combo', returnPage: 'combo', brandCombo: '组合收益回测中枢', on: false,
+    page: 'combo', returnPage: 'combo', brandCombo: '组合回撤中枢', on: false,
     valOn: false, valCfg: loadValCfg(),
     divs: loadDivs(), divErr: false,
     list: [], quotes: {}, listBusy: false, lastAt: 0, comboTime: '', comboScroll: 0,
@@ -5321,6 +5343,11 @@ $('fileImport').addEventListener('change', e => {
     var q = st.quotes[code], d = getDps(code);
     return (q && d) ? fmt2(d.d / V_RZERO) : '—';
   }
+  /* 股息率（实时）= 每股分红 ÷ 现价 × 100，随行情刷新 */
+  function yieldText(code) {
+    var q = st.quotes[code], d = getDps(code);
+    return (q && d && q.price > 0) ? (d.d / q.price * 100).toFixed(2) + '%' : '—';
+  }
   /* 差值 = 现价相对无增长买入价的偏离（%；正=现价高于买入价、负=低于买入价） */
   function diffInfo(code) {
     var q = st.quotes[code], d = getDps(code);
@@ -5371,7 +5398,7 @@ $('fileImport').addEventListener('change', e => {
       btn.type = 'button';
       btn.className = 'ana-row';
       btn.dataset.code = item.code;
-      btn.setAttribute('aria-label', item.name + '，现价 ' + priceText(item.code) + '，无增长买入价 ' + buyText(item.code) + '，差值 ' + diffInfo(item.code).t + '，查看估值与价值千金表');
+      btn.setAttribute('aria-label', item.name + '，现价 ' + priceText(item.code) + '，股息率 ' + yieldText(item.code) + '，0%增速回本价格 ' + buyText(item.code) + '，距回本价 ' + diffInfo(item.code).t + '，查看估值与价值千金表');
       var nm = document.createElement('span');
       nm.className = 'ana-row-name';
       nm.textContent = item.name;
@@ -5389,11 +5416,15 @@ $('fileImport').addEventListener('change', e => {
         if (val === '—') w.dataset.na = '1';
         return { w: w, v: v };
       }
+      var kvs = document.createElement('span');
+      kvs.className = 'ana-row-kvs';
       var kvPx = kv('现价', 'ana-kv-px', 'ana-row-price', priceText(item.code));
-      var kvBuy = kv('无增长买入价', 'ana-kv-buy', 'ana-row-buy-num', buyText(item.code));
-      var kvDiff = kv('差值', 'ana-kv-diff', 'ana-row-diff', '');
+      var kvYield = kv('股息率', 'ana-kv-yield', 'ana-row-yield', yieldText(item.code));
+      var kvBuy = kv('0%增速回本价格', 'ana-kv-buy', 'ana-row-buy-num', buyText(item.code));
+      var kvDiff = kv('距回本价', 'ana-kv-diff', 'ana-row-diff', '');
       setDiff(kvDiff.v, item.code);
-      btn.appendChild(nm); btn.appendChild(kvPx.w); btn.appendChild(kvBuy.w); btn.appendChild(kvDiff.w);
+      kvs.appendChild(kvPx.w); kvs.appendChild(kvYield.w); kvs.appendChild(kvBuy.w); kvs.appendChild(kvDiff.w);
+      btn.appendChild(nm); btn.appendChild(kvs);
       var del = document.createElement('button');
       del.type = 'button';
       del.className = 'ana-del';
@@ -5509,9 +5540,11 @@ $('fileImport').addEventListener('change', e => {
     Array.prototype.forEach.call(nodes, function (btn) {
       var el = btn.querySelector('.ana-row-price');
       if (el) el.textContent = priceText(btn.dataset.code);
+      var yl = btn.querySelector('.ana-row-yield');
+      if (yl) yl.textContent = yieldText(btn.dataset.code);
       var bn = btn.querySelector('.ana-row-buy-num');
       if (bn) bn.textContent = buyText(btn.dataset.code);
-      markKvNa(el); markKvNa(bn);
+      markKvNa(el); markKvNa(yl); markKvNa(bn);
       setDiff(btn.querySelector('.ana-row-diff'), btn.dataset.code);
     });
     renderValList();
@@ -6179,18 +6212,20 @@ $('fileImport').addEventListener('change', e => {
       var nm = document.createElement('span'); nm.className = 'val-row-name';
       var nmT = document.createElement('span'); nmT.className = 'val-row-nm'; nmT.textContent = item.name;
       nm.appendChild(nmT);
-      if (distTxt) {
-        var dst = document.createElement('span'); dst.className = 'val-row-dist'; dst.dataset.sign = distSign;
-        var dk = document.createElement('span'); dk.className = 'val-dist-k'; dk.textContent = distTxt;
-        var dv = document.createElement('span'); dv.className = 'val-dist-v'; dv.textContent = distVal;
-        dst.appendChild(dk); dst.appendChild(dv); nm.appendChild(dst);
-      }
       btn.appendChild(nm);
-      btn.appendChild(valKv('定投次数', 'val-kv-count', 'val-count-num', countTxt));
+      // 右侧 2×2：初始成本 + 距解锁价 / 预估成本 + 定投次数，四颗胶囊均分剩余宽度
+      var kvs = document.createElement('span'); kvs.className = 'val-row-kvs';
       var kvInit = valKv('初始成本', 'val-kv-init', 'val-row-num', initTxt);
       if (has && c.init != null) kvInit.classList.add('is-manual');
-      btn.appendChild(kvInit);
-      btn.appendChild(valKv('预估成本', 'val-kv-est', 'val-row-num val-est-num', estTxt));
+      kvs.appendChild(kvInit);
+      var dst = document.createElement('span'); dst.className = 'val-row-dist';
+      if (distSign) dst.dataset.sign = distSign;
+      var dk = document.createElement('span'); dk.className = 'val-dist-k'; dk.textContent = distTxt || '距解锁价';
+      var dv = document.createElement('span'); dv.className = 'val-dist-v'; dv.textContent = distVal || '—';
+      dst.appendChild(dk); dst.appendChild(dv); kvs.appendChild(dst);
+      kvs.appendChild(valKv('预估成本', 'val-kv-est', 'val-row-num val-est-num', estTxt));
+      kvs.appendChild(valKv('定投次数', 'val-kv-count', 'val-count-num', countTxt));
+      btn.appendChild(kvs);
       li.appendChild(btn); frag.appendChild(li);
     });
     ul.appendChild(frag);

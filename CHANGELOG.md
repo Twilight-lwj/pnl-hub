@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.3.47 - 2026-12-28
+
+**改名「组合回撤中枢」· 分析/求值卡片改版 · 极值标注与回调榜修正 · 深色 Dock 提亮**
+
+- **产品改名**：组合收益回测中枢 → **组合回撤中枢**——页面 `<title>` / 顶栏 / 导出文件名 / 无障碍标签，Android `LABEL` 与 `strings.xml`，APK 文件名，Linux `app.desktop` / 启动器文案，README 与 docs 全量同步（包名 `com.pnlboard.pnlhub`、签名密钥不变，可覆盖安装）。
+- **分析页股票卡片**：名称独行（`title-page` 20px，≤330 降 15px），下方 2×2 胶囊均分整宽——现价 ｜ 股息率 / 0%增速回本价格 ｜ 距回本价；新增实时股息率 `yieldText`（每股分红 ÷ 现价 × 100，2 位小数，主色），`applyPrices` 刷新时同步重算；文案 `无增长买入价`→`0%增速回本价格`、`5% 增速回本价`→`5%增速回本价格`、`差值`→`距回本价`（估值弹窗 `千金表·差值`→`距回本价`），副标题 / 空态 / aria-label 同步；胶囊高 26px、内距 `0 7px`，标签与数值统一 `--ink-fs-control` 13px（数值 700 等宽），配色同求值页（市值 `cap-val`、股息率主色、距回本价正红负绿）；≤360 / ≤330 收紧，≤330 降 micro 11px / 高 24px。
+- **求值页股票卡片**：`.val-row` 改纵向 flex，名称 20px 独行靠左，下方 `.val-row-kvs` 2×2 胶囊均分（初始成本 ｜ 距解锁价 / 预估成本 ｜ 定投次数）；标签与数值统一 13px；≤330 名称 15px、胶囊 11px。
+- **走势卡**：最高 / 最低标注仅在「全部」+ K 线走势生成（`showExt = kWin === 0 && kType === 'k'`），grid top 24 / 8 随标注显隐。
+- **回调榜**：取消「不足 6 条整卡隐藏」，常显实际条数，空态「暂无回调个股 / 暂无踏空个股」。
+- **深色 Dock**：`--ink-dock-solid-bg` `#32343C`、`--ink-dock-solid-pill` 实底 `#454A66`、`--ink-dock-icon-off` `#A2A7B4`、`--ink-dock-icon-on` `#D2D7FF`，不加高亮描边；横屏 Rail 选中块同色。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.47 / versionCode 48**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 增至 **496 项通过**。
+
 ## 1.3.46 - 2026-12-28
 
 **顶栏四卡收紧 · 字阶精简（删 mono / reading / display-2xl，18/26 统一 20）· 走势卡改版 · 坚果云备份折叠 · 回调/踏空榜修正**

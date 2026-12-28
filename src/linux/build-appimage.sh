@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# 组合收益回测中枢 v1.0.7 · Linux AppImage 构建
+# 组合回撤中枢 v1.0.7 · Linux AppImage 构建
 # 离线单页 HTML + 图标 → embedded.py → PyInstaller --onefile → AppDir → squashfs → type2 runtime
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 APP=pnlhub
-NAME=组合收益回测中枢
+NAME=组合回撤中枢
 VER=1.0.0
 # 解释器：环境变量 PY 优先，否则取 PATH 里的 python3（需已装 PyInstaller）
 if [ -z "${PY:-}" ]; then
@@ -67,7 +67,7 @@ echo "[4/4] 自检 ..."
 V="$("$WORK/dist/$APP" --version)"
 [ "$V" = "$APP $VER" ] || { echo "版本号异常：$V"; exit 1; }
 echo "      --version → $V"
-grep -q '^Name=组合收益回测中枢$' "$AD/$APP.desktop" || { echo "desktop 显示名不对"; exit 1; }
+grep -q '^Name=组合回撤中枢$' "$AD/$APP.desktop" || { echo "desktop 显示名不对"; exit 1; }
 ( cd "$WORK" && "$OUT" --appimage-extract >/dev/null )
 for f in "usr/bin/$APP" "$APP.desktop" AppRun "$APP.png" .DirIcon; do
   [ -s "$WORK/squashfs-root/$f" ] || { echo "AppImage 解包缺文件：$f"; exit 1; }

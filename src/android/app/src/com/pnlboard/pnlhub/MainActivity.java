@@ -21,7 +21,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 /**
- * 组合收益回测中枢 · 单页 WebView 壳（全新构建版）。
+ * 组合回撤中枢 · 单页 WebView 壳（全新构建版）。
  *
  * 页面是仓库根的单文件 HTML，构建时复制到 assets/index.html。
  * 关键配置：

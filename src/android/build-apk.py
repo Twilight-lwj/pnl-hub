@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""组合收益回测中枢 · Android APK 全新构建（不再复用任何旧 APK 外壳）。
+"""组合回撤中枢 · Android APK 全新构建（不再复用任何旧 APK 外壳）。
 
 流程：aapt2 compile/link 编译资源与清单 → javac 编译 WebView 壳 → d8 生成 dex
      → 组装 APK → zipalign 对齐 → apksigner 签名（沿用固定发布密钥，可覆盖安装）。
@@ -25,10 +25,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent            # 仓库根
 APP = HERE / "app"
 
-LABEL = "组合收益回测中枢"
+LABEL = "组合回撤中枢"
 PACKAGE = "com.pnlboard.pnlhub"
-VERSION_NAME = "1.3.46"
-VERSION_CODE = 47
+VERSION_NAME = "1.3.47"
+VERSION_CODE = 48
 MIN_SDK = 24
 TARGET_SDK = 34
 
