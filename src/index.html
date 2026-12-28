@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>组合回撤中枢</title>
-<!-- build v1.3.47 -->
+<title>价值投资</title>
+<!-- build v1.4.0 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -600,7 +600,7 @@ body.dark .btn.danger,body.dark .mini-btn.danger{background:var(--ink-btn-bg)!im
   --ink-r-xs:6px;--ink-r-sm:10px;--ink-r-md:12px;--ink-r-lg:14px;--ink-r-xl:18px;--ink-r-2xl:24px;--ink-r-full:999px;
   --ink-h-sm:36px;--ink-h-md:40px;--ink-h-lg:44px;--ink-h-xl:48px;--ink-h-xxl:64px;--ink-h-lg-dense:38px;
   --ink-dock-h:48px;--ink-dock-inset:3px;--ink-dock-pill-h:34px;--ink-dock-cell-max:72px;--ink-dock-icon:22px;--ink-dock-reserved:56px;
-  --ink-dock-cell-w:min(var(--ink-dock-cell-max),calc((100vw - 24px) / 4));
+  --ink-dock-cell-w:min(var(--ink-dock-cell-max),calc((100vw - 24px) / 5));
   --ink-rail-w:84px;--ink-rail-item-w:68px;--ink-rail-item-h:64px;--ink-rail-icon:24px;--ink-rail-icon-gap:4px;
   --ink-mo-press:120ms;--ink-mo-color:180ms;--ink-mo-icon:200ms;--ink-mo-tab:220ms;--ink-mo-sheet:240ms;--ink-mo-reveal:220ms;--ink-mo-shimmer:700ms;
   --ink-ease:cubic-bezier(.4,0,.2,1);
@@ -630,6 +630,7 @@ body.dark .btn.danger,body.dark .mini-btn.danger{background:var(--ink-btn-bg)!im
   --ink-btn-bg:#FFFFFF;--ink-btn-line:rgba(26,34,49,.14);--ink-btn-off-bg:rgba(26,34,49,.06);--ink-btn-off-ink:#8B96A8;
   --ink-inverse-surface:#1A2231;--ink-inverse-ink:#FFFFFF;
   --ink-dock-solid-bg:#DFE3EB;--ink-dock-solid-pill:#FFFFFF;--ink-dock-solid-icon:#000000;--ink-dock-icon-off:#000000;--ink-dock-icon-on:#000000;
+  --ink-nav-bg:#FFFFFF;--ink-nav-line:rgba(26,34,49,.10);--ink-nav-off:#7C889C;--ink-nav-on:#3F49AD;
   --ink-rail-selected-bg:rgba(63,73,173,.11);--ink-rail-selected-ink:#3F49AD;
   --ink-input-bg:#E9EBF2;
   /* 阴影参数化：只改 color + strength 即可整体调节（Open Props 思路） */
@@ -666,6 +667,7 @@ body.dark{
   --ink-btn-bg:rgba(255,255,255,.07);--ink-btn-line:rgba(237,237,237,.16);--ink-btn-off-bg:rgba(237,237,237,.06);--ink-btn-off-ink:#8A8A8A;
   --ink-inverse-surface:#EDEDED;--ink-inverse-ink:#12161D;
   --ink-dock-solid-bg:#32343C;--ink-dock-solid-pill:#454A66;--ink-dock-solid-icon:#B9BECB;--ink-dock-icon-off:#A2A7B4;--ink-dock-icon-on:#D2D7FF;
+  --ink-nav-bg:#1C1D21;--ink-nav-line:rgba(237,237,237,.08);--ink-nav-off:#8E8E8E;--ink-nav-on:#8C96F2;
   --ink-rail-selected-bg:rgba(140,150,242,.12);--ink-rail-selected-ink:#8C96F2;
   --ink-input-bg:rgba(255,255,255,.05);
   --ink-focus:#A9B2F8;--ink-focus-halo:#000000;
@@ -696,9 +698,14 @@ body.dark{
 /* ---- 页面基座：分析页 / Dock / 弹层统一走 inkline token；底部给 Dock 让位（56 + 12） ---- */
 .app{padding-bottom:calc(68px + var(--sab, 0px))}
 .toast{bottom:calc(68px + var(--sab, 0px))}
-#tabAnalysis,.ink-dock,.ink-sheet{font-family:var(--ink-font-interface);color:var(--ink-text-primary)}
+#tabAnalysis,#tabReview,.ink-dock,.ink-sheet{font-family:var(--ink-font-interface);color:var(--ink-text-primary)}
 #tabAnalysis{padding:10px 10px 78px}
 #tabAnalysis[hidden]{display:none}
+#tabReview{padding:10px 10px 78px}
+#tabReview[hidden]{display:none}
+@media (min-width:840px){#tabReview{padding:14px 18px 78px}}
+#tabReview .ana-head{align-items:center;padding:0 2px 10px}
+#tabReview .ana-sub{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tabAnalysis .ink-title-page{margin:0;color:var(--ink-text-primary)}
 @media (min-width:840px){#tabAnalysis{padding:14px 18px 78px}}
 
@@ -857,15 +864,16 @@ body.dark .ink-card{box-shadow:var(--ink-shadow-key)}
 .ink-dock{
   position:fixed;left:50%;bottom:calc(8px + var(--sab, 0px));z-index:var(--ink-z-dock);transform:translateX(-50%);
   display:flex;align-items:center;height:var(--ink-dock-h);padding:var(--ink-dock-inset);
-  width:calc(var(--ink-dock-cell-w) * 4 + var(--ink-dock-inset) * 2);
+  width:calc(var(--ink-dock-cell-w) * 5 + var(--ink-dock-inset) * 2);
   background:var(--ink-dock-solid-bg);border-radius:var(--ink-r-full);box-shadow:var(--ink-shadow-card);
   -webkit-user-select:none;user-select:none;transition:opacity var(--ink-mo-tab) linear;
   --dock-idx:0;
 }
 .ink-dock[data-sel="combo"]{--dock-idx:0}
-.ink-dock[data-sel="analysis"]{--dock-idx:1}
-.ink-dock[data-sel="valuation"]{--dock-idx:2}
-.ink-dock[data-sel="settings"]{--dock-idx:3}
+.ink-dock[data-sel="review"]{--dock-idx:1}
+.ink-dock[data-sel="analysis"]{--dock-idx:2}
+.ink-dock[data-sel="valuation"]{--dock-idx:3}
+.ink-dock[data-sel="settings"]{--dock-idx:4}
 body.ana-sheet .ink-dock,body.val-sheet .ink-dock{opacity:0;pointer-events:none}
 .ink-dock-pill{
   position:absolute;top:calc((var(--ink-dock-h) - var(--ink-dock-pill-h)) / 2);
@@ -906,15 +914,19 @@ body.ana-sheet .ink-dock,body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   .ink-skel{animation:none;opacity:.6}
 }
 /* ================= v1.1.16：顶栏随页切换 · 设置整页 · 键盘避让 ================= */
-/* 顶栏：分析页标题改为「数据分析中枢」、设置页标题「设置」并隐藏按键（标题文字由脚本切换） */
+/* 顶栏：分析页标题改为「数据分析」、设置页标题「设置」并隐藏按键（标题文字由脚本切换） */
 body.page-analysis .topbar .top-right,
 body.page-analysis .topbar .nav-refresh,
+body.page-review .topbar .top-right,
+body.page-review .topbar .nav-refresh,
 body.page-settings .topbar .top-right,
 body.page-settings .topbar .nav-refresh{display:none !important}
 body.page-analysis .brand,
+body.page-review .brand,
 body.page-settings .brand{font-family:var(--ink-font-interface);color:var(--ink-text-primary)}
-body.page-settings .time{display:none}
-/* 求值页（v1.1.24）：标题「股息定投中枢」，顶栏按键隐藏，副行显示「求值 · 更新 HH:MM」 */
+body.page-settings .time,
+body.page-review .time{display:none}
+/* 求值页（v1.1.24）：标题「股息定投」，顶栏按键隐藏，副行显示「股息 · 更新 HH:MM」 */
 body.page-valuation .topbar .top-right,
 body.page-valuation .topbar .nav-refresh{display:none !important}
 body.page-valuation .brand{font-family:var(--ink-font-interface);color:var(--ink-text-primary)}
@@ -1094,7 +1106,7 @@ body.dark #setMask > .sheet{background:transparent}
 .ana-d-foot{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px -16px 0;padding:10px 16px calc(12px + var(--sab, 0px));background:var(--ink-canvas);border-top:1px solid var(--ink-hairline)}
 .ana-d-foot .ink-btn{flex:none;padding:0 13px}
 
-/* ================= v1.1.24：求值 · 股息定投中枢（列表两行卡片 · 求值弹窗 · 选档弹窗 · 未解锁只读） ================= */
+/* ================= v1.1.24：求值 · 股息定投（列表两行卡片 · 求值弹窗 · 选档弹窗 · 未解锁只读） ================= */
 #tabValuation{padding:10px}
 #tabValuation[hidden]{display:none}
 @media (min-width:840px){#tabValuation{padding:14px 18px}}
@@ -1396,11 +1408,14 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   }
   #comboPanel > * { grid-column: 1 / -1; min-width: 0; margin-bottom: 0 !important; order: 5; }
   #comboPanel > .metric-grid.top { order: 1; }
-  #comboPanel > #wfDayCard, #comboPanel > #wfPnlCard { order: 2; }
-  #comboPanel > #rbOppCard, #comboPanel > #rbMissCard { order: 3; }
-  #comboPanel > #kCard { order: 4; }
-  #comboPanel > #wfDayCard, #comboPanel > #rbOppCard { grid-column: 1; }
-  #comboPanel > #wfPnlCard, #comboPanel > #rbMissCard { grid-column: 2; }
+  #comboPanel > #kCard { order: 2; }
+  #comboPanel > #wfDayCard, #comboPanel > #wfPnlCard { order: 3; }
+  #comboPanel > #wfDayCard { grid-column: 1; }
+  #comboPanel > #wfPnlCard { grid-column: 2; }
+  /* 复盘页横屏：回调 / 踏空并排，最近调仓通栏 */
+  #tabReview:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; align-content: start; }
+  #tabReview > .ana-head, #tabReview > #rbRecentCard { grid-column: 1 / -1; }
+  #tabReview > .chart-card { margin-bottom: 0; }
   #comboPanel .metric-grid.top {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     grid-auto-rows: auto; gap: 10px !important; margin-bottom: 0 !important;
@@ -1550,13 +1565,46 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   .ana-row-kvs{gap:4px}
 }
 @media (min-width:840px){.ana-row{padding:12px 16px;row-gap:8px}}
+
+/* 9) v1.3.48 实体导航栏：贴底通栏，图标上 / 文字下，选中项主色 + 短下划线（竖屏与窄屏；横屏 ≥720 仍走左侧 Rail） */
+@media (max-width: 719.98px), (orientation: portrait){
+  body.nav-solid .app{padding-bottom:calc(74px + var(--sab,0px))}
+  body.nav-solid .toast{bottom:calc(78px + var(--sab,0px))}
+  body.nav-solid #tabAnalysis .ana-add{bottom:calc(82px + var(--sab,0px))}
+  body.nav-solid #inkDock{
+    left:0;right:0;bottom:0;transform:none;width:100%;height:auto;
+    align-items:stretch;padding:6px 8px calc(4px + var(--sab,0px));
+    border-radius:0;background:var(--ink-nav-bg);box-shadow:none;
+    border-top:1px solid var(--ink-nav-line);
+  }
+  body.nav-solid .ink-dock-pill{display:none}
+  body.nav-solid #inkDock .ink-dock-item{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    height:54px;margin:0;padding:0;border-radius:0;background:transparent;color:var(--ink-nav-off);
+  }
+  body.nav-solid #inkDock .ink-dock-item svg{width:22px;height:22px}
+  body.nav-solid #inkDock .ink-dock-label{
+    display:block;font-family:var(--ink-font-interface);font-size:var(--ink-fs-caption);line-height:1.25;
+    font-weight:500;letter-spacing:0;color:var(--ink-nav-off);
+  }
+  body.nav-solid #inkDock .ink-dock-item::after{
+    content:"";display:block;width:18px;height:3px;margin-top:1px;border-radius:2px;background:transparent;
+  }
+  body.nav-solid #inkDock .ink-dock-item[aria-selected="true"]{color:var(--ink-nav-on);background:transparent}
+  body.nav-solid #inkDock .ink-dock-item[aria-selected="true"] .ink-dock-label{color:var(--ink-nav-on);font-weight:700}
+  body.nav-solid #inkDock .ink-dock-item[aria-selected="true"]::after{background:var(--ink-nav-on)}
+  body.nav-solid #inkDock .ink-dock-item.pressed{background:transparent !important;color:var(--ink-nav-off) !important}
+  body.nav-solid #inkDock .ink-dock-item.pressed .ink-dock-label{color:var(--ink-nav-off) !important}
+  body.nav-solid #inkDock .ink-dock-item[aria-selected="true"].pressed{color:var(--ink-nav-on) !important}
+  body.nav-solid #inkDock .ink-dock-item[aria-selected="true"].pressed .ink-dock-label{color:var(--ink-nav-on) !important}
+}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
     <div class="brand-block">
-      <div class="brand" id="brand" title="长按打开设置页">组合回撤中枢</div>
+      <div class="brand" id="brand" title="长按打开设置页">价值投资</div>
       <span class="time" id="updateTime">—</span>
     </div>
     <div class="top-right">
@@ -1609,17 +1657,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     </div>
 
 
-    <!-- 今日盈亏（原「个股当日盈亏」，v1.1.28 移到持仓走势上方） -->
-    <div class="chart-card" id="wfDayCard">
-      <div class="card-head">
-        <div class="c-title">今日盈亏</div>
-        <span class="wf-sum" id="wfDayBadge">—</span>
-      </div>
-      <div class="c-sub" id="wfDaySub">按个股今日价格变动贡献排序（元）</div>
-      <div id="wfDay" class="wf-chart"></div>
-    </div>
-
-    <!-- 持仓走势 K 线（v1.1.28：更新明细移顶栏、单位净值移除） -->
+    <!-- 持仓走势 K 线（v1.1.28：更新明细移顶栏、单位净值移除；v1.3.48 移到今日盈亏上方） -->
     <div class="chart-card" id="kCard">
       <div class="card-head">
         <div class="c-title">持仓走势<span class="c-badge" id="srcBadge">同花顺账本</span></div>
@@ -1649,6 +1687,16 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
       </div>
     </div>
 
+    <!-- 今日盈亏（原「个股当日盈亏」，v1.3.48 移到持仓走势下方） -->
+    <div class="chart-card" id="wfDayCard">
+      <div class="card-head">
+        <div class="c-title">今日盈亏</div>
+        <span class="wf-sum" id="wfDayBadge">—</span>
+      </div>
+      <div class="c-sub" id="wfDaySub">按个股今日价格变动贡献排序（元）</div>
+      <div id="wfDay" class="wf-chart"></div>
+    </div>
+
     <!-- 持有盈亏（原「个股累计盈亏」） -->
     <div class="chart-card" id="wfPnlCard">
       <div class="card-head">
@@ -1657,33 +1705,6 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
       </div>
       <div class="c-sub" id="wfPnlSub">按个股持有盈亏贡献排序（元）</div>
       <div id="wfPnl" class="wf-chart"></div>
-    </div>
-
-    <!-- 回调榜单：卖出/清仓后至今涨跌幅排名（跌幅 TOP6，始终 6 行；v1.3.0） -->
-    <div class="chart-card rb-card" id="rbOppCard">
-      <div class="card-head">
-        <div class="c-title">回调榜单</div>
-        <span class="rb-meta">TOP6</span>
-      </div>
-      <div class="rb-list" id="rbOppList"><div class="rb-empty">暂无调仓记录</div></div>
-    </div>
-
-    <!-- 踏空榜单：卖出/清仓后至今涨幅最大的 6 只（v1.3.0） -->
-    <div class="chart-card rb-card" id="rbMissCard">
-      <div class="card-head">
-        <div class="c-title">踏空榜单</div>
-        <span class="rb-meta">TOP6</span>
-      </div>
-      <div class="rb-list" id="rbMissList"><div class="rb-empty">暂无调仓记录</div></div>
-    </div>
-
-    <!-- 最近调仓：近 6 笔（v1.1.28） -->
-    <div class="chart-card rb-card" id="rbRecentCard">
-      <div class="card-head">
-        <div class="c-title">最近调仓</div>
-        <span class="rb-meta">近 6 笔</span>
-      </div>
-      <div class="rb-list" id="rbRecentList"><div class="rb-empty">暂无调仓记录</div></div>
     </div>
 
     <!-- 行业分析 -->
@@ -1742,11 +1763,44 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     </div>
   </div>
 
-  <!-- 分析：数据分析中枢（inkline 版式；自选卡片：名称独行 + 2×2 胶囊 现价｜股息率 / 0%增速回本价格｜距回本价，点击看估值与价值千金表） -->
+  <!-- 复盘：买卖复盘（v1.3.48；回调榜 / 踏空榜 / 最近调仓从组合页独立） -->
+  <section id="tabReview" role="tabpanel" aria-labelledby="dkReview" hidden>
+    <header class="ana-head">
+      <p class="ink-caption ana-sub" id="revSub">回调榜单 · 踏空榜单 · 最近调仓 · 卖出后至今涨跌复盘</p>
+    </header>
+    <!-- 回调榜单：卖出/清仓后至今涨跌幅排名（跌幅 TOP6） -->
+    <div class="chart-card rb-card" id="rbOppCard">
+      <div class="card-head">
+        <div class="c-title">回调榜单</div>
+        <span class="rb-meta">TOP6</span>
+      </div>
+      <div class="rb-list" id="rbOppList"><div class="rb-empty">暂无调仓记录</div></div>
+    </div>
+
+    <!-- 踏空榜单：卖出/清仓后至今涨幅最大的 6 只 -->
+    <div class="chart-card rb-card" id="rbMissCard">
+      <div class="card-head">
+        <div class="c-title">踏空榜单</div>
+        <span class="rb-meta">TOP6</span>
+      </div>
+      <div class="rb-list" id="rbMissList"><div class="rb-empty">暂无调仓记录</div></div>
+    </div>
+
+    <!-- 最近调仓：近 6 笔 -->
+    <div class="chart-card rb-card" id="rbRecentCard">
+      <div class="card-head">
+        <div class="c-title">最近调仓</div>
+        <span class="rb-meta">近 6 笔</span>
+      </div>
+      <div class="rb-list" id="rbRecentList"><div class="rb-empty">暂无调仓记录</div></div>
+    </div>
+  </section>
+
+  <!-- 分析：数据分析（inkline 版式；自选卡片：名称独行 + 2×2 胶囊 现价｜股息率 / 0%增速回本价格｜距回本价，点击看估值与价值千金表） -->
   <section id="tabAnalysis" role="tabpanel" aria-labelledby="dkAnalysis" hidden>
     <header class="ana-head">
       <div>
-        <h1 class="ink-title-page" id="anaTitle">数据分析中枢</h1>
+        <h1 class="ink-title-page" id="anaTitle">数据分析</h1>
         <p class="ink-caption ana-sub">现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情</p>
       </div>
       <span class="ink-state" id="anaState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="anaStateText">待添加</span></span>
@@ -1767,7 +1821,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     </button>
   </section>
 
-  <!-- 求值：股息定投中枢（v1.1.24；沿用「分析」页自选与分红：初始成本 · 定投次数 · 预估成本，点击调整） -->
+  <!-- 求值：股息定投（v1.1.24；沿用「分析」页自选与分红：初始成本 · 定投次数 · 预估成本，点击调整） -->
   <section id="tabValuation" role="tabpanel" aria-labelledby="dkVal" hidden>
     <header class="ana-head">
       <p class="ink-caption ana-sub" id="valSub">初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整</p>
@@ -1783,7 +1837,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   <!-- 设置（整页：Dock 第四格进入；顶栏显示「设置」；位于 .app 内随页面滚动） -->
   <div class="set-page" id="setMask" role="tabpanel" aria-label="设置">
   <div class="sheet">
-    <div class="hint">外观、备份、账本导入、自定义页面与数据管理；点底部 Dock 的「组合 / 分析」离开本页。</div>
+    <div class="hint">外观、导航栏、备份、账本导入、自定义页面与数据管理；点底部导航栏离开本页。</div>
 
     <div class="set-sec" style="border-top:0;padding-top:0;margin-top:0">
       <div class="set-title">外观</div>
@@ -1793,6 +1847,15 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
         <button class="mini-btn" data-theme="system">跟随系统</button>
         <button class="mini-btn" data-theme="auto">日出日落</button>
       </div>
+    </div>
+
+    <div class="set-sec">
+      <div class="set-title">导航栏</div>
+      <div class="seg" id="navSeg">
+        <button class="mini-btn" data-nav="float">悬浮导航栏</button>
+        <button class="mini-btn on" data-nav="solid">实体导航栏</button>
+      </div>
+      <div class="set-status" id="navStatus">悬浮：底部胶囊五格；实体：贴底通栏，图标在上文字在下，选中项带下划线。</div>
     </div>
 
     <div class="set-sec">
@@ -2189,7 +2252,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   </section>
 </div>
 
-<!-- 悬浮 Dock（Inkline：组合 / 分析 / 求值 / 设置四格；选中只由滑块表达，图标不变色） -->
+<!-- 悬浮 Dock（Inkline：组合 / 复盘 / 分析 / 股息 / 设置五格；选中只由滑块表达，图标不变色） -->
 <nav class="ink-dock" id="inkDock" data-sel="combo" role="tablist" aria-label="主导航">
   <span class="ink-dock-pill" aria-hidden="true"></span>
   <button class="ink-dock-item" id="dkCombo" type="button" role="tab" aria-selected="true" aria-controls="comboPanel" aria-label="组合" title="组合">
@@ -2197,15 +2260,20 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   
     <span class="ink-dock-label">组合</span>
   </button>
+  <button class="ink-dock-item" id="dkReview" type="button" role="tab" aria-selected="false" aria-controls="tabReview" aria-label="复盘" title="复盘">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h9M4 12h6M4 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M13.6 15.4l2.7 2.7 4.4-5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  
+    <span class="ink-dock-label">复盘</span>
+  </button>
   <button class="ink-dock-item" id="dkAnalysis" type="button" role="tab" aria-selected="false" aria-controls="tabAnalysis" aria-label="分析" title="分析">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 13h3.8l2.2-5.8 4 11.6 2.3-5.8H21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
   
     <span class="ink-dock-label">分析</span>
   </button>
-  <button class="ink-dock-item" id="dkVal" type="button" role="tab" aria-selected="false" aria-controls="tabValuation" aria-label="求值" title="求值">
+  <button class="ink-dock-item" id="dkVal" type="button" role="tab" aria-selected="false" aria-controls="tabValuation" aria-label="股息" title="股息">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 17.5l11-11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="7.6" cy="7.6" r="2.1" stroke="currentColor" stroke-width="1.8"/><circle cx="16.4" cy="16.4" r="2.1" stroke="currentColor" stroke-width="1.8"/></svg>
   
-    <span class="ink-dock-label">求值</span>
+    <span class="ink-dock-label">股息</span>
   </button>
   <button class="ink-dock-item" id="dkSettings" type="button" role="tab" aria-selected="false" aria-controls="setMask" aria-label="设置" title="设置" tabindex="-1">
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h8M16 8h4M4 16h4M12 16h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14" cy="8" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="16" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
@@ -2256,7 +2324,7 @@ function toast(msg, ms = 2200) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
-const LS = { cash: 'pnl_cash_yield_v4', strategies: 'pnl_strategies_v1', pages: 'pnl_pages_v1' };
+const LS = { cash: 'pnl_cash_yield_v4', strategies: 'pnl_strategies_v1', pages: 'pnl_pages_v1', nav: 'pnl_navbar_v1' };
 const loadLS = (k, dflt) => { try { return JSON.parse(localStorage.getItem(k)) ?? dflt; } catch (e) { return dflt; } };
 const saveLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 
@@ -4622,6 +4690,19 @@ function applyTheme(t, silent, skipPersist) {
 [...$('themeSeg').querySelectorAll('button')].forEach(b =>
   b.addEventListener('click', () => applyTheme(b.dataset.theme)));
 
+/* --- 导航栏形态：float 悬浮胶囊 / solid 实体通栏（默认实体；持久化 pnl_navbar_v1） --- */
+function normNavMode(m) { return m === 'float' ? 'float' : 'solid'; }
+function readNavMode() { return normNavMode(loadLS(LS.nav, 'solid')); }
+function applyNavbar(m, silent) {
+  const mode = normNavMode(m);
+  document.body.classList.toggle('nav-solid', mode === 'solid');
+  const seg = $('navSeg');
+  if (seg) [...seg.querySelectorAll('button')].forEach(b => b.classList.toggle('on', b.dataset.nav === mode));
+  if (!silent) saveLS(LS.nav, mode);
+}
+[...$('navSeg').querySelectorAll('button')].forEach(b =>
+  b.addEventListener('click', () => applyNavbar(b.dataset.nav)));
+
 /* --- 屏幕方向：system 跟随系统 / portrait 竖屏 / landscape 横屏。
    仅 App 内生效：有 PnlAndroid 桥时调用原生锁定方向；浏览器/桌面壳无桥，只保存设置。 --- */
 function normOrientation(m) {
@@ -4959,6 +5040,7 @@ function buildExport() {
       dividends: window.pnlAna ? pnlAna.getDivs() : {},     // 分析 / 定投：分红缓存（股息率与档位价依赖）
       valCfg: window.pnlAna ? pnlAna.getValCfg() : {},      // 定投：档位区间 / 各档买入价 / 初始成本
       theme: loadLS(LS.theme, 'light'),
+      navbar: readNavMode(),
       orientation: readOrientation(),
       deposits: state.deposits
     },
@@ -4974,7 +5056,7 @@ function doExport() {
   const blob = new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = '组合回撤中枢_' + stampName() + '.json';
+  a.download = '价值投资_' + stampName() + '.json';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   setIoStatus('已导出（含坚果云账号与许可密码）：' + a.download, 'ok');
@@ -5000,6 +5082,7 @@ function applyImport(obj, fromCloud) {
     if (d.ths.deposits != null && +d.ths.deposits > 0) state.deposits = +d.ths.deposits;
   }
   if (d.theme) applyTheme(d.theme, true);
+  if (d.navbar) applyNavbar(d.navbar, true);
   if (d.orientation) applyOrientation(d.orientation, true);
   $('nsUser').value = nsCfg().user || '';
   $('nsPass').value = nsCfg().pass || '';
@@ -5060,6 +5143,7 @@ $('fileImport').addEventListener('change', e => {
   }
   // 启动即按存档主题落地：applyTheme 顺带把主题键的选中态与状态栏取色一并对齐
   applyTheme(readTheme(), true, true);
+  applyNavbar(readNavMode(), true);
   // 启动即恢复上次屏幕方向（App 内通过原生桥锁定；无桥环境只对齐选中态）
   applyOrientation(readOrientation(), true);
   renderTabs();
@@ -5079,7 +5163,7 @@ $('fileImport').addEventListener('change', e => {
 })();
 </script>
 <script>
-/* ============ 分析页 · 数据分析中枢（inkline 版式引擎；自选股显示无增长买入价、现价与差值，点击看估值与价值千金表） ============
+/* ============ 分析页 · 数据分析（inkline 版式引擎；自选股卡片显示现价 · 股息率 · 0%增速回本价格 · 距回本价，点击看估值与价值千金表） ============
    数据源：腾讯行情 qt.gtimg.cn（现价 / 市净率 / 市盈率静 / 动态市盈率 / TTM 市盈率）
           东方财富 RPT_SHAREBONUS_DET（最新完整年度每股分红 → 价值千金表）
    查询：东方财富 suggest（仅 A 股）
@@ -5099,7 +5183,7 @@ $('fileImport').addEventListener('change', e => {
 
   var MKT_NAME = { sh: '沪A', sz: '深A', bj: '京A' };
   var st = {
-    page: 'combo', returnPage: 'combo', brandCombo: '组合回撤中枢', on: false,
+    page: 'combo', returnPage: 'combo', brandCombo: '价值投资', on: false,
     valOn: false, valCfg: loadValCfg(),
     divs: loadDivs(), divErr: false,
     list: [], quotes: {}, listBusy: false, lastAt: 0, comboTime: '', comboScroll: 0,
@@ -5552,7 +5636,7 @@ $('fileImport').addEventListener('change', e => {
     if (st.detail.code) fillValue();
   }
   function anaTimeLabel() { return st.lastAt ? '分析 · 更新 ' + hmText(st.lastAt) : '分析 · 待刷新'; }
-  function valTimeLabel() { return st.lastAt ? '求值 · 更新 ' + hmText(st.lastAt) : '求值 · 待刷新'; }
+  function valTimeLabel() { return st.lastAt ? '股息 · 更新 ' + hmText(st.lastAt) : '股息 · 待刷新'; }
   function setAnaTime() {
     if (st.page === 'analysis') A('updateTime').textContent = anaTimeLabel();
     else if (st.page === 'valuation') A('updateTime').textContent = valTimeLabel();
@@ -5899,13 +5983,13 @@ $('fileImport').addEventListener('change', e => {
     refreshList(false);
   }
 
-  /* ---------- 视图：组合 / 分析 / 求值 / 设置四页（设置是整页；顶栏标题与按键随页切换） ---------- */
+  /* ---------- 视图：组合 / 复盘 / 分析 / 股息 / 设置五页（设置是整页；顶栏标题与按键随页切换） ---------- */
   function contentEl() { return document.querySelector('.content'); }
-  function dockMap() { return { combo: 'dkCombo', analysis: 'dkAnalysis', valuation: 'dkVal', settings: 'dkSettings' }; }
+  function dockMap() { return { combo: 'dkCombo', review: 'dkReview', analysis: 'dkAnalysis', valuation: 'dkVal', settings: 'dkSettings' }; }
   function syncDock() {
     var dock = A('inkDock');
     if (!dock) return;
-    var sel = st.page === 'settings' ? 'settings' : (st.page === 'analysis' ? 'analysis' : (st.page === 'valuation' ? 'valuation' : 'combo'));
+    var sel = st.page;
     dock.dataset.sel = sel;
     var map = dockMap();
     Object.keys(map).forEach(function (k) {
@@ -5917,22 +6001,23 @@ $('fileImport').addEventListener('change', e => {
     });
   }
   function applyPage(page) {
-    if (page !== 'combo' && page !== 'analysis' && page !== 'valuation' && page !== 'settings') page = 'combo';
+    if (page !== 'combo' && page !== 'review' && page !== 'analysis' && page !== 'valuation' && page !== 'settings') page = 'combo';
     if (st.page === 'combo') st.comboScroll = window.scrollY || 0;
     st.page = page;
     st.on = (page === 'analysis');
     st.valOn = (page === 'valuation');
     var body = document.body;
-    body.classList.remove('page-combo', 'page-analysis', 'page-valuation', 'page-settings');
+    body.classList.remove('page-combo', 'page-review', 'page-analysis', 'page-valuation', 'page-settings');
     body.classList.add('page-' + page);
     var mask = A('setMask');
     if (page === 'settings') { if (!mask.classList.contains('show')) mask.classList.add('show'); }
     else if (mask.classList.contains('show')) mask.classList.remove('show');
     contentEl().style.display = (page === 'combo') ? '' : 'none';
+    A('tabReview').hidden = (page !== 'review');
     A('tabAnalysis').hidden = (page !== 'analysis');
     A('tabValuation').hidden = (page !== 'valuation');
-    A('brand').textContent = page === 'analysis' ? '数据分析中枢'
-      : (page === 'valuation' ? '股息定投中枢' : (page === 'settings' ? '设置' : st.brandCombo));
+    A('brand').textContent = page === 'review' ? '买卖复盘'
+      : (page === 'analysis' ? '数据分析' : (page === 'valuation' ? '股息定投' : (page === 'settings' ? '设置' : st.brandCombo)));
     if (page === 'analysis') A('updateTime').textContent = anaTimeLabel();
     else if (page === 'valuation') A('updateTime').textContent = valTimeLabel();
     else if (page === 'combo') A('updateTime').textContent = st.comboTime || '';
@@ -5957,7 +6042,7 @@ $('fileImport').addEventListener('change', e => {
   function goPage(page) {
     if (page === 'settings') {
       if (st.page === 'settings') return;
-      st.returnPage = (st.page === 'analysis' || st.page === 'valuation') ? st.page : 'combo';
+      st.returnPage = (st.page === 'analysis' || st.page === 'valuation' || st.page === 'review') ? st.page : 'combo';
       // 弹层逻辑（填充坚果云字段等）仍走原 openSettings；落到整页由 MutationObserver 完成
       if (!A('setMask').classList.contains('show')) { openSettings(); return; }
     }
@@ -5986,6 +6071,7 @@ $('fileImport').addEventListener('change', e => {
     var b = e.target.closest ? e.target.closest('.ink-dock-item') : null;
     if (!b) return;
     if (b.id === 'dkCombo') dockTap('combo');
+    else if (b.id === 'dkReview') dockTap('review');
     else if (b.id === 'dkAnalysis') dockTap('analysis');
     else if (b.id === 'dkVal') dockTap('valuation');
     else if (b.id === 'dkSettings') dockTap('settings');
@@ -6015,10 +6101,10 @@ $('fileImport').addEventListener('change', e => {
     var mask = A('setMask');
     var shown = mask.classList.contains('show');
     if (shown && st.page !== 'settings') {
-      st.returnPage = (st.page === 'analysis' || st.page === 'valuation') ? st.page : 'combo';
+      st.returnPage = (st.page === 'analysis' || st.page === 'valuation' || st.page === 'review') ? st.page : 'combo';
       applyPage('settings');
     } else if (!shown && st.page === 'settings') {
-      applyPage(st.returnPage === 'analysis' || st.returnPage === 'valuation' ? st.returnPage : 'combo');
+      applyPage(st.returnPage === 'analysis' || st.returnPage === 'valuation' || st.returnPage === 'review' ? st.returnPage : 'combo');
     } else {
       syncDock();
     }
@@ -6066,7 +6152,7 @@ $('fileImport').addEventListener('change', e => {
     if (st.detail.code) loadDetail();
   });
 
-  /* ---------- 求值 · 股息定投中枢（v1.1.24）：沿用分析页自选 + 24 档测算定投 ---------- */
+  /* ---------- 求值 · 股息定投（v1.1.24）：沿用分析页自选 + 24 档测算定投 ---------- */
   var openValCode = null, valPickWhich = null;
 
   function normalizeValCfg(raw) {

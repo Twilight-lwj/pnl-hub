@@ -1,4 +1,4 @@
-# 组合回撤中枢 策略算法说明
+# 价值投资 策略算法说明
 
 本文件是现行口径的权威定义，供复算与验收使用。所有公式均取自成品页
 `src/index.html` 内的真实函数（`analyzeFlow` / `buildSeries` / `assetCalc`），
@@ -137,7 +137,7 @@ AB 股口径：现金分红冲减持仓成本而非计入收益，故成本线�
 ## 十一、复跑方式
 
 ```bash
-cd 组合回撤中枢
+cd 价值投资
 node tests/test-algorithm.js          # 期望：31 通过，0 失败
 ```
 

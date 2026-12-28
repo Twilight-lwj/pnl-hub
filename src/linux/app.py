@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-组合回撤中枢 1.1.3 — Linux 桌面版启动器
+价值投资 1.1.3 — Linux 桌面版启动器
 
 把 APK 里的单页应用（assets/index.html）本地化为 Linux 原生体验：
   * 内置 HTTP 服务，固定端口托管页面（origin 稳定 → localStorage 数据不丢）
@@ -696,7 +696,7 @@ def main():
     except Exception:                                  # noqa: BLE001
         pass
 
-    ap = argparse.ArgumentParser(prog=APP_NAME, description="组合回撤中枢 %s" % VERSION)
+    ap = argparse.ArgumentParser(prog=APP_NAME, description="价值投资 %s" % VERSION)
     ap.add_argument("--port", type=int, default=None,
                     help="默认 %d；改端口等于换一份本地数据" % DEFAULT_PORT)
     ap.add_argument("--browser", default=os.environ.get("PD_BROWSER") or os.environ.get("STOCK_BROWSER") or "auto",
@@ -722,7 +722,7 @@ def main():
 
     if already_running(port):
         url = "http://127.0.0.1:%d/" % port
-        print("组合回撤中枢 已在运行：%s" % url)
+        print("价值投资 已在运行：%s" % url)
         open_window(url, "none" if (args.no_open or args.browser == "none") else args.browser)
         return
 
@@ -730,7 +730,7 @@ def main():
     last = _read_last_port()
     if not explicit and last and last != port and already_running(last):
         url = "http://127.0.0.1:%d/" % last
-        print("组合回撤中枢 已在运行：%s（端口 %d 被占用，之前顺延到此）" % (url, port))
+        print("价值投资 已在运行：%s（端口 %d 被占用，之前顺延到此）" % (url, port))
         open_window(url, "none" if (args.no_open or args.browser == "none") else args.browser)
         return
 
@@ -738,7 +738,7 @@ def main():
     port, shifted = pick_port(wanted)
     if shifted:
         print("!" * 62)
-        print("注意：端口 %d 被其它程序占用，组合回撤中枢 已改用 %d。" % (wanted, port))
+        print("注意：端口 %d 被其它程序占用，价值投资 已改用 %d。" % (wanted, port))
         print("      回测中枢数据是按「端口」分开存的 —— 这个端口上看到的是空账本，")
         print("      不是原来的数据。想让旧数据回来：先关掉占用 %d 的程序再启动。"
               % wanted)
@@ -754,7 +754,7 @@ def main():
 
     threading.Thread(target=watchdog, daemon=True).start()
 
-    print("组合回撤中枢 %s  —  %s" % (VERSION, url))
+    print("价值投资 %s  —  %s" % (VERSION, url))
     print("窗口关闭后自动退出；数据保存在本机浏览器（origin: 127.0.0.1:%d）" % port)
     if not (args.no_open or args.browser == "none"):
         how = open_window(url, args.browser)

@@ -1,4 +1,4 @@
-# 打包说明 · 组合回撤中枢
+# 打包说明 · 价值投资
 
 本文件说明：**从一个干净的克隆出发，如何构建出 APK**，以及签名密钥、口令、版本号该怎么管。
 仓库只保存构建输入与脚本；每次构建的产物落在仓库根的 `发行版/` 下，由 `.gitignore` 排除。
@@ -14,7 +14,7 @@
 | 产物 | 文件名 | 位置 |
 |---|---|---|
 | 网页版 | `src/index.html` | **随仓库分发**（页面源码本体，构建输入） |
-| 安卓包 | `发行版/组合回撤中枢-发行版X.Y.Z.apk` | 本地构建产物 |
+| 安卓包 | `发行版/价值投资-发行版X.Y.Z.apk` | 本地构建产物 |
 
 | 依赖 | 用途 | 版本要求 | 探测方式 |
 |---|---|---|---|
@@ -48,7 +48,7 @@
 仓库为**公开仓库**，**不保存签名密钥与口令**：`密钥/` 目录（现行签名密钥 `*.jks` 与口令文件 `keystore.pass`）已被 `.gitignore` 排除，不随仓库分发。需要重新构建正式包时，从维护者的本地安全位置取回现行密钥，放到仓库根的 `密钥/` 目录（或用 `PNLHUB_KS_DIR` 指向密钥目录），即可沿用同一签名覆盖安装既有版本。下文新建密钥的说明仅在没有任何现成密钥（如自测）时参考。
 
 ```bash
-cd 组合回撤中枢
+cd 价值投资
 mkdir -p 密钥 && chmod 700 密钥
 
 # 1) 生成 RSA 3072、有效期 10000 天的签名密钥
@@ -70,9 +70,9 @@ printf '%s' '把口令写这里' > 密钥/keystore.pass && chmod 600 密钥/keys
 ## 四、构建 Android APK
 
 ```bash
-cd 组合回撤中枢
+cd 价值投资
 ANDROID_TOOLS=/path/to/android-tools python3 src/android/build-apk.py
-# 产物：发行版/组合回撤中枢-发行版1.3.47.apk
+# 产物：发行版/价值投资-发行版1.4.0.apk
 ```
 
 脚本七步，任何一步不过都会中止：
@@ -113,10 +113,10 @@ Linux 形态已停用，本节仅作历史说明。
 ## 七、构建后校验
 
 ```bash
-cd 组合回撤中枢
-sha256sum src/index.html 发行版/组合回撤中枢-发行版1.3.47.apk
-"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/组合回撤中枢-发行版1.3.47.apk | head -8
-"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/组合回撤中枢-发行版1.3.47.apk | head -6
+cd 价值投资
+sha256sum src/index.html 发行版/价值投资-发行版1.4.0.apk
+"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/价值投资-发行版1.4.0.apk | head -8
+"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/价值投资-发行版1.4.0.apk | head -6
 node tests/test-algorithm.js | tail -3
 ```
 

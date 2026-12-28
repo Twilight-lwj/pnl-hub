@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 组合回撤中枢 v1.0.0 算法自检：从 HTML 抽函数进 vm，验证核心口径与页面结构。 */
+/* 价值投资 v1.0.0 算法自检：从 HTML 抽函数进 vm，验证核心口径与页面结构。 */
 const fs = require('fs');
 const vm = require('vm');
 const path = require('path');
@@ -12,7 +12,7 @@ function ok(cond, msg) { if (cond) { pass++; console.log('  ✓ ' + msg); } else
 
 // ---- 1. 页面结构 ----
 console.log('\n[1] 页面结构');
-ok(html.includes('组合回撤中枢') && !html.includes('组合收益回测中枢'), '产品名已改为「组合回撤中枢」（旧名全站无残留）');
+ok(html.includes('价值投资') && !html.includes('组合收益回测中枢'), '产品名已改为「价值投资」（旧名全站无残留）');
 ok(!html.includes('data-page-node-id'), '无预览器回写属性');
 ok(!html.includes('cdn.bootcdn.net'), 'CDN 已内联（无外链依赖）');
 ok(html.includes('const EMBED = {"dates":[],"ohlc":[],"cost":[],"holdings":[]'), 'EMBED 为无数据空态');
@@ -130,7 +130,7 @@ if (bs) {
 // ---- 4. 交付物存在性（发行版不入库，未构建时跳过而非判失败）----
 console.log('\n[4] 交付物');
 for (const f of [
-  '发行版/组合回撤中枢-发行版1.0.0.apk',
+  '发行版/价值投资-发行版1.0.0.apk',
 ]) {
   if (fs.existsSync(path.join(V, f))) ok(true, f + ' 存在');
   else console.log('  - ' + f + ' 未构建，跳过');
@@ -308,11 +308,11 @@ ok(html.includes('id="anaDetailMask"') && html.includes('id="anaAddMask"'), '详
 ok(['anaDPrice','anaDPb','anaDPeS','anaDPeD','anaDPeT'].every(function(id){return html.includes('id="'+id+'"');})
    && html.includes('>市净率<') && html.includes('>静态 PE<') && html.includes('>动态 PE<') && html.includes('>TTM PE<'),
    '详情含现价 / 市净率 / 静态 PE / 动态 PE / TTM PE');
-ok(/id="inkDock"[\s\S]{0,4000}id="dkCombo"[\s\S]{0,800}id="dkAnalysis"[\s\S]{0,800}id="dkVal"[\s\S]{0,800}id="dkSettings"/.test(html), 'Dock 四格顺序：组合 → 分析 → 求值 → 设置');
-ok((html.match(/class="ink-dock-item"/g) || []).length === 4 && html.includes('class="ink-dock-pill"'), 'Dock 为 4 格 + 1 枚滑块');
+ok(/id="inkDock"[\s\S]{0,4000}id="dkCombo"[\s\S]{0,800}id="dkReview"[\s\S]{0,800}id="dkAnalysis"[\s\S]{0,800}id="dkVal"[\s\S]{0,800}id="dkSettings"/.test(html), 'Dock 五格顺序：组合 → 复盘 → 分析 → 股息 → 设置');
+ok((html.match(/class="ink-dock-item"/g) || []).length === 5 && html.includes('class="ink-dock-pill"'), 'Dock 为 5 格 + 1 枚滑块');
 ok(html.includes('--ink-dock-h:48px') && html.includes('--ink-dock-pill-h:34px') && html.includes('--ink-dock-cell-max:72px') && html.includes('--ink-dock-icon:22px') && html.includes('--ink-dock-inset:3px'),
    'Dock token：栏高 48 / 滑块 34 / 格上限 72 / 图标 22 / 内衬 3');
-ok(/\.ink-dock\[data-sel="combo"\]\{--dock-idx:0\}/.test(html) && /\.ink-dock\[data-sel="analysis"\]\{--dock-idx:1\}/.test(html) && /\.ink-dock\[data-sel="valuation"\]\{--dock-idx:2\}/.test(html) && /\.ink-dock\[data-sel="settings"\]\{--dock-idx:3\}/.test(html), '滑块按 data-sel 映射到四格');
+ok(/\.ink-dock\[data-sel="combo"\]\{--dock-idx:0\}/.test(html) && /\.ink-dock\[data-sel="review"\]\{--dock-idx:1\}/.test(html) && /\.ink-dock\[data-sel="analysis"\]\{--dock-idx:2\}/.test(html) && /\.ink-dock\[data-sel="valuation"\]\{--dock-idx:3\}/.test(html) && /\.ink-dock\[data-sel="settings"\]\{--dock-idx:4\}/.test(html), '滑块按 data-sel 映射到四格');
 ok(/\.ink-dock\[data-sel="none"\] \.ink-dock-pill\{opacity:0\}/.test(html), '无选中态滑块淡出且不钉在第 0 格');
 ok(/\.ink-dock-item svg\{[^}]*pointer-events:none/.test(html) && /\.ink-dock-item:active svg\{transform:scale\(\.94\)\}/.test(html), '按压只缩放图标 0.94');
 ok(/#inkDock \.ink-dock-item\.pressed\{background:transparent !important/.test(html), 'Dock 按压态抵住墨账 pressed 靛蓝底（图标不变色）');
@@ -335,11 +335,11 @@ ok(/prefers-reduced-motion: reduce[\s\S]{0,200}--ink-mo-tab:0ms/.test(html), 're
 console.log('\n[12] 顶栏随页切换 / 设置整页 / 键盘避让');
 ok(!html.includes('id="btnSettings"') && !html.includes("$('btnSettings')"), '顶栏设置按钮与绑定已移除');
 ok(html.includes('id="brand" title="长按打开设置页"'), '标题长按提示更新（不再提顶部设置键）');
-ok(/body\.page-analysis \.topbar \.top-right,\s*body\.page-analysis \.topbar \.nav-refresh,\s*body\.page-settings \.topbar \.top-right,\s*body\.page-settings \.topbar \.nav-refresh\{display:none !important\}/.test(html),
-   '分析页 / 设置页顶栏按键全部隐藏');
-ok(html.includes("A('brand').textContent = page === 'analysis' ? '数据分析中枢'\n      : (page === 'valuation' ? '股息定投中枢' : (page === 'settings' ? '设置' : st.brandCombo));"), '顶栏标题按页切换：数据分析中枢 / 股息定投中枢 / 设置 / 组合回撤中枢');
+ok(/body\.page-analysis \.topbar \.top-right,\s*body\.page-analysis \.topbar \.nav-refresh,\s*body\.page-review \.topbar \.top-right,\s*body\.page-review \.topbar \.nav-refresh,\s*body\.page-settings \.topbar \.top-right,\s*body\.page-settings \.topbar \.nav-refresh\{display:none !important\}/.test(html),
+   '分析页 / 复盘页 / 设置页顶栏按键全部隐藏');
+ok(html.includes("A('brand').textContent = page === 'review' ? '买卖复盘'\n      : (page === 'analysis' ? '数据分析' : (page === 'valuation' ? '股息定投' : (page === 'settings' ? '设置' : st.brandCombo)));"), '顶栏标题按页切换：买卖复盘 / 数据分析 / 股息定投 / 设置 / 价值投资（均已去掉「中枢」）');
 ok(/body\.page-analysis #anaTitle\{display:none\}/.test(html), '分析页页内标题隐藏（不重复顶栏标题）');
-ok(/body\.page-settings \.time\{display:none\}/.test(html), '设置页隐藏顶栏时间');
+ok(/body\.page-settings \.time,\nbody\.page-review \.time\{display:none\}/.test(html), '设置页 / 复盘页隐藏顶栏时间');
 ok(/<div class="set-page" id="setMask" role="tabpanel" aria-label="设置">/.test(html) && !html.includes('<div class="mask" id="setMask">'), '设置改为整页容器（不再使用遮罩弹层）');
 ok(html.indexOf('id="tabAnalysis"') < html.indexOf('<div class="set-page" id="setMask"') && html.indexOf('<div class="set-page" id="setMask"') < html.indexOf('<!-- 切换策略 -->'), '设置页位于 .app 内（分析页之后、遮罩之前）');
 ok(/#setMask\{display:none;padding:10px\}/.test(html) && /#setMask\.show\{display:block\}/.test(html) && /#setMask > \.sheet\{/.test(html) && /background:transparent;border-radius:0;box-shadow:none;animation:none;/.test(html), '设置整页样式：静态文档流、透明承载、无圆角/阴影/动画');
@@ -357,7 +357,7 @@ ok(html.includes("document.body.classList.add('page-combo')") && html.includes("
 
 // ---- 13. v1.1.17 价值千金表：列表无增长买入价 + 弹窗十年股息回本 ----
 console.log('\n[13] 价值千金表（无增长买入价 + 弹窗明细）');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面 build 注释为 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面 build 注释为 v1.4.0');
 ok(html.includes('V_RZERO = Math.pow(2, 0.1) - 1') && /V_RFIVE = 0\.06/.test(html), '常数：零增长回本股息率 7.177%（2^(1/10)−1）、5% 增速口径 6%');
 ok(html.includes("DIV_API = 'https://datacenter-web.eastmoney.com/api/data/v1/get'") && html.includes('reportName=RPT_SHAREBONUS_DET') && html.includes('&callback='), '分红数据：东财 RPT_SHAREBONUS_DET（datacenter-web JSONP，与成本股息率同通道）');
 ok(html.includes("REPORT_DATE>='\" + DIV_SINCE + \"'") && html.includes('(PRETAX_BONUS_RMB>0)') && html.includes("DIV_SINCE = '2018-01-01'"), '分红查询：每股派息 > 0 且 2018 年起（控制单批条数）');
@@ -395,7 +395,7 @@ ok(/\.ana-row-name\{[^}]*font-size:var\(--ink-fs-title-section\);line-height:var
 ok(/@media \(max-width:360px\)\{\n  \.ana-row\{column-gap:8px;padding-left:12px;padding-right:12px\}\n  \.ana-kv\{padding:0 8px;gap:3px;height:23px\}\n  \.ana-kv-diff\{padding:0 7px;gap:2px;height:21px\}/.test(html) && !html.includes('.ana-row-diff{font-size:16px}') && !html.includes('.ana-row-price,.ana-row-buy-num{font-size:14px}'), '≤360px 胶囊内距 8/7px、高 23/21px，数值不单独降档（统一 num 15px）');
 ok(/\.ana-row-diff\[data-sign="pos"\]\{color:var\(--ink-cap-pos-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="neg"\]\{color:var\(--ink-cap-neg-ink\)\}/.test(html) && /\.ana-row-diff\[data-sign="zero"\]\{color:var\(--ink-cap-pri-ink\)\}/.test(html) && /\.ana-row-diff\{margin:0;[^}]*color:var\(--ink-cap-ink\)\}/.test(html), '差值胶囊着色：正红（高于买入价）/ 负绿 / 零主色 / 无分红弱化（同求值页距离胶囊）');
 ok(html.includes("item.name + '，现价 ' + priceText(item.code) + '，股息率 ' + yieldText(item.code) + '，0%增速回本价格 ' + buyText(item.code) + '，距回本价 ' + diffInfo(item.code).t"), '无障碍标签含现价、股息率、0%增速回本价格与距回本价');
-ok(html.includes('>现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情<') && html.includes('<!-- build v1.3.47 -->'), '说明行与版本戳（副标题现价 · 股息率 · 回本价格 · 距回本价）');
+ok(html.includes('>现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情<') && html.includes('<!-- build v1.4.0 -->'), '说明行与版本戳（副标题现价 · 股息率 · 回本价格 · 距回本价）');
 ok(!html.includes("A('anaCols')"), '脚本不再引用已移除的表头节点');
 ok(html.indexOf('id="anaRows"') < html.indexOf('id="anaAddBtn"') && /#tabAnalysis \.ana-add\{[^}]*position:fixed;left:50%;bottom:calc\(70px \+ var\(--sab, 0px\)\);transform:translateX\(-50%\)[^}]*width:50px;height:50px[^}]*border-radius:var\(--ink-r-full\);background:var\(--ink-primary\);color:var\(--ink-on-primary\)/.test(html) && !html.includes('border:1px dashed var(--ink-primary-soft-line)'), '「添加自选」改底部居中圆形悬浮键（50×50 实心主色、圆角 full、Dock 上方 14px）');
 
@@ -515,9 +515,9 @@ ok(html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 �
 ok(html.includes('id="valMask"') && html.includes('id="valSheet"') && html.includes('id="valTiers"') && html.includes('id="valSave"') && html.includes('定投区间 · 读取分析页 24 档'), '求值弹窗（区间选择 + 定投档位 + 保存）存在');
 ok(html.includes('id="valPickMask"') && html.includes('id="valPickSheet"') && html.includes('id="valPickList"') && html.includes('24 档 · 1.0%~12.5% · 每 0.5% 一档'), '选档弹窗（24 档滚动列表）存在');
 ok(html.includes('起始档买入价即初始成本 · 现价到达档位价（最多高出 1%）才解锁填写'), '解锁说明文案（现价到达档位价，最多高出 1%）');
-ok(html.includes("A('brand').textContent = page === 'analysis' ? '数据分析中枢'") && html.includes(": (page === 'valuation' ? '股息定投中枢' : (page === 'settings' ? '设置' : st.brandCombo));"), '顶栏标题按页切换：数据分析中枢 / 股息定投中枢 / 设置 / 组合回撤中枢');
+ok(html.includes("A('brand').textContent = page === 'review' ? '买卖复盘'") && html.includes(": (page === 'analysis' ? '数据分析' : (page === 'valuation' ? '股息定投' : (page === 'settings' ? '设置' : st.brandCombo)));"), '顶栏标题按页切换：买卖复盘 / 数据分析 / 股息定投 / 设置 / 价值投资');
 ok(/body\.page-valuation \.topbar \.top-right,\nbody\.page-valuation \.topbar \.nav-refresh\{display:none !important\}/.test(html) && html.includes('body.page-valuation .brand{font-family:var(--ink-font-interface);color:var(--ink-text-primary)}'), '求值页隐藏顶栏按键，标题走界面字体');
-ok(html.includes('--ink-dock-cell-w:min(var(--ink-dock-cell-max),calc((100vw - 24px) / 4))') && /width:calc\(var\(--ink-dock-cell-w\) \* 4 \+ var\(--ink-dock-inset\) \* 2\)/.test(html) && html.includes("else if (b.id === 'dkVal') dockTap('valuation');"), '四格 Dock：格宽按 4 格分，点求值格切页');
+ok(html.includes('--ink-dock-cell-w:min(var(--ink-dock-cell-max),calc((100vw - 24px) / 5))') && /width:calc\(var\(--ink-dock-cell-w\) \* 5 \+ var\(--ink-dock-inset\) \* 2\)/.test(html) && html.includes("else if (b.id === 'dkReview') dockTap('review');"), '五格 Dock：格宽按 5 格分，点复盘 / 股息格切页');
 ok(/<button class="ink-dock-item" id="dkVal"[^>]*aria-controls="tabValuation"/.test(html) && /<section id="tabValuation"[^>]*aria-labelledby="dkVal"/.test(html), '求值格与求值页无障碍关联（aria-controls / aria-labelledby）');
 ok(/body\.val-sheet \.ink-dock\{opacity:0;pointer-events:none\}/.test(html) && html.includes("document.body.classList.add('val-sheet')"), '打开求值弹窗隐藏 Dock');
 ok(html.includes('.val-row{display:flex;flex-direction:column;align-items:stretch;row-gap:7px;') && html.includes('.val-row-kvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;min-width:0}') && html.includes("var kvs = document.createElement('span'); kvs.className = 'val-row-kvs';") && html.includes("kvs.appendChild(valKv('预估成本', 'val-kv-est', 'val-row-num val-est-num', estTxt));") && html.includes("kvs.appendChild(valKv('定投次数', 'val-kv-count', 'val-count-num', countTxt));") && html.includes("btn.appendChild(kvs);"), '求值卡片：股票名单开一行靠左，下方 2×2 胶囊（初始成本+距解锁价 / 预估成本+定投次数）每行两键均分整宽');
@@ -542,8 +542,8 @@ ok(html.includes("'起始档 ' + valFmtY(c.ks[0]) + ' 买入价无效'") && html
 ok(html.includes("inp.value = fmt2(valTierPrice(code, k));") && html.includes("inp.removeAttribute('data-invalid');") && html.includes("inp.value = fmt2(round2(v));") && html.includes("cfg.over[k] = round2(v);") && html.includes("function round2(v) {\n    var n = Number(v), r = Math.round(Number(n + 'e2')) / 100;"), '失焦恢复：非法值还原为当前买入价，合法值十进制四舍五入到两位小数（35.555 → 35.56）');
 ok(html.includes("if (input[i].value.trim()") === false && html.includes("if (!valTierState(r.price, r.dps, kk2).on) delete cfg.over[kk];") || html.includes("!valTierState(r.price, r.dps, kk2).on) delete cfg.over[kk];"), '保存前清理未解锁档的校正值');
 ok(html.includes("saveValCfg();") && html.includes("toast('已保存 · ' + name + ' 预估成本 ' + fmt2(c.est));"), '保存落 localStorage 并轻提示「已保存 · 名称 预估成本 x」');
-ok(html.includes("'求值 · 更新 ' + hmText(st.lastAt) : '求值 · 待刷新'") && html.includes("if ((st.on || st.valOn) && !document.hidden && st.list.length) refreshList(false);") && html.includes("if (document.hidden || !(st.on || st.valOn)) return;"), '求值页自动刷新与时间标签（求值 · 更新 HH:MM）');
-ok(html.includes("st.returnPage = (st.page === 'analysis' || st.page === 'valuation') ? st.page : 'combo';") && html.includes("applyPage(st.returnPage === 'analysis' || st.returnPage === 'valuation' ? st.returnPage : 'combo');"), '设置页返回回到进入前的分析 / 求值页');
+ok(html.includes("'股息 · 更新 ' + hmText(st.lastAt) : '股息 · 待刷新'") && html.includes("if ((st.on || st.valOn) && !document.hidden && st.list.length) refreshList(false);") && html.includes("if (document.hidden || !(st.on || st.valOn)) return;"), '求值页自动刷新与时间标签（求值 · 更新 HH:MM）');
+ok(html.includes("st.returnPage = (st.page === 'analysis' || st.page === 'valuation' || st.page === 'review') ? st.page : 'combo';") && html.includes("applyPage(st.returnPage === 'analysis' || st.returnPage === 'valuation' || st.returnPage === 'review' ? st.returnPage : 'combo');"), '设置页返回回到进入前的分析 / 求值 / 复盘页');
 ok(html.includes("valCfg: window.pnlAna ? pnlAna.getValCfg() : {},") && html.includes("if (d.valCfg && window.pnlAna) pnlAna.setValCfg(d.valCfg);") && html.includes('getValCfg: function () { return JSON.parse(JSON.stringify(st.valCfg || {})); },'), '导出 / 导入包含定投配置 valCfg');
 ok(html.includes("toValuation: toValuation,") && html.includes("A('valPickMask').classList.contains('show')) closeValPicker();") && html.includes("else if (A('valMask').classList.contains('show')) closeValSheet();"), 'pnlAna.toValuation 对外可切页；Esc 先关选档再关求值弹窗');
 ok(html.includes("A('valRows').addEventListener('click', function (e) {") && html.includes("if (b && b.dataset.code) openValSheet(b.dataset.code);"), '点求值列表卡片打开求值弹窗');
@@ -630,9 +630,9 @@ ok(!html.includes('function setNav(') && !html.includes('function fixNavDecimals
 const iDay = html.indexOf('id="wfDayCard"'), iChart = html.indexOf('id="kchart"'),
       iPnl = html.indexOf('id="wfPnlCard"'), iOpp = html.indexOf('id="rbOppCard"'),
       iMiss = html.indexOf('id="rbMissCard"'), iRec = html.indexOf('id="rbRecentCard"'), iInd = html.indexOf('id="indCard"');
-ok(iDay > 0 && iDay < iChart && iChart < iPnl && iPnl < iOpp && iOpp < iMiss && iMiss < iRec && iRec < iInd,
-   '卡片顺序：今日盈亏 → 持仓走势 → 持有盈亏 → 回调榜单 → 踏空榜单 → 最近调仓 → 行业分析',
-   [iDay, iChart, iPnl, iOpp, iMiss, iRec, iInd]);
+ok(iChart > 0 && iChart < iDay && iDay < iPnl && iPnl < iInd && iOpp < iMiss && iMiss < iRec,
+   '组合页顺序：持仓走势 → 今日盈亏 → 持有盈亏 → 行业分析；复盘页三卡：回调榜单 → 踏空榜单 → 最近调仓',
+   [iChart, iDay, iPnl, iInd, iOpp, iMiss, iRec]);
 ok(html.includes("renderWaterfall('wfDay', 'wfDayBadge', dayItems, '今日', 'wfDaySub');")
    && html.includes("renderWaterfall('wfPnl', 'wfPnlBadge', pnlItems, '持有', 'wfPnlSub');")
    && !html.includes('<div class="c-title">个股当日盈亏</div>') && !html.includes('<div class="c-title">个股累计盈亏</div>'),
@@ -716,7 +716,7 @@ ok(RBX.rbPct(2.23) === '+2.23%' && RBX.rbPct(-1.26) === '1.26%' && RBX.rbPct(0) 
 
 // ---- 23. v1.1.29 分析/求值页 UI 收口 + 持仓走势铺满与 y 轴左移 ----
 console.log('\n[23] v1.1.29 分析/求值页 · 圆形添加键 · 副标题 · 不可滚动 · 走势图 y 轴左移');
-ok(html.includes('<!-- build v1.3.47 -->') && html.includes('>现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情<')
+ok(html.includes('<!-- build v1.4.0 -->') && html.includes('>现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情<')
    && html.includes('初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整'),
    '副标题：分析页「· 点击查看详情」、求值页「· 分析同源 · 点击调整」');
 ok(html.includes('id="anaAddBtn"') && html.includes('aria-label="添加自选"')
@@ -750,7 +750,7 @@ ok(html.includes('if (!state.fontRerender && document.fonts && document.fonts.re
 
 // ---- 24. v1.2.0 今日盈亏全个股 + 走势标题行右侧盈亏 + 卡头右侧字号统一 ----
 console.log('\n[24] v1.2.0 组合页 · 今日盈亏全个股 · 走势盈亏 · 字号与合计一致');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面版本戳 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面版本戳 v1.4.0');
 const daySrc = (() => { const i = html.indexOf('const dayItems = hs'); return html.slice(i, html.indexOf("renderWaterfall('wfDay'", i)); })();
 ok(daySrc.includes("const dayItems = hs\n    .map(h => ({ name: h.name || h.code, v: (+h.prev > 0) ? ((+h.price || 0) - (+h.prev || 0)) * (+h.qty || 0) : 0 }));")
    && !daySrc.includes('.filter('),
@@ -786,7 +786,7 @@ ok(html.includes("(function () { const kh0 = $('kHeadPnl'); if (kh0) { kh0.style
 
 // ---- 25. v1.2.1 分析侧滑删除 + 求值初始成本手动填写高亮 ----
 console.log('\n[25] v1.2.1 分析页卡片左滑删除 · 求值页初始成本未填 -- · 手动填写高亮');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面版本戳 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面版本戳 v1.4.0');
 ok(html.includes('.ana-item > .ana-del {') && html.includes('width: 60px; padding: 0; border: 0; border-radius: var(--ink-r-md);')
    && html.includes('position: absolute; top: 4px; right: 2px; bottom: 4px; z-index: 0;')
    && html.includes('opacity: 0; transform: scale(.88);')
@@ -824,7 +824,7 @@ ok(html.includes("if (bad || !hasInit) {") && html.includes("dInit.textContent =
 
 // ---- 26. v1.3.0 组合页回调/踏空双榜 + 最近调仓序号与列序 ----
 console.log('\n[26] v1.3.0 回调榜单 / 踏空榜单 · 最近调仓序号与列序');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面版本戳 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面版本戳 v1.4.0');
 ok(html.includes('<div class="c-title">回调榜单</div>') && html.includes('<div class="c-title">踏空榜单</div>')
    && html.includes('<div class="c-title">最近调仓</div>') && !html.includes('调仓机会'),
    '卡片标题：回调榜单 / 踏空榜单 / 最近调仓，旧名「调仓机会」已移除');
@@ -872,7 +872,7 @@ ok(html.includes('id="rbMissCard"') && html.includes('id="rbMissList"')
 
 // ---- 27. v1.3.1 平板横屏适配（侧边 Rail / 卡片合并与双列） ----
 console.log('\n[27] v1.3.1 平板横屏适配（左侧 Rail / 四列指标卡 / 双列榜单与列表）');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面版本戳 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面版本戳 v1.4.0');
 ok(html.includes('@media (orientation: landscape) and (min-width: 720px) {')
    && html.includes('body { padding-left: var(--ink-rail-w); }')
    && html.includes('--ink-rail-w:84px;--ink-rail-item-w:68px;--ink-rail-item-h:64px;--ink-rail-icon:24px;--ink-rail-icon-gap:4px;')
@@ -880,22 +880,23 @@ ok(html.includes('@media (orientation: landscape) and (min-width: 720px) {')
    && html.includes('--ink-rail-selected-bg:rgba(140,150,242,.12);--ink-rail-selected-ink:#8C96F2;'),
    '横屏媒体查询（landscape + 宽 ≥720）+ Inkline Rail token（84 / 68×64 / 图标 24 / 选中淡底与主色，明暗双套）');
 ok(html.includes('.ink-dock-label{display:none}')
-   && (html.match(/<span class="ink-dock-label">/g) || []).length === 4
-   && html.includes('<span class="ink-dock-label">组合</span>') && html.includes('<span class="ink-dock-label">分析</span>')
-   && html.includes('<span class="ink-dock-label">求值</span>') && html.includes('<span class="ink-dock-label">设置</span>')
+   && (html.match(/<span class="ink-dock-label">/g) || []).length === 5
+   && html.includes('<span class="ink-dock-label">组合</span>') && html.includes('<span class="ink-dock-label">复盘</span>')
+   && html.includes('<span class="ink-dock-label">分析</span>') && html.includes('<span class="ink-dock-label">股息</span>') && html.includes('<span class="ink-dock-label">设置</span>')
    && html.includes('.ink-dock-pill { display: none; }')
    && html.includes('flex-direction: column; justify-content: flex-start; align-items: center; gap: 8px;')
    && html.includes('.ink-dock-item[aria-selected="true"] { background: var(--ink-rail-selected-bg); color: var(--ink-rail-selected-ink); }')
    && html.includes('.ink-dock-item[aria-selected="true"] .ink-dock-label { color: var(--ink-rail-selected-ink); font-weight: 700; }'),
-   'Dock → 左侧 Rail：四格补文字标签（竖屏隐藏）、隐藏滑块、按钮组靠顶、选中淡底块 + 主色字 + 700');
+   'Dock → 左侧 Rail：五格补文字标签（竖屏隐藏）、隐藏滑块、按钮组靠顶、选中淡底块 + 主色字 + 700');
 ok(html.includes('grid-template-columns: repeat(4, minmax(0, 1fr)) !important;')
    && html.includes('#comboPanel .metric-grid.top .card.wide { grid-column: span 2; padding-top: 5px; padding-bottom: 5px; }')
    && html.includes('grid-auto-rows: auto; gap: 10px !important;'),
    '组合页顶部四张指标卡：横屏一行四列均分、内容靠左，第二行两张宽卡各占两列且压低高度');
-ok(html.includes('#comboPanel > #wfDayCard, #comboPanel > #rbOppCard { grid-column: 1; }')
-   && html.includes('#comboPanel > #wfPnlCard, #comboPanel > #rbMissCard { grid-column: 2; }')
-   && html.includes('grid-auto-flow: row dense;'),
-   '今日盈亏 / 持有盈亏并排均分（今日盈亏原位置），回调榜 / 踏空榜并排均分（回调榜原位置）');
+ok(html.includes('#comboPanel > #wfDayCard { grid-column: 1; }')
+   && html.includes('#comboPanel > #wfPnlCard { grid-column: 2; }')
+   && html.includes('grid-auto-flow: row dense;')
+   && html.includes('#tabReview > .ana-head, #tabReview > #rbRecentCard { grid-column: 1 / -1; }'),
+   '今日盈亏 / 持有盈亏并排均分；复盘页横屏回调 / 踏空并排、最近调仓通栏');
 ok(html.includes('.ana-rows, .val-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }'),
    '分析 / 求值股票卡片横屏一行两列均分');
 ok(html.includes("dockEl.setAttribute('aria-orientation', landscape ? 'vertical' : 'horizontal');")
@@ -903,20 +904,19 @@ ok(html.includes("dockEl.setAttribute('aria-orientation', landscape ? 'vertical'
    && html.includes("else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp')"),
    '侧栏无障碍：横屏 tablist aria-orientation=vertical，上下方向键移项');
 ok(html.includes('.metric-grid { display: grid; grid-template-columns: 1fr 1fr;')
-   && html.includes('width:calc(var(--ink-dock-cell-w) * 4 + var(--ink-dock-inset) * 2);')
+   && html.includes('width:calc(var(--ink-dock-cell-w) * 5 + var(--ink-dock-inset) * 2);')
    && html.includes('@media (min-width: 600px) {\n    .content { padding: 14px 18px; }'),
-   '竖屏保持原布局：基础 Dock 胶囊与两列指标网格未改写，横屏规则全部收在媒体查询内');
+   '竖屏保持原布局：基础 Dock 五格胶囊与两列指标网格未改写，横屏规则全部收在媒体查询内');
 
 // ---- 28. v1.3.2/1.3.3 横屏微调：走势与双榜换位 · 侧栏靠顶 · 四卡靠左 ----
 console.log('\n[28] v1.3.2/v1.3.3 横屏微调（走势/双榜互换 · 侧栏靠顶 · 四卡靠左 · 宽卡压矮）');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面版本戳 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面版本戳 v1.4.0');
 ok(html.includes('<div class="chart-card" id="kCard">')
    && html.includes('#comboPanel > * { grid-column: 1 / -1; min-width: 0; margin-bottom: 0 !important; order: 5; }')
    && html.includes('#comboPanel > .metric-grid.top { order: 1; }')
-   && html.includes('#comboPanel > #wfDayCard, #comboPanel > #wfPnlCard { order: 2; }')
-   && html.includes('#comboPanel > #rbOppCard, #comboPanel > #rbMissCard { order: 3; }')
-   && html.includes('#comboPanel > #kCard { order: 4; }'),
-   '横屏排序：指标卡 → 今日/持有盈亏 → 回调/踏空榜单 → 持仓走势（kCard）→ 最近调仓等其余卡片');
+   && html.includes('#comboPanel > #kCard { order: 2; }')
+   && html.includes('#comboPanel > #wfDayCard, #comboPanel > #wfPnlCard { order: 3; }'),
+   '横屏排序：指标卡 → 持仓走势（kCard）→ 今日/持有盈亏 → 行业分析等其余卡片');
 ok(html.includes('padding: calc(16px + var(--sat, 0px)) 8px calc(12px + var(--sab, 0px));')
    && html.includes('flex-direction: column; justify-content: flex-start; align-items: center; gap: 8px;'),
    '侧栏按钮组靠顶：justify-content flex-start + 顶部内边距 16px');
@@ -954,7 +954,7 @@ ok(html.includes('备份覆盖三页：组合（持仓 / 流水 / 入金 / 货�
 
 // ---- 30. v1.3.4 求值/分析卡片全胶囊 · 全站字号统一 13 role · token 补全 ----
 console.log('\n[30] v1.3.4 卡片全胶囊 · 全站字号统一 13 role · Inkline token 补全');
-ok(html.includes('<!-- build v1.3.47 -->'), '页面版本戳 v1.3.47');
+ok(html.includes('<!-- build v1.4.0 -->'), '页面版本戳 v1.4.0');
 ok(html.includes('--ink-fs-metric:20px;--ink-lh-metric:26px;')
    && html.includes('--ink-fs-num:15px;--ink-lh-num:20px;')
    && html.includes('.ink-metric{font-family:var(--ink-font-metric);font-size:var(--ink-fs-metric);line-height:var(--ink-lh-metric);font-weight:700;')
@@ -1128,13 +1128,13 @@ ok(html.includes('function rbRefreshSold() {')
    && html.includes('rbRefreshSold()   // 已卖出个股现价同步刷新，回调/踏空榜不再用旧缓存'),
    '手动刷新 / 更新明细时并行重取已卖出个股现价，覆盖旧缓存');
 
-// ---- 37. 改名组合回撤中枢 · 极值标注仅全部+K线 · 回调榜常显 ----
+// ---- 37. 改名价值投资 · 极值标注仅全部+K线 · 回调榜常显 ----
 console.log('\n[37] 改名 · 极值标注显隐 · 回调榜常显');
-ok(html.includes('<title>组合回撤中枢</title>')
-   && html.includes('<div class="brand" id="brand" title="长按打开设置页">组合回撤中枢</div>')
-   && html.includes("brandCombo: '组合回撤中枢'")
-   && html.includes("a.download = '组合回撤中枢_' + stampName() + '.json';"),
-   '标题 / 顶栏 / 导出文件名统一改为「组合回撤中枢」');
+ok(html.includes('<title>价值投资</title>')
+   && html.includes('<div class="brand" id="brand" title="长按打开设置页">价值投资</div>')
+   && html.includes("brandCombo: '价值投资'")
+   && html.includes("a.download = '价值投资_' + stampName() + '.json';"),
+   '页面标题去「中枢」（价值投资 / 数据分析 / 股息定投 / 买卖复盘），导出文件名仍为「价值投资」');
 ok(html.includes("const showExt = pnl.length && kType === 'k' && kWin === 0;")
    && html.includes('if (showExt) {')
    && html.includes('top: showExt ? 24 : 8'),
@@ -1165,12 +1165,34 @@ ok(html.includes('.ana-row{display:flex;flex-direction:column;align-items:stretc
 ok(html.includes('.ana-row .ana-kv{grid-area:auto;justify-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:3px;width:auto;height:26px;padding:0 7px;border-radius:var(--ink-r-full);background:var(--ink-cap-bg);white-space:nowrap;overflow:hidden;color:var(--ink-cap-ink)}') && html.includes('.ana-row .ana-k{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--ink-font-interface);font-size:var(--ink-fs-control);line-height:1;font-weight:400;letter-spacing:0}'), '胶囊结构同求值页：高 26px、内距 0 7px、标签 control 13px 靠左');
 ok(html.includes('.ana-row-price,.ana-row-yield,.ana-row-buy-num,.ana-row-diff{flex:none;margin:0;font-family:var(--ink-font-metric);font-size:var(--ink-fs-control);line-height:1;font-weight:700;') && html.includes('.ana-row-price,.ana-row-buy-num{color:var(--ink-cap-val)}') && html.includes('.ana-row-yield{color:var(--ink-cap-pri-ink)}') && html.includes('.ana-row-diff[data-sign="pos"]{color:var(--ink-cap-pos-ink)}'), '数值统一 control 13px 等宽粗体，颜色与求值页一致（市值 cap-val / 股息率主色 / 距离正红负绿）');
 ok(html.includes('@media (max-width:330px){\n  .ana-row{padding-left:8px;padding-right:8px;row-gap:5px}') && html.includes('.ana-row .ana-k,.ana-row-price,.ana-row-yield,.ana-row-buy-num,.ana-row-diff{font-size:var(--ink-fs-micro)}'), '≤330 极窄屏降 micro 11px、内距 8px、行距 5px');
-ok(html.includes('加入后可查看现价、股息率、0%增速回本价格与价值千金表') && html.includes('分析：数据分析中枢（inkline 版式；自选卡片：名称独行 + 2×2 胶囊'), '空态提示与注释同步新字段');
+ok(html.includes('加入后可查看现价、股息率、0%增速回本价格与价值千金表') && html.includes('分析：数据分析（inkline 版式；自选卡片：名称独行 + 2×2 胶囊'), '空态提示与注释同步新字段');
 
 // ---- 40. 深色 Dock 对比度 ----
 console.log('\n[40] 深色 Dock：栏体 / 选中滑块 / 图标对比度');
 ok(html.includes('--ink-dock-solid-bg:#32343C;--ink-dock-solid-pill:#454A66;--ink-dock-solid-icon:#B9BECB;--ink-dock-icon-off:#A2A7B4;--ink-dock-icon-on:#D2D7FF;') && !html.includes('--ink-dock-solid-pill:rgba(140,150,242,.17)'), '深色 Dock token：栏体 #32343C、滑块实底 #454A66、未选图标 #A2A7B4、选中 #D2D7FF');
 ok(!html.includes('body.dark .ink-dock{') && !html.includes('body.dark .ink-dock-pill{') && !html.includes('rgba(160,170,255,.45)'), '深色 Dock 不加高亮边线（无额外描边覆盖，保持纯色层次差异');
+
+// ---- 41. v1.3.48 买卖复盘页独立 · 卡片互换 · 标题去中枢 · Dock 五格 ----
+console.log('\n[41] 买卖复盘页独立 · 持仓走势与今日盈亏互换 · 标题去中枢 · Dock 五格');
+ok(/<section id="tabReview" role="tabpanel" aria-labelledby="dkReview" hidden>/.test(html), '复盘页 section#tabReview 存在且默认隐藏');
+ok(/<button class="ink-dock-item" id="dkReview"[^>]*aria-controls="tabReview"/.test(html), '复盘 Dock 格与复盘页无障碍关联');
+ok(html.indexOf('id="tabReview"') < html.indexOf('id="rbOppCard"') && html.indexOf('id="rbOppCard"') < html.indexOf('id="tabReview"') + 4000, '回调榜 / 踏空榜 / 最近调仓三卡已移入复盘页');
+ok(html.indexOf('id="comboPanel"') < html.indexOf('id="kCard"') && html.indexOf('id="kCard"') < html.indexOf('id="wfDayCard"') && html.indexOf('id="wfDayCard"') < html.indexOf('id="wfPnlCard"') && html.indexOf('id="wfPnlCard"') < html.indexOf('id="comboPanel"') + 60000, '组合页：持仓走势在今日盈亏上方');
+ok(html.includes("A('brand').textContent = page === 'review' ? '买卖复盘'") && html.includes("dockMap() { return { combo: 'dkCombo', review: 'dkReview', analysis: 'dkAnalysis', valuation: 'dkVal', settings: 'dkSettings' }; }") && html.includes("A('tabReview').hidden = (page !== 'review');"), '视图切换支持 review：标题「买卖复盘」、Dock 映射与显隐');
+ok(!html.includes('中枢') && html.includes('<title>价值投资</title>'), '页面标题均不含「中枢」');
+ok(html.includes('#tabReview{padding:10px 10px 78px}') && html.includes('#tabReview[hidden]{display:none}') && html.includes('body.page-review .brand') && html.includes('body.page-review .time{display:none}'), '复盘页基础样式与顶栏规则（隐藏按键与时间）');
+ok(html.includes('<span class="ink-dock-label">复盘</span>') && html.includes('<span class="ink-dock-label">股息</span>') && !html.includes('<span class="ink-dock-label">求值</span>') && html.includes('aria-label="股息" title="股息"'), 'Dock 标签：组合 / 复盘 / 分析 / 股息 / 设置');
+
+// ---- 42. v1.3.48 导航栏选项：悬浮 / 实体 ----
+console.log('\n[42] 导航栏选项（悬浮 / 实体）');
+ok(html.includes('id="navSeg"') && html.includes('data-nav="float"') && html.includes('data-nav="solid"') && html.includes('悬浮导航栏') && html.includes('实体导航栏'), '设置页新增导航栏选项：悬浮导航栏 / 实体导航栏');
+ok(html.includes("nav: 'pnl_navbar_v1'") && html.includes("function normNavMode(m) { return m === 'float' ? 'float' : 'solid'; }") && html.includes('function applyNavbar(m, silent)'), '导航栏模式持久化 pnl_navbar_v1，默认实体');
+ok(html.includes("document.body.classList.toggle('nav-solid', mode === 'solid');") && html.includes("[...$('navSeg').querySelectorAll('button')].forEach(b =>\n  b.addEventListener('click', () => applyNavbar(b.dataset.nav)));") && html.includes('applyNavbar(readNavMode(), true);'), '切换写入 body.nav-solid 并绑定按钮，启动即应用');
+ok(html.includes('navbar: readNavMode()') && html.includes('if (d.navbar) applyNavbar(d.navbar, true);'), '导出 / 导入包含导航栏模式');
+ok(html.includes('body.nav-solid #inkDock{') && html.includes('border-radius:0;background:var(--ink-nav-bg);') && html.includes('body.nav-solid .ink-dock-pill{display:none}'), '实体导航栏：贴底通栏、圆角 0、隐藏滑块');
+ok(html.includes('body.nav-solid #inkDock .ink-dock-item{') && html.includes('flex-direction:column;align-items:center;justify-content:center;gap:2px;') && html.includes('body.nav-solid #inkDock .ink-dock-item::after{') && html.includes('background:var(--ink-nav-on)'), '实体导航栏：图标上 / 文字下，选中项主色粗体 + 短下划线');
+ok(html.includes('--ink-nav-bg:#FFFFFF;--ink-nav-line:rgba(26,34,49,.10);--ink-nav-off:#7C889C;--ink-nav-on:#3F49AD;') && html.includes('--ink-nav-bg:#1C1D21;--ink-nav-line:rgba(237,237,237,.08);--ink-nav-off:#8E8E8E;--ink-nav-on:#8C96F2;'), '导航栏明暗 token：栏底 / 顶线 / 未选 / 选中');
+ok(html.includes('body.nav-solid .app{padding-bottom:calc(74px + var(--sab,0px))}') && html.includes('body.nav-solid #tabAnalysis .ana-add{bottom:calc(82px + var(--sab,0px))}') && html.includes('@media (max-width: 719.98px), (orientation: portrait){'), '实体导航栏只作用于竖屏 / 窄屏，预留页面底部与 FAB 间距');
 
 console.log('\n结果：%d 通过，%d 失败', pass, fail);
 process.exit(fail ? 1 : 0);
