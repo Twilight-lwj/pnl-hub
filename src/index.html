@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>价值投资</title>
-<!-- build v1.4.0 -->
+<!-- build v1.4.1 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1414,7 +1414,7 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   #comboPanel > #wfPnlCard { grid-column: 2; }
   /* 复盘页横屏：回调 / 踏空并排，最近调仓通栏 */
   #tabReview:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; align-content: start; }
-  #tabReview > .ana-head, #tabReview > #rbRecentCard { grid-column: 1 / -1; }
+  #tabReview > #rbRecentCard { grid-column: 1 / -1; }
   #tabReview > .chart-card { margin-bottom: 0; }
   #comboPanel .metric-grid.top {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -1598,6 +1598,25 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   body.nav-solid #inkDock .ink-dock-item[aria-selected="true"].pressed{color:var(--ink-nav-on) !important}
   body.nav-solid #inkDock .ink-dock-item[aria-selected="true"].pressed .ink-dock-label{color:var(--ink-nav-on) !important}
 }
+/* 10) v1.4.1 顶栏时间行内嵌状态胶囊（仅分析 / 股息页显示）、持仓统计折叠、各页首卡与组合页同距 */
+.time-line{display:flex;align-items:center;gap:6px;min-width:0}
+.time-line .ink-state.page-state{display:none;flex:none;height:16px;padding:0 5px;gap:4px;font-size:var(--ink-fs-micro);line-height:1;letter-spacing:0}
+.time-line .ink-state.page-state i{width:4px;height:4px}
+body.page-analysis .time-line #anaState,
+body.page-valuation .time-line #valState{display:inline-flex}
+.c-title-btn{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted var(--ink-border-control);text-underline-offset:3px}
+.c-title-btn:active{opacity:.6}
+.kt-tiles{margin-top:14px}
+.kt-tile--wide{grid-column:1/-1}
+.kt-tiles .ana-tile{padding-left:6px;padding-right:6px}
+.kt-tiles .ana-tile-v{font-size:clamp(13px,4.8vw,var(--ink-fs-metric));white-space:nowrap}
+.kt-tiles .ana-tile-v small{font-family:var(--ink-font-interface);font-size:var(--ink-fs-micro);font-weight:400;color:var(--ink-text-tertiary);margin-left:2px}
+.kt-empty{margin:14px 2px 2px}
+.kpi-val{margin:14px 0 0;font-family:var(--ink-font-metric);font-size:var(--ink-fs-display-xl);line-height:var(--ink-lh-display-xl);font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:var(--ink-text-primary)}
+.kpi-val small{font-family:var(--ink-font-interface);font-size:var(--ink-fs-caption);font-weight:400;color:var(--ink-text-tertiary);margin-left:2px}
+.kpi-sub{margin:2px 0 0;font-family:var(--ink-font-interface);font-size:var(--ink-fs-body);line-height:var(--ink-lh-body);color:var(--ink-text-secondary)}
+.kpi-sub[hidden]{display:none}
+.kpi-tip{margin:12px 0 0;padding:10px 12px;border-radius:var(--ink-r-sm);background:var(--ink-surface-alt);font-family:var(--ink-font-interface);font-size:var(--ink-fs-body);line-height:1.55;color:var(--ink-text-secondary)}
 </style>
 </head>
 <body>
@@ -1605,7 +1624,11 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   <div class="topbar">
     <div class="brand-block">
       <div class="brand" id="brand" title="长按打开设置页">价值投资</div>
-      <span class="time" id="updateTime">—</span>
+      <div class="time-line">
+        <span class="time" id="updateTime">—</span>
+        <span class="ink-state page-state" id="anaState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="anaStateText">待添加</span></span>
+        <span class="ink-state page-state" id="valState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="valStateText">待添加</span></span>
+      </div>
     </div>
     <div class="top-right">
       <button class="ghost-btn" id="navUpd" title="打开同花顺网页版：登录后点「数据导出」选 Excel，文件自动导入">更新明细</button>
@@ -1660,18 +1683,17 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     <!-- 持仓走势 K 线（v1.1.28：更新明细移顶栏、单位净值移除；v1.3.48 移到今日盈亏上方） -->
     <div class="chart-card" id="kCard">
       <div class="card-head">
-        <div class="c-title">持仓走势<span class="c-badge" id="srcBadge">同花顺账本</span></div>
+        <button class="c-title c-title-btn" id="kTrendOpen" type="button" aria-haspopup="dialog" aria-controls="kTrendSheet" title="查看持仓统计">持仓走势<span class="c-badge" id="srcBadge">同花顺账本</span></button>
         <div class="head-ops">
           <button class="nav-upd" id="navAdd" style="display:none" title="手动添加买卖记录">添加明细</button>
           <span class="k-headpnl" id="kHeadPnl" style="display:none" aria-label="走势盈亏"></span>
         </div>
       </div>
       <div class="c-sub" id="chartSub">累计盈亏日 K（总资产 − 总入金）· 买卖记录结合腾讯行情自动计算</div>
-      <div class="flow-stats" id="statStrip"></div>
       <div class="chart-tools k-tools">
         <div class="range-group k-type" id="kType" role="group" aria-label="走势类型">
-          <button class="mini-btn active" type="button" data-type="k">K线走势</button>
-          <button class="mini-btn" type="button" data-type="line">折线走势</button>
+          <button class="mini-btn active" type="button" data-type="line">折线走势</button>
+          <button class="mini-btn" type="button" data-type="k">K线走势</button>
         </div>
         <div class="range-group k-range" id="kRange" role="group" aria-label="走势区间">
           <button class="mini-btn" type="button" data-win="30">30日</button>
@@ -1680,7 +1702,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
         </div>
       </div>
       <div id="kchart" class="chart"></div>
-      <div class="k-legend" id="kLegend" aria-label="走势图例">
+      <div class="k-legend" id="kLegend" data-type="line" aria-label="走势图例">
         <span class="k-lg"><i class="k-lg-k"></i>累计盈亏</span>
         <span class="k-lg"><i class="k-lg-l"></i>盈亏线</span>
         <span class="k-lg"><i class="k-lg-z"></i>零轴</span>
@@ -1765,9 +1787,15 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
 
   <!-- 复盘：买卖复盘（v1.3.48；回调榜 / 踏空榜 / 最近调仓从组合页独立） -->
   <section id="tabReview" role="tabpanel" aria-labelledby="dkReview" hidden>
-    <header class="ana-head">
-      <p class="ink-caption ana-sub" id="revSub">回调榜单 · 踏空榜单 · 最近调仓 · 卖出后至今涨跌复盘</p>
-    </header>
+    <!-- 最近调仓：近 6 笔（v1.4.1 移到复盘页最上） -->
+    <div class="chart-card rb-card" id="rbRecentCard">
+      <div class="card-head">
+        <div class="c-title">最近调仓</div>
+        <span class="rb-meta">近 6 笔</span>
+      </div>
+      <div class="rb-list" id="rbRecentList"><div class="rb-empty">暂无调仓记录</div></div>
+    </div>
+
     <!-- 回调榜单：卖出/清仓后至今涨跌幅排名（跌幅 TOP6） -->
     <div class="chart-card rb-card" id="rbOppCard">
       <div class="card-head">
@@ -1785,27 +1813,10 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
       </div>
       <div class="rb-list" id="rbMissList"><div class="rb-empty">暂无调仓记录</div></div>
     </div>
-
-    <!-- 最近调仓：近 6 笔 -->
-    <div class="chart-card rb-card" id="rbRecentCard">
-      <div class="card-head">
-        <div class="c-title">最近调仓</div>
-        <span class="rb-meta">近 6 笔</span>
-      </div>
-      <div class="rb-list" id="rbRecentList"><div class="rb-empty">暂无调仓记录</div></div>
-    </div>
   </section>
 
   <!-- 分析：数据分析（inkline 版式；自选卡片：名称独行 + 2×2 胶囊 现价｜股息率 / 0%增速回本价格｜距回本价，点击看估值与价值千金表） -->
   <section id="tabAnalysis" role="tabpanel" aria-labelledby="dkAnalysis" hidden>
-    <header class="ana-head">
-      <div>
-        <h1 class="ink-title-page" id="anaTitle">数据分析</h1>
-        <p class="ink-caption ana-sub">现价 · 股息率 · 回本价格 · 距回本价 · 点击查看详情</p>
-      </div>
-      <span class="ink-state" id="anaState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="anaStateText">待添加</span></span>
-    </header>
-
     <div class="ana-list" id="anaListCard" hidden>
       <ul class="ana-rows" id="anaRows" aria-label="自选股列表"></ul>
     </div>
@@ -1823,10 +1834,6 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
 
   <!-- 求值：股息定投（v1.1.24；沿用「分析」页自选与分红：初始成本 · 定投次数 · 预估成本，点击调整） -->
   <section id="tabValuation" role="tabpanel" aria-labelledby="dkVal" hidden>
-    <header class="ana-head">
-      <p class="ink-caption ana-sub" id="valSub">初始成本 · 定投次数 · 预估成本 · 分析同源 · 点击调整</p>
-      <span class="ink-state" id="valState" data-state="idle" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="valStateText">待添加</span></span>
-    </header>
     <ul class="val-rows" id="valRows" aria-label="求值列表"></ul>
     <div class="ink-card val-empty" id="valEmpty" hidden>
       <p class="val-empty-t ink-title-section">暂无自选股</p>
@@ -2031,6 +2038,42 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
       <button class="btn primary" id="tradeSave">保存</button>
     </div>
   </div>
+</div>
+
+<!-- 持仓走势统计弹窗（点走势卡标题打开，原内联持仓统计条） -->
+<div class="mask ink-mask" id="kTrendMask" aria-hidden="true">
+  <section class="ink-sheet" id="kTrendSheet" role="dialog" aria-modal="true" aria-labelledby="kTrendTitle">
+    <div class="ink-sheet-grip" aria-hidden="true"></div>
+    <header class="ink-sheet-head">
+      <div>
+        <h2 class="ink-title-page" id="kTrendTitle">持仓走势</h2>
+        <p class="ink-sheet-meta" id="kTrendMeta">—</p>
+      </div>
+      <button class="ana-icon-btn" id="kTrendClose" type="button" aria-label="关闭持仓走势">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <div id="kTrendBody"></div>
+  </section>
+</div>
+
+<!-- 顶部四卡口径弹窗（点卡片标题打开，原 toast） -->
+<div class="mask ink-mask" id="kpiMask" aria-hidden="true">
+  <section class="ink-sheet" id="kpiSheet" role="dialog" aria-modal="true" aria-labelledby="kpiTitle">
+    <div class="ink-sheet-grip" aria-hidden="true"></div>
+    <header class="ink-sheet-head">
+      <div>
+        <h2 class="ink-title-page" id="kpiTitle">—</h2>
+        <p class="ink-sheet-meta" id="kpiMeta">计算口径</p>
+      </div>
+      <button class="ana-icon-btn" id="kpiClose" type="button" aria-label="关闭口径说明">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <p class="kpi-val" id="kpiVal">—</p>
+    <p class="kpi-sub" id="kpiSub" hidden></p>
+    <p class="kpi-tip" id="kpiTip">—</p>
+  </section>
 </div>
 
 <!-- 分析：估值详情（inkline 底部抽屉 / ≥600 居中面板） -->
@@ -2667,7 +2710,7 @@ const state = { key: 'ths', data: null, chart: null, thsTrades: [], quoting: fal
 
 /* 走势区间：0=全部（默认，不持久化），30 / 90 = 只看最后 N 根日 K */
 let kWin = 0;
-let kType = 'k';   // 走势类型：'k' K线走势 / 'line' 折线走势（仅切换渲染形态，数据与区间不变）
+let kType = 'line';   // 走势类型：默认折线走势 'line' / 'k' K线走势（仅切换渲染形态，数据与区间不变）
 
 /* ============ 页面管理：仅同花顺账本为内置，其余均为自定义页 ============ */
 // 出厂只带内置的同花顺投资账本页；其余策略页由用户自行添加。
@@ -2951,16 +2994,45 @@ function assetCalc(s, extra) {
   return { cashSum, repo, repoInt, repoAccrued, pnl, rz, rzGross, tax, deposits, hasBase, simple, ta };
 }
 
+/* 持仓走势弹窗：点走势卡标题打开，展示持有市值 / 持有成本 / 持有盈亏 / 入金合计 / 总资产 / 区间（原内联持仓统计条） */
+var trendBodyHtml = '', trendMetaText = '—';
+function renderTrendSheet() {
+  var body = $('kTrendBody'), meta = $('kTrendMeta');
+  if (body) body.innerHTML = trendBodyHtml;
+  if (meta) meta.textContent = trendMetaText;
+}
+function openTrendSheet() {
+  var m = $('kTrendMask'); if (!m) return;
+  renderTrendSheet();
+  m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+}
+function closeTrendSheet() {
+  var m = $('kTrendMask'); if (!m) return;
+  m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+}
+(function () {
+  var o = $('kTrendOpen'); if (o) o.addEventListener('click', openTrendSheet);
+  var c = $('kTrendClose'); if (c) c.addEventListener('click', closeTrendSheet);
+  var m = $('kTrendMask'); if (m) m.addEventListener('click', function (e) { if (e.target === m) closeTrendSheet(); });
+})();
+
 function renderStats(data, extra) {
   const s = data.stats, a = assetCalc(s, extra);
-  $('statStrip').innerHTML =
-    `<span>持有市值 <b>${fmt(s.mv)}</b> 元</span>` +
-    `<span>持有成本 <b>${fmt(s.cost)}</b> 元</span>` +
-    `<span>持有盈亏 <b class="${clsOf(a.pnl)}">${signed(a.pnl)}</b> 元</span>` +
-    (a.hasBase ? `<span>入金合计 <b>${fmt(a.deposits)}</b> 元</span><span>总资产 <b>${fmt(a.ta)}</b> 元</span>` : '') +
-    (data.dates.length
-      ? `<span>区间 <b>${data.dates[0]} → ${data.dates[data.dates.length - 1]}</b></span>`
-      : `<span>区间 <b>等待导入</b></span>`);
+  const tile = (k, v, sign, unit, wide) =>
+    `<div class="ana-tile${wide ? ' kt-tile--wide' : ''}"><span class="ana-tile-k">${k}</span><span class="ana-tile-v"${sign ? ` data-sign="${sign}"` : ''}>${v}${unit ? '<small>元</small>' : ''}</span></div>`;
+  const pnlSign = a.pnl > 0 ? 'pos' : a.pnl < 0 ? 'neg' : 'na';
+  const dates = data.dates || [];
+  trendMetaText = dates.length ? `区间 ${dates[0]} → ${dates[dates.length - 1]}` : '区间 等待导入';
+  trendBodyHtml =
+    `<div class="ana-tiles cols-2 kt-tiles">` +
+      tile('持有市值', fmt(s.mv), '', true) +
+      tile('持有成本', fmt(s.cost), '', true) +
+      tile('持有盈亏', signed(a.pnl), pnlSign, true, !a.hasBase) +
+      (a.hasBase
+        ? tile('入金合计', fmt(a.deposits), '', true) + tile('总资产', fmt(a.ta), '', true, true)
+        : '') +
+    `</div>`;
+  renderTrendSheet();
 }
 
 // 累计盈亏逐日 OHLC（持仓走势与持有回撤共用同一口径）：
@@ -3861,7 +3933,9 @@ function showEmptyStrategy(key) {
   // 无持仓时不展示瀑布图与行业分析
   EXTRA_CARDS.forEach(id => { const c = $(id); if (c) c.style.display = 'none'; });
   renderExtra({ holdings: [] });
-  $('statStrip').innerHTML = '<span>暂无买卖记录：到设置页「账本流水导入」批量导入，或点走势卡头「添加明细」逐笔手动添加</span>';
+  trendBodyHtml = '<p class="kt-empty ana-note">暂无买卖记录：到设置页「账本流水导入」批量导入，或点走势卡头「添加明细」逐笔手动添加</p>';
+  trendMetaText = '暂无数据';
+  renderTrendSheet();
   $('srcBadge').textContent = label;
   $('navAdd').style.display = '';
   $('navUpd').style.display = 'none';
@@ -4033,7 +4107,7 @@ $('btnRefresh').addEventListener('click', async () => {
   });
 })();
 
-/* KPI 口径：手机没有 hover，点按标签弹 toast；桌面同时保留 title */
+/* KPI 口径弹窗：手机没有 hover，点按标签打开弹窗；桌面同时保留 title */
 (function () {
   const TIPS = {
     '总资产': '总资产 = 入金合计 + 持仓盈亏 + 货币收益 + 清仓盈亏；无入金基数时取持仓市值',
@@ -4041,17 +4115,46 @@ $('btnRefresh').addEventListener('click', async () => {
     '持仓盈亏': '持仓盈亏 = 持仓市值 − 持仓成本；成本按 FIFO 含费用、现金分红摊薄成本',
     '今日盈亏': '今日盈亏 = Σ(现价 − 昨收) × 股数；百分比分母为 Σ(昨收 × 股数)'
   };
+  function openKpi(el) {
+    const name = (el.textContent || '').trim();
+    const tip = TIPS[name];
+    if (!tip) return;
+    const card = el.closest ? el.closest('.card.metric') : null;
+    const val = card ? card.querySelector('.m-val') : null;
+    const sub = card ? card.querySelector('.m-sub') : null;
+    const subTxt = sub ? (sub.textContent || '').trim() : '';
+    $('kpiTitle').textContent = name;
+    $('kpiVal').innerHTML = val ? val.innerHTML : '—';
+    $('kpiSub').innerHTML = sub ? sub.innerHTML : '';
+    $('kpiSub').hidden = !subTxt;
+    $('kpiTip').textContent = tip;
+    const m = $('kpiMask');
+    m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+  }
+  function closeKpi() {
+    const m = $('kpiMask'); if (!m) return;
+    m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.metric-grid.top .card.metric .m-label'), el => {
     const tip = TIPS[(el.textContent || '').trim()];
     if (!tip) return;
     el.setAttribute('role', 'button');
     el.tabIndex = 0;
     el.title = tip;
-    const fire = () => toast(tip, 2600);
+    el.setAttribute('aria-haspopup', 'dialog');
+    el.setAttribute('aria-controls', 'kpiSheet');
+    const fire = () => openKpi(el);
     el.addEventListener('click', fire);
     el.addEventListener('keydown', ev => {
       if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fire(); }
     });
+  });
+  $('kpiClose').addEventListener('click', closeKpi);
+  $('kpiMask').addEventListener('click', e => { if (e.target === $('kpiMask')) closeKpi(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('kpiMask').classList.contains('show')) closeKpi();
+    if ($('kTrendMask').classList.contains('show')) closeTrendSheet();
   });
 })();
 

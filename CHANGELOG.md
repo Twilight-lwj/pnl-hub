@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.4.1 - 2026-12-28
+
+**走势统计与 KPI 口径改弹窗 · 默认折线走势 · 最近调仓置顶 · 各页首卡同距**
+
+- **持仓走势弹窗**：移除走势卡内联「持仓统计 ▾」折叠条（`#statFold` / `#statStrip` / `pnl_stat_fold_v1`）；点「持仓走势」卡片标题（`#kTrendOpen`）打开底部弹窗「持仓走势」（`#kTrendMask` / `#kTrendSheet`）：meta 显示区间，磁贴展示持有市值 / 持有成本 / 持有盈亏（红涨绿跌）/ 入金合计 / 总资产（通栏）；空态保留导入提示。
+- **KPI 口径弹窗**：顶栏四卡标题（总资产 / 持仓市值 / 持仓盈亏 / 今日盈亏）点按由 toast 改为底部弹窗（`#kpiMask` / `#kpiSheet`），显示指标名、当前值（保留千分位与红绿）、副值与口径说明；保留 `title`、键盘 Enter/Space 可达，Esc / 点遮罩 / 关闭键可关。
+- **默认折线走势**：持仓走势「折线走势 / K线走势」按钮换位（`#kType` 折线在前且 `.active`），默认 `kType = 'line'`，图例 `data-type="line"` 同步；最高 / 最低标注仍仅在「全部」+ K 线走势显示。
+- **复盘页**：最近调仓（`#rbRecentCard`）移到最上——最近调仓 → 回调榜单 → 踏空榜单；横屏下回调 / 踏空并排、最近调仓通栏。
+- **顶栏与首卡间距**：移除复盘 / 分析 / 股息三页 `header.ana-head` 说明行与页内隐藏标题；分析 / 股息状态胶囊（`#anaState` / `#valState`）内嵌顶栏时间行 `.time-line`（仅这两页显示）；各页顶栏到底部首卡间距实测 10px，与组合页一致。
+- **字号**：分析页 / 股息页股票名称 20px（`--ink-fs-title-page`，≤330px 降 15px），复盘页股票名称 15px（`--ink-fs-title-section`）。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.4.1 / versionCode 50**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 更新至 **520 项通过 / 0 失败**。
+
 ## 1.4.0 - 2026-12-28
 
 **改名「价值投资」· 买卖复盘页独立 · 底部导航栏（悬浮 / 实体）· 组合页卡片换位**
