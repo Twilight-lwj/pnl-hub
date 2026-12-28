@@ -2,6 +2,67 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.3.46 - 2026-12-28
+
+**顶栏四卡收紧 · 字阶精简（删 mono / reading / display-2xl，18/26 统一 20）· 走势卡改版 · 坚果云备份折叠 · 回调/踏空榜修正**
+
+- **顶栏四卡**：新增 `--ink-fs-metric-lg`（手机 20/26、桌面 22/28）仅用于 `.m-val`；卡片内距 10/12、数值上距 3、副行上距 2、宽卡小指标行内距 1，四卡与宽卡同高 82，底部留白 15px → 1px；≤330 降档补 `!important`。
+- **字阶精简为 11 个 role（6 文本 + 5 数值）**：删 `mono`（`--ink-font-mono / --ink-fs-mono / --ink-lh-mono`、`.ink-mono`）、删 `reading`（`--ink-font-reading / --ink-fs-reading / --ink-lh-reading`、`.ink-reading`）、删 `display-2xl`（`--ink-fs-display-2xl / --ink-lh-display-2xl`、`.ink-display-2xl`、`--ink-font-display`）；手机端 `--ink-fs-micro` 10.5→11px、`CH_FS.axis` 10.5→11、`fitBtnText` fsMin 10.5→11；`display-l / title-page / metric / metric-lg` 手机统一 20/26、桌面 22/28；≤360 持仓表字距 -.6px；≤380 顶栏左右 8 / gap 4 / 按钮组 4 / 刷新键左边距 0（20px 标题完整显示）。手机端实际字号仅剩 11 / 13 / 15 / 20 / 32 五档。
+- **走势卡改版**：图例移到卡片底部（DOM `#kLegend`：累计盈亏 / 盈亏线 / 零轴，空态隐藏）；工具条 `.chart-tools.k-tools` 左 `#kType`（K线走势 / 折线走势）右 `#kRange`（30日 / 90日 / 全部）；折线模式 series[0] 改收盘折线（2px 红），最高/最低、盈亏线、零轴保留，图例图标随类型切换；grid top 40→24；≤345 五键内距 4px、字号 micro 11px。
+- **坚果云备份折叠**：标题右侧 `#nsFold`（展开 ▾ / 收起 ▴），默认收起只露「云端恢复 / 立即备份」与状态行，展开显示邮箱 / 许可密码 / 目录与说明，状态记 `pnl_ns_fold_v1`；按钮「从云端恢复」→「云端恢复」。
+- **设置页**：移除最底部「返回」按键（`#setClose` 及监听）。
+- **回调 / 踏空榜修正**：回调榜仅取下跌（`chg < 0`）升序 TOP6、踏空榜仅取上涨（`chg > 0`）降序 TOP6，不再互相凑数；回调榜不足 6 条整卡隐藏；已卖出个股行情失败改 60 秒冷却重试（`rbQuoteFailAt`），手动刷新 / 更新明细时 `rbRefreshSold()` 并行重取已卖出个股现价覆盖 `rbQuoteCache`。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.46 / versionCode 47**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 增至 **480 项通过**。
+
+## 1.3.45 - 2026-12-28
+
+**P1 交互补全 + P2 呈现：持仓表排序与盈亏行底纹 · 刷新 loading · 走势区间 · KPI 千分位/口径 · 导出 CSV**
+
+- **持仓明细表头排序**：市值 / 持有盈亏 / 收益率 / 占比 四列可点（`.th-sort`，`aria-sort` 同步、`▲/▼` 指示）；默认市值升序，同列点按 asc ⇄ desc，换列默认降序；排序只在内存（`holdSort`），刷新行情重渲染时保留；同值按市值兜底。排序表头内距收紧（`.th-sort` padding `4px 1px`、`th[aria-sort]` 左右 1px），箭头 `.th-ar` 由固定 8px 改为按内容自适应，避免「市值▲」与「持有盈亏」相贴（390 / 360 宽下间隙 3px+）。
+- **盈亏行浅底**：`--ink-row-pos-bg`（日 `rgba(198,40,40,.08)` / 夜 `rgba(255,107,107,.12)`）与 `--ink-row-neg-bg`（日 `rgba(15,138,95,.08)` / 夜 `rgba(52,211,153,.12)`），红涨绿跌，只染个股行；打印时背景置透明。
+- **行情刷新 loading**：`setQuoteBusy(on)` — `#btnRefresh` 禁用 + `is-busy` 旋转小圈、`.metric-grid.top` 与 `#kCard` 加 `is-loading`（opacity .55）；`state.quoting` 防并发重复请求，`finally` 恢复；`prefers-reduced-motion` 下关闭动画与过渡。
+- **走势区间 30 / 90 / 全部**：`#kRange` 组按钮，切换只改 `dataZoom[0].start`（`kWin`），不做框选；默认「全部」。
+- **KPI 口径点按**：总资产 / 持仓市值 / 持仓盈亏 / 今日盈亏四个标签可点（`role="button"`、`tabIndex=0`、Enter/Space 触发），手机弹 toast、桌面保留 `title`。
+- **KPI 金额千分位**：`fmtKpi` / `signedKpi` 仅用于显示层，7 位以内千分位（`442,240.00`），≥1e7 走万（`1234.6万`）、≥1e8 走亿（`12.35亿`）；`maxDD` 同步；计算与 `title` 仍走 `fmt`。
+- **持仓明细导出 CSV**：表头「导出 CSV」按钮（`#holdCsv`），UTF-8 BOM、与表格同源公式与当前排序、含汇总行。
+- **样式与 token**：股票卡片文本位置覆盖（`.ana-row` 两列等宽、`ana-kv-*` / `val-kv-*` 标签左值右、长名截断）；夜间 `--ink-cap-pos-ink` `#FF7676 → #FF6B6B`、夜间 Dock 滑块 `rgba(140,150,242,.17)`；≤380 顶栏标题省略、≤330 极窄屏兜底（KPI 数值降档、求值卡片「名称 + 次数」弹性列）。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.45 / versionCode 46**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 增至 **454 项通过**。
+
+## 1.3.44 - 2026-12-28
+
+**图表配色统一：企业类型条 8 槽位色值微调**
+
+- **`bucketColors()` 色值微调**（企业类型横向条，槽位顺序 国有 / 私营 / 外资 / 合资 / 集体 / 港澳台 / 其他 / 未分类）：
+  - 日间：橙 `#A86412 → #BE7C24`、青 `#1F7A8C → #2B93A6`、绿 `#5C7A1F → #75962B`
+  - 夜间：紫 `#C3A4E8 → #A994D6`、绿 `#A8C95E → #98BE56`
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.44 / versionCode 45**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 438 项通过。
+
+## 1.3.43 - 2026-12-28
+
+**第二批微调：夜间 token 对比 · Dock 图标选中态（夜间主色）**
+
+- **夜间 token 微调**：`--ink-surface-alt` `#1F1F22 → #232326`（次表面回到主表面附近）；`--ink-border` `#3D3D3D → #45454A`（分割线更清晰）；`--ink-cap-pos-ink` `#FF8A8A → #FF7676`（盈利胶囊文字更饱和）。
+- **Dock 图标选中态**：新增 `--ink-dock-icon-off / --ink-dock-icon-on`——日间两者均 `#000000`（保持「图标不变色、选中只由滑块表达」）；夜间未选中 `#8E8E8E`、选中 `#8C96F2` 主色。夜间滑块 `--ink-dock-solid-pill` 由 `#333338` 改 `var(--ink-primary-soft)`（主色 12% 淡底），`--ink-dock-solid-icon` 由 `#FFFFFF` 改 `#8E8E8E`。`.ink-dock-item` 图标色改取 `--ink-dock-icon-off`（含 `.pressed`），新增 `[aria-selected="true"]` 及 `.pressed` 取 `--ink-dock-icon-on`。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.43 / versionCode 44**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 438 项通过。
+
+## 1.3.42 - 2026-12-28
+
+**第一批微调：指标卡间距 8px · 夜间 token 对比微调**
+
+- **间距**：`.metric-grid` 的 `gap` 与 `margin-bottom` 由 7px 调到 8px；顶部宽卡三行小指标 `.metric-grid.top .ms-item` 上下内距 `1px 0 → 2px 0`，六项数值行距更松。
+- **夜间 token 微调**：`--ink-surface-alt` `#1A1A1A → #1F1F22`（深色次表面与主表面拉开层次）；`--ink-text-tertiary` `#9A9A9A → #A6A6A6`（三级文字提亮）；`--ink-cap-pos-ink` `#FF9A9A → #FF8A8A`（盈利胶囊文字更饱和）；`--ink-dock-solid-pill` `#000000 → #333338`（Dock 滑块在深色底上可辨）。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.42 / versionCode 43**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 438 项通过。
+
+## 1.3.41 - 2026-12-28
+
+**全站样式并入 Inkline token 体系 · 图表字号统一 CH_FS · 字体改系统字体栈**
+
+- **全站旧变量替换为 `--ink-*` token**：v8–v11 样式层里的本地变量（`--bg / --card / --ink / --ink2 / --ink3 / --line / --edge / --edge-strong / --surface-2 / --surface-3 / --accent* / --red / --green / --blue / --gold / --amber* / --warn* / --r-*`）全部改写为 Inkline token 并删除旧定义——页面底色 `--ink-canvas`（日 `#FFFFFF` / 夜 `#000000`）、卡片 `--ink-surface`（日 `#EEF0F4` / 夜 `#242424`）、主色 `--ink-primary`（日 `#3F49AD` / 夜 `#5B68D6`）、涨跌 `--ink-danger` / `--ink-success`、圆角 `--ink-r-sm 10 / -md 12 / -lg 14`、间距 `--ink-s-3 12 / -s-4 16`；日夜仍由 `body.dark` 一套开关切换。
+- **字体改系统字体栈**：移除内嵌 `WenYuan Round`（约 1.9MB）与 `Maple Mono`（约 26KB）两个 `@font-face`，界面字体改 `--ink-font-interface`（Nunito / Noto Sans CJK SC / PingFang SC…），图表字体 `CHART_FONT` 改 Outfit / Nunito / Noto Sans CJK SC；页面体积 5.0MB → 3.1MB，离线仍可打开。
+- **ECharts 字号统一**：新增 `CH_FS = { axis: 10.5, legend: 11, tip: 11 }`，走势图与三张环形图的轴标签 / 图例 / tooltip / 最高最低标注全部由字面量 9 / 10 / 11 改为 `CH_FS.*`；日期标签量宽同步取 `CH_FS.axis`。
+- **顶栏自动缩字下限**：`fitBtnText` 最小字号由 8px 提到 10.5px（micro 档），不再把按钮文字缩到不可读。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.3.41 / versionCode 42**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 同步被替换的 token 文本断言（438 项通过）。
+
 ## 1.3.4 - 2026-12-28
 
 **求值 / 分析页卡片全胶囊化 · 全站字号统一 13 个 role · Inkline token 补全**
