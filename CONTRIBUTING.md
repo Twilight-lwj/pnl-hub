@@ -25,7 +25,7 @@
 ```bash
 # 结构与凭据
 for f in README.md LICENSE .gitignore; do [ -s "$f" ] || echo "缺 $f"; done
-git ls-files | grep -Ei '\.(apk|AppImage)$' && echo "有产物入库" || echo "无产物入库"
+git ls-files | grep -Ei '\.apk$' && echo "有产物入库" || echo "无产物入库"
 
 # 提交身份不暴露私人邮箱
 git log --all --format='%ae' | sort -u

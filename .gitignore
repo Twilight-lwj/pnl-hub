@@ -6,7 +6,6 @@
 # 构建产物（不入库；按 docs/packaging.md 构建，成品统一落在 发行版/）
 发行版/
 *.apk
-*.AppImage
 *_安卓内嵌页_*.html
 dist/
 build/

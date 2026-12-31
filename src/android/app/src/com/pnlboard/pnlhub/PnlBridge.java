@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
  *   PnlAndroid.nsRequest(id, method, user, pass, path, probe, body, keep)
  *       → 完成后回调页面 window.__pnlNsDone(id, status, jsonBody)
  *
- * nsRequest 把坚果云 WebDAV 请求放在后台线程跑，语义与桌面壳 源码/linux/app.py 的 /ns 中继一致：
+ * nsRequest 把坚果云 WebDAV 请求放在后台线程跑（绕开 WebView 的 CORS 限制）：
  *   probe=1        确保目录存在 + 探活，返回 {ok, mkdir?}
  *   path 以 / 结尾  PROPFIND Depth:1 列目录，返回 {files:[...]}
  *   PUT / POST     上传；404/409 时先建目录再重试；成功后按 keep 清理旧备份

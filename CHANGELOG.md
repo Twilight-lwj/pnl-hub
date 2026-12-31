@@ -2,6 +2,18 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.5.0 - 2026-12-31
+
+**Inkline 2.0 界面重构（蜜金主题色 · 系统字体栈 · v2 字阶与圆角）· 移除 Linux 桌面壳**
+
+- **设计系统对齐 inkline v2.0.0**：以 `Twilight-lwj/inkline` v2.0.0 的 `tokens/inkline.tokens.css` 与 `css/inkline.css` 为基准重写令牌层与组件层——默认主题色改为蜜金 `#F8C91C`（`--ink-accent` 实底 / `--ink-on-accent` 深色字 / `--ink-accent-text` 文字色，日 `#856904`、夜 `#F8C91C`）；灰底白卡表面体系（日 `#F5F6F7` 画布 / `#FFFFFF` 白卡 / `#F3F4F5` 软面 / `#E8EAED` 按压，夜 `#000000` / `#242424` / `#2E2E2E` / `#3A3A3C`）；圆角阶梯 `--ink-r-xs 6 / sm 10 / md 14 / lg 20 / xl 24 / 2xl 28 / full 999`；字阶 11+1 档全部 `calc(px * --ink-font-scale)`：display-xl 32/40、metric-lg 24/32、metric 20/26、display-l 18/24、title-page 20/26、title-section 16/22、num 16/20、body-lg 15/19、body 14/20、control 13/18、caption 12/16、micro 11/14、nav-label 11；删除 ≥840px 自动上浮。
+- **系统字体（零内嵌字体）**：删除 4 条 `@font-face`（Outfit / Nunito base64），界面与图表统一系统字族 `--ink-font-interface`，页面体积约 3.1MB → 2.7MB。
+- **组件层**：按钮最小热区 44 / 圆角 14 / 内距 8×14 / control 600；卡片圆角 20 + `--ink-shadow-card`、卡片间距 12；输入框 40 高圆角 14 + 焦点环；底部抽屉圆角 24 + `--ink-shadow-sheet`；遮罩取 `--ink-scrim`；选中态与主按钮改蜜金实底深色字，按压反馈改中性 `--ink-pressed`；盈亏红涨绿跌改用 `--ink-cap-pos-ink #A31B1B` / `--ink-cap-neg-ink #056044`（夜 `#FF6B6B` / `#3FD6A4`）。
+- **导航栏三形态单滑块**：悬浮 Dock 栏高 56 / 内衬 4 / 滑块 44 高圆角 22 / 格宽上限 72（`--ink-shadow-dock`）；实体导航栏贴底通栏 + 18×3 短下划线（`--ink-nav-on`）；横屏 ≥720px 左侧 Rail 84px、项 68×64、竖排 accent-soft 选中块；滑块定位改为纯 CSS（`--dock-cell` × `--dock-idx`），三种形态共用同一套令牌。
+- **图表与主题**：`CHART_FONT` 走系统字族，`UP #A31B1B` / `DOWN #056044`，`palette()` 取 inkline 令牌；`applyTheme` 同步 `documentElement[data-theme]` 与 `theme-color` / 系统栏 `#F5F6F7`（夜 `#000000`）；窄屏图表工具条收紧内距并允许换行，360px 无横向溢出。
+- **移除 Linux**：删除 `src/linux/`（`app.py`、`app.desktop`、`build-appimage.sh`、`make-embedded.py`、`runtime-x86-64`、图标）及 README / docs / CHANGELOG / `.env.example` / `.gitignore` / 模板 / `PnlBridge.java` 注释 / `tools/check-version.py` 中的 Linux 与 AppImage 描述，仓库只保留 Android APK 构建链路；`src/android/build-apk.py` 支持 Windows 工具链（自动选用 `.exe` / `.bat`）。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.5.0 / versionCode 51**；`src/index.html` build 注释、README / docs / CHANGELOG 同步；`tests/test-algorithm.js` 断言更新为 inkline v2 规范，**520 项通过 / 0 失败**。
+
 ## 1.4.1 - 2026-12-28
 
 **走势统计与 KPI 口径改弹窗 · 默认折线走势 · 最近调仓置顶 · 各页首卡同距**
@@ -18,7 +30,7 @@
 
 **改名「价值投资」· 买卖复盘页独立 · 底部导航栏（悬浮 / 实体）· 组合页卡片换位**
 
-- **产品改名**：组合回撤中枢 → **价值投资**——页面 `<title>` / 顶栏 / 导出文件名 `价值投资_*.json`，Android `LABEL` 与 `strings.xml`，APK 文件名 `价值投资-发行版1.4.0.apk`，Linux `app.desktop` / 启动器文案，README 与 docs 全量同步（包名 `com.pnlboard.pnlhub`、签名证书不变，可覆盖安装）。
+- **产品改名**：组合回撤中枢 → **价值投资**——页面 `<title>` / 顶栏 / 导出文件名 `价值投资_*.json`，Android `LABEL` 与 `strings.xml`，APK 文件名 `价值投资-发行版1.4.0.apk`，README 与 docs 全量同步（包名 `com.pnlboard.pnlhub`、签名证书不变，可覆盖安装）。
 - **页面标题去「中枢」**：组合「价值投资」、复盘「买卖复盘」、分析「数据分析」、股息「股息定投」、设置「设置」；股息页副行同步「股息 · 更新 HH:MM / 股息 · 待刷新」。
 - **买卖复盘页独立**：回调榜单 / 踏空榜单 / 最近调仓三卡从组合页移入 `#tabReview`，顶栏标题「买卖复盘」并隐藏时间与按键；横屏下回调 / 踏空并排、最近调仓通栏。
 - **组合页换位**：持仓走势（`#kCard`）移到今日盈亏（`#wfDayCard`）上方；横屏排序改为 指标卡 → 持仓走势 → 今日 / 持有盈亏 → 其余卡片。
@@ -33,7 +45,7 @@
 
 **改名「组合回撤中枢」· 分析/求值卡片改版 · 极值标注与回调榜修正 · 深色 Dock 提亮**
 
-- **产品改名**：组合收益回测中枢 → **组合回撤中枢**——页面 `<title>` / 顶栏 / 导出文件名 / 无障碍标签，Android `LABEL` 与 `strings.xml`，APK 文件名，Linux `app.desktop` / 启动器文案，README 与 docs 全量同步（包名 `com.pnlboard.pnlhub`、签名密钥不变，可覆盖安装）。
+- **产品改名**：组合收益回测中枢 → **组合回撤中枢**——页面 `<title>` / 顶栏 / 导出文件名 / 无障碍标签，Android `LABEL` 与 `strings.xml`，APK 文件名，README 与 docs 全量同步（包名 `com.pnlboard.pnlhub`、签名密钥不变，可覆盖安装）。
 - **分析页股票卡片**：名称独行（`title-page` 20px，≤330 降 15px），下方 2×2 胶囊均分整宽——现价 ｜ 股息率 / 0%增速回本价格 ｜ 距回本价；新增实时股息率 `yieldText`（每股分红 ÷ 现价 × 100，2 位小数，主色），`applyPrices` 刷新时同步重算；文案 `无增长买入价`→`0%增速回本价格`、`5% 增速回本价`→`5%增速回本价格`、`差值`→`距回本价`（估值弹窗 `千金表·差值`→`距回本价`），副标题 / 空态 / aria-label 同步；胶囊高 26px、内距 `0 7px`，标签与数值统一 `--ink-fs-control` 13px（数值 700 等宽），配色同求值页（市值 `cap-val`、股息率主色、距回本价正红负绿）；≤360 / ≤330 收紧，≤330 降 micro 11px / 高 24px。
 - **求值页股票卡片**：`.val-row` 改纵向 flex，名称 20px 独行靠左，下方 `.val-row-kvs` 2×2 胶囊均分（初始成本 ｜ 距解锁价 / 预估成本 ｜ 定投次数）；标签与数值统一 13px；≤330 名称 15px、胶囊 11px。
 - **走势卡**：最高 / 最低标注仅在「全部」+ K 线走势生成（`showExt = kWin === 0 && kType === 'k'`），grid top 24 / 8 随标注显隐。
@@ -495,5 +507,5 @@
 首个公开发布。
 
 - 功能：同花顺账本导入（xlsx / csv）、FIFO + 费用回补 + 现金分红摊薄成本、持仓净值日 K 与成本基准线、多策略页管理与跨页导入、行情与分红联网刷新、坚果云 WebDAV 备份、导入导出。
-- 交付形态：网页版单文件（随仓库分发）、Android APK（WebView 壳，`com.pnlboard.pnlhub`）、Linux AppImage（可选）。
+- 交付形态：网页版单文件（随仓库分发）、Android APK（WebView 壳，`com.pnlboard.pnlhub`）。
 - 出厂为无数据空态。

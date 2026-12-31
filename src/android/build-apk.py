@@ -27,8 +27,8 @@ APP = HERE / "app"
 
 LABEL = "价值投资"
 PACKAGE = "com.pnlboard.pnlhub"
-VERSION_NAME = "1.4.1"
-VERSION_CODE = 50
+VERSION_NAME = "1.5.0"
+VERSION_CODE = 51
 MIN_SDK = 24
 TARGET_SDK = 34
 
@@ -54,16 +54,26 @@ def _find_tools():
     raise SystemExit("未找到 Android 工具链：请设 ANDROID_TOOLS 指向含 android-14/ 的目录")
 
 
+def _pick(name):
+    """按平台补全可执行文件后缀：Windows 下 build-tools 提供 aapt2.exe / d8.bat / apksigner.bat / zipalign.exe。"""
+    exts = (".exe", ".bat", ".cmd", "") if os.name == "nt" else ("",)
+    for ext in exts:
+        p = BT / (name + ext)
+        if p.exists():
+            return p
+    return BT / name
+
+
 TOOLS = _find_tools()
 BT = TOOLS / "android-14"
 _JDKS = sorted(p for p in TOOLS.glob("jdk*") if (p / "bin").is_dir())
 JDK = _JDKS[-1] if _JDKS else TOOLS / "jdk-17.0.21+9"
 JAR = TOOLS / "android-34" / "android.jar"
-AAPT2 = BT / "aapt2"
-D8 = BT / "d8"
-ZIPALIGN = BT / "zipalign"
-APKSIGNER = BT / "apksigner"
-JAVAC = JDK / "bin" / "javac"
+AAPT2 = _pick("aapt2")
+D8 = _pick("d8")
+ZIPALIGN = _pick("zipalign")
+APKSIGNER = _pick("apksigner")
+JAVAC = JDK / "bin" / ("javac.exe" if os.name == "nt" else "javac")
 
 
 def _find_ks():
@@ -84,8 +94,13 @@ if not KS_PASS:
 
 
 def run(cmd, cwd=None):
+    cmd = [str(c) for c in cmd]
+    if os.name == "nt" and cmd[0].lower().endswith((".bat", ".cmd")):
+        cmd = ["cmd", "/c"] + cmd
     env = dict(os.environ)
     env["PATH"] = str(JDK / "bin") + os.pathsep + env.get("PATH", "")
+    if os.name == "nt":
+        env["JAVA_HOME"] = str(JDK)
     env["LC_ALL"] = "C.UTF-8"
     env["JAVA_TOOL_OPTIONS"] = (
         "-Dfile.encoding=UTF-8 -Dsun.jnu.encoding=UTF-8 "

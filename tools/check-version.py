@@ -248,22 +248,6 @@ def main() -> int:
         check_value(rep, "docs/features.md", "导出标记 __ver",
                     r"__ver='v([\d.]+)'", version, required=False)
 
-    # ---------- 独立版本线：只要求内部自洽 ----------
-    linux_app = read("src/linux/ledger-app.py")
-    linux_sh = read("src/linux/build-linux.sh")
-    if linux_app is not None and linux_sh is not None:
-        rep.section("独立线（Linux 壳，不随页面版本走，只要求内部自洽）")
-        app_ver = grab(linux_app, r'^VERSION\s*=\s*"([\d.]+)"')
-        sh_ver = grab(linux_sh, r"^VER=([\d.]+)")
-        if app_ver and sh_ver:
-            ok = app_ver[0] == sh_ver[0]
-            rep.add(ok, "src/linux/", "build-linux.sh VER == ledger-app.py VERSION", sh_ver[0])
-            if not ok:
-                rep.note(f"启动器写 {app_ver[0]}、构建脚本写 {sh_ver[0]}，"
-                         f"会导致产物名与 --version 输出不一致")
-        if app_ver and app_ver[0] != version:
-            rep.note(f"Linux 壳停在 {app_ver[0]}，页面已是 {version}（已知的独立线，不算错误）")
-
     # ---------- 本地发行版产物 ----------
     rep.section("发行版产物")
     label_m = re.search(r'LABEL\s*=\s*"([^"]+)"', build_apk or "")

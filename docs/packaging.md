@@ -5,7 +5,7 @@
 **发行以 GitHub Release 为准**：构建完当版 APK 后立即上传到对应 tag 的 Release（资产名 `pnlhub-<版本>.apk`），
 本地不存档——`发行版/` 只是构建输出目录，用完即清。要旧版本请回对应提交重建，或在 Release 页下载。
 
-当前**只发布 APK**，不再构建 Linux AppImage（`src/linux/` 保留但停用，见 §六）。
+当前**只发布 Android APK**（仓库只保留 Android 构建链路，不再提供桌面壳）。
 
 ---
 
@@ -26,6 +26,7 @@
 
 工具链目录约定：`ANDROID_TOOLS` 指向一个含 `android-14/`、`android-34/` 与 `jdk-*/` 的目录。脚本按
 `$ANDROID_TOOLS` → `~/android-tools` → `/opt/android-tools` → `/usr/local/android-tools` 依次探测，都没有就报错退出。
+Windows 上同样可用：脚本会自动选用 `aapt2.exe` / `zipalign.exe` 并以 `cmd /c` 调用 `d8.bat` / `apksigner.bat`，`android-14/` 即 build-tools 34.0.0 目录。
 
 > `android.jar` 不在 build-tools 里，需单独取一份 platform 包（官方 `platform-34-ext7_r03.zip`），
 > 解压出 `android-34/android.jar` 放进工具链目录即可。它只在编译期使用，不进仓库。
@@ -72,7 +73,7 @@ printf '%s' '把口令写这里' > 密钥/keystore.pass && chmod 600 密钥/keys
 ```bash
 cd 价值投资
 ANDROID_TOOLS=/path/to/android-tools python3 src/android/build-apk.py
-# 产物：发行版/价值投资-发行版1.4.1.apk
+# 产物：发行版/价值投资-发行版1.5.0.apk
 ```
 
 脚本七步，任何一步不过都会中止：
@@ -103,20 +104,13 @@ ANDROID_TOOLS=/path/to/android-tools python3 tools/release.py
 构建完自动校验：`aapt2 dump badging` 的包名/应用名/versionName/versionCode/minSdk/targetSdk/启动 Activity；
 `apksigner verify` 的签名 DN 与证书指纹；`zipalign -c` 对齐；ZIP 内 `assets/index.html` 与页面源码逐字节相同。
 
-## 六、关于 Linux 包（已停用）
-
-Linux 形态已停用，本节仅作历史说明。
-
-`src/linux/` 下的 `app.py`（本地 HTTP 服务 + 坚果云 WebDAV 中继）、`app.desktop`、`runtime-x86-64`、
-`build-appimage.sh` 均已停用，保留是为了必要时能回滚出旧版本的桌面形态。若确需重建，参考历史版本文档。
-
-## 七、构建后校验
+## 六、构建后校验
 
 ```bash
 cd 价值投资
-sha256sum src/index.html 发行版/价值投资-发行版1.4.1.apk
-"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/价值投资-发行版1.4.1.apk | head -8
-"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/价值投资-发行版1.4.1.apk | head -6
+sha256sum src/index.html 发行版/价值投资-发行版1.5.0.apk
+"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/价值投资-发行版1.5.0.apk | head -8
+"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/价值投资-发行版1.5.0.apk | head -6
 node tests/test-algorithm.js | tail -3
 ```
 
@@ -124,7 +118,7 @@ node tests/test-algorithm.js | tail -3
 - **APK 逐字节可复现**：同一源码 + 同一密钥 + 同一工具链，两次构建得到同一个 sha256，可以直接拿哈希当发布指纹。
   注意 `classes.dex` 由 javac/d8 生成，换 JDK 或 build-tools 版本会改变结果——换工具链后哈希变了属正常，不是产物出错。
 
-## 八、版本号同步点
+## 七、版本号同步点
 
 版本号**只有一处**：
 
@@ -142,7 +136,7 @@ node tests/test-algorithm.js | tail -3
 python3 tools/check-version.py
 ```
 
-## 九、常见故障
+## 八、常见故障
 
 | 现象 | 原因 | 处理 |
 |---|---|---|
