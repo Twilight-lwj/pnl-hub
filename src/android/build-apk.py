@@ -27,8 +27,8 @@ APP = HERE / "app"
 
 LABEL = "价值投资"
 PACKAGE = "com.pnlboard.pnlhub"
-VERSION_NAME = "1.5.0"
-VERSION_CODE = 51
+VERSION_NAME = "1.5.1"
+VERSION_CODE = 52
 MIN_SDK = 24
 TARGET_SDK = 34
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F5F6F7">
 <title>价值投资</title>
-<!-- build v1.5.0 -->
+<!-- build v1.5.1 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -112,7 +112,7 @@ document.head.appendChild(sc);})();</script>
   .ms-label{ font-size:var(--ink-fs-caption); font-weight: 700; color: var(--ink-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;line-height:var(--ink-lh-caption);}
   /* 六个数值必须完整显示：字号随屏宽收缩 + 等宽数字 + 不省略 */
   .ms-val{
-    font-size:var(--ink-fs-num); font-weight: 700; color: var(--ink-text-primary);
+    font-size:calc(var(--ink-fs-num) - 2px); font-weight: 700; color: var(--ink-text-primary);
     white-space: nowrap; overflow: visible; letter-spacing: -.3px; font-variant-numeric: tabular-nums;line-height:var(--ink-lh-num);}
   .ms-item.tappable { cursor: pointer; }
   /* 可点项（货币收益 / 累计分红）不再挂 ⓘ 角标：那个符号会把四个字挤成省略号。
@@ -165,7 +165,7 @@ document.head.appendChild(sc);})();</script>
   .wf-row { display: flex; flex-direction: column; }
   .wf-row .chart-card { min-width: 0; }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
-  .c-title{ font-size:var(--ink-fs-title-section); font-weight: 700; color: var(--ink-text-primary); display: flex; align-items: center; gap: 6px;line-height:var(--ink-lh-title-section);}
+  .c-title{ font-size:calc(var(--ink-fs-title-section) - 1px); font-weight: 700; color: var(--ink-text-primary); display: flex; align-items: center; gap: 6px;line-height:var(--ink-lh-title-section);}
   .c-badge{ font-size:var(--ink-fs-micro); font-weight: 500; color: var(--ink-accent-text); background: var(--ink-primary-soft); border-radius: var(--ink-r-sm); padding: 1px 6px;line-height:var(--ink-lh-micro);}
   .c-sub{ font-size:var(--ink-fs-caption); color: var(--ink-text-tertiary); margin-bottom: 7px; line-height:var(--ink-lh-caption); }
   .mini-btn{
@@ -420,7 +420,7 @@ document.head.appendChild(sc);})();</script>
 .tab,.mini-btn,.btn,.btn.plain,.ghost-btn,.ok-btn,.nav-upd{
   background:var(--ink-btn-bg);border:1px solid var(--ink-btn-line);color:var(--ink-text-primary);box-shadow:none;
 }
-/* 选中 / 主按钮：蜜金实底 + 深色字（inkline --ink-accent / --ink-on-accent，日/夜同一 hex） */
+/* 选中 / 主按钮：墨线靛蓝实底 + 白色字（inkline --ink-accent / --ink-on-accent，日/夜同一 hex） */
 .tab.active,.mini-btn.active,.range-group .mini-btn.active,.seg .mini-btn.on,.btn.primary,.ok-btn{
   background:var(--ink-accent);border-color:transparent;color:var(--ink-on-accent);
 }
@@ -449,12 +449,12 @@ input,select,textarea,button{-webkit-tap-highlight-color:transparent}
 /* ---- 字阶覆盖（全部取 inkline v2 角色令牌，无字面量字号） ---- */
 .brand{font-size:var(--ink-fs-title-page)!important;line-height:var(--ink-lh-title-page);font-weight:600}
 .metric .m-val,.card.metric .m-val{font-size:var(--ink-fs-metric)!important;line-height:var(--ink-lh-metric);}
-.c-title{font-size:var(--ink-fs-title-section)!important;line-height:var(--ink-lh-title-section);font-weight:600}
+.c-title{font-size:calc(var(--ink-fs-title-section) - 1px)!important;line-height:var(--ink-lh-title-section);font-weight:600}
 .m-label{font-size:var(--ink-fs-caption)!important;line-height:var(--ink-lh-caption);}
 .m-sub{font-size:var(--ink-fs-caption)!important;line-height:var(--ink-lh-caption);}
 .m-note,.c-sub,.ms-label,.nav-label{font-size:var(--ink-fs-caption)!important;line-height:var(--ink-lh-caption);}
 .c-badge{font-size:var(--ink-fs-micro)!important;line-height:var(--ink-lh-micro);}
-.ms-val{font-size:var(--ink-fs-num)!important;line-height:var(--ink-lh-num);}
+.ms-val{font-size:calc(var(--ink-fs-num) - 2px)!important;line-height:calc(var(--ink-lh-num) - 2px);}
 .tab,.mini-btn,.btn,.ghost-btn,.ok-btn,.nav-upd,.seg .mini-btn{font-size:var(--ink-fs-control)!important;line-height:var(--ink-lh-control);}
 
 /* ---- 卡片：inkline v2 白卡 r20 + shadow-card（日间白卡浮在 #F5F6F7 画布上） ---- */
@@ -486,12 +486,12 @@ button:focus-visible{outline:var(--ink-focus-w) solid var(--ink-focus)!important
 .k-tools .mini-btn{padding-left:8px!important;padding-right:8px!important}
 /* 宽屏：指标数值升到 metric-lg（inkline v2 24/32），与 KPI 卡宽度匹配 */
 @media (min-width:600px){
-  .metric-grid.top .card.metric .m-val{font-size:var(--ink-fs-metric-lg)!important;line-height:var(--ink-lh-metric-lg)!important}
+  .metric-grid.top .card.metric .m-val{font-size:calc(var(--ink-fs-metric-lg) - 2px)!important;line-height:calc(var(--ink-lh-metric-lg) - 2px)!important}
 }
 /* ================= Inkline 2.0 设计系统（pnl-hub 内嵌版）：令牌 / 字阶 =================
    依据 inkline v2.0.0（tokens/inkline.tokens.css + css/inkline.css）：
    · 灰底白卡：日 #F5F6F7 画布 → #FFFFFF 白卡 → #F3F4F5 卡内软面；夜 #000 → #242424 → #2E2E2E
-   · 默认主题色蜜金 #F8C91C；正文 / 标题 / 金额默认系统字族（零内嵌字体、零网络字体请求）
+   · 默认主题色墨线靛蓝 #3F49AD（inkline 27+1 兼容色）；正文 / 标题 / 金额默认系统字族（零内嵌字体、零网络字体请求）
    · 圆角阶梯 6 / 10 / 14 / 20 / 24 / 28 / 999；11+1 档字阶全部随 --ink-font-scale
    · 页面日夜开关沿用 body.dark（与既有四模式主题切换同一开关） */
 :root{
@@ -600,12 +600,12 @@ button:focus-visible{outline:var(--ink-focus-w) solid var(--ink-focus)!important
   --ink-paper-bg: #FFFEFA; --ink-paper-border: #E8E7DD; --ink-paper-rule: #E8E7DD; --ink-paper-ink: #292D31; --ink-paper-muted: #8C8D88; --ink-paper-soft: #F7F7F2;
   --ink-paper-font-size: 24px; --ink-paper-lh: 1.45;
 
-  /* 品牌与主题色：默认蜜金 #F8C91C（inkline 27+1 主题色之首） */
+  /* 品牌与主题色：墨线靛蓝 #3F49AD（inkline 27+1 第 28 兼容色 inklineIndigo，派生值与 computeAccentTokens 一致） */
   --ink-brand: #3F49AD;
-  --ink-accent: #F8C91C; --ink-accent-rgb: 248,201,28; --ink-accent-hover: #EEBD07; --ink-accent-pressed: #D5A907;
-  --ink-accent-text-light: #856904; --ink-accent-text-dark: #F8C91C;
+  --ink-accent: #3F49AD; --ink-accent-rgb: 63,73,173; --ink-accent-hover: #374097; --ink-accent-pressed: #303884;
+  --ink-accent-text-light: #3F49AD; --ink-accent-text-dark: #878ED3;
   --ink-accent-soft: rgba(var(--ink-accent-rgb), .12); --ink-accent-softer: rgba(var(--ink-accent-rgb), .06); --ink-accent-soft-line: rgba(var(--ink-accent-rgb), .26);
-  --ink-on-accent: #25282C; --ink-accent-text: var(--ink-accent-text-light);
+  --ink-on-accent: #FFFFFF; --ink-accent-text: var(--ink-accent-text-light);
 
   /* primary 兼容别名（旧业务样式仍可沿用；文字请用 primary-ink / accent-text） */
   --ink-primary: var(--ink-accent); --ink-primary-ink: var(--ink-accent-text); --ink-primary-soft: var(--ink-accent-soft);
@@ -1268,28 +1268,28 @@ body.val-sheet .ink-dock{opacity:0;pointer-events:none}
   }
   .rb-row:last-child { border-bottom: 0; padding-bottom: 2px; }
   .rb-row--opp { grid-template-columns: 18px minmax(0, 1fr) auto; }
-  .rb-row--recent { grid-template-columns: 16px 42px minmax(0, 1fr) auto 48px; min-height: 34px; padding: 6px 2px; column-gap: 8px; }
+  .rb-row--recent { grid-template-columns: 16px 42px minmax(0, 1fr) auto auto; min-height: 34px; padding: 6px 2px; column-gap: 8px; }
   .rb-rank{ font-size:var(--ink-fs-num); font-weight: 700; color: var(--ink-warning-ink); text-align: center; font-variant-numeric: tabular-nums;line-height:var(--ink-lh-num);}
   .rb-main { min-width: 0; }
-  .rb-name{ font-size:var(--ink-fs-title-section); font-weight: 700; color: var(--ink-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;line-height:var(--ink-lh-title-section);}
+  .rb-name{ font-size:calc(var(--ink-fs-title-section) - 1px); font-weight: 700; color: var(--ink-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;line-height:var(--ink-lh-title-section);}
   .rb-sub{ font-size:var(--ink-fs-caption); color: var(--ink-text-tertiary); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;line-height:var(--ink-lh-caption);}
   .rb-sub b { font-weight: 700; }
-  .rb-amt{ font-size:var(--ink-fs-num); font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;line-height:var(--ink-lh-num);}
+  .rb-amt{ font-size:calc(var(--ink-fs-num) - 1px); font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;line-height:var(--ink-lh-num);}
   .rb-date{ font-size:var(--ink-fs-caption); color: var(--ink-text-secondary); white-space: nowrap; font-variant-numeric: tabular-nums;line-height:var(--ink-lh-caption);}
   .rb-tag{ font-size:var(--ink-fs-micro); font-weight: 700; text-align: center; white-space: nowrap;line-height:var(--ink-lh-micro);}
   .rb-tag--buy { color: var(--ink-danger); }
   .rb-tag--sell { color: var(--ink-success); }
   .rb-seq{ font-size:var(--ink-fs-micro); font-weight: 700; color: var(--ink-warning-ink); text-align: center; font-variant-numeric: tabular-nums;line-height:var(--ink-lh-micro);}
-  .rb-row--recent .rb-name{ font-size:var(--ink-fs-title-section); font-weight: 600;line-height:var(--ink-lh-title-section);}
+  .rb-row--recent .rb-name{ font-size:calc(var(--ink-fs-title-section) - 1px); font-weight: 600;line-height:var(--ink-lh-title-section);}
   .rb-row--recent .rb-tag { justify-self: start; }
   .rb-row--recent .rb-amt { justify-self: end; }
-  .rb-row--recent .rb-amt{ font-size:var(--ink-fs-num); color: var(--ink-text-primary);line-height:var(--ink-lh-num);}
+  .rb-row--recent .rb-amt{ font-size:calc(var(--ink-fs-num) - 1px); color: var(--ink-text-primary);line-height:var(--ink-lh-num);}
   .rb-empty{ padding: 12px 2px 4px; color: var(--ink-text-tertiary); font-size:var(--ink-fs-body); text-align: center;line-height:var(--ink-lh-body);}
   /* 更新明细（4 字）比另两键左右各宽 7px */
   .top-right #navUpd { width: calc(var(--navbtn-w, 56px) + 14px) !important; padding: 0 5px !important; }
   @media (max-width: 360px) {
     .rb-row--opp { grid-template-columns: 15px minmax(0, 1fr) auto; column-gap: 5px; }
-    .rb-row--recent { grid-template-columns: 14px 38px minmax(0, 1fr) auto 42px; column-gap: 5px; }
+    .rb-row--recent { grid-template-columns: 14px 36px minmax(0, 1fr) auto auto; column-gap: 6px; }
   }
 </style>
 <style>
@@ -1494,7 +1494,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
 
 /* 6) 顶栏四张指标卡：数值升 metric-lg（手机 20 / 桌面 22），卡内留白与行距重排撑满，宽卡三行同步收紧 */
 .metric-grid.top .card.metric{padding:10px 12px}
-.metric-grid.top .card.metric .m-val{font-size:var(--ink-fs-metric-lg)!important;line-height:var(--ink-lh-metric-lg)!important;margin-top:3px}
+.metric-grid.top .card.metric .m-val{font-size:calc(var(--ink-fs-metric-lg) - 2px)!important;line-height:calc(var(--ink-lh-metric-lg) - 2px)!important;margin-top:3px}
 .metric-grid.top .card.metric .m-sub{margin-top:2px}
 .metric-grid.top .card.wide .ms-item{padding:1px 0}
 
@@ -1507,7 +1507,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
   .topbar .brand{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media (max-width:330px){
-  .metric-grid.top .card.metric .m-val{font-size:var(--ink-fs-num)!important;line-height:var(--ink-lh-num)!important}
+  .metric-grid.top .card.metric .m-val{font-size:calc(var(--ink-fs-num) - 2px)!important;line-height:calc(var(--ink-lh-num) - 2px)!important}
   .metric-grid.top .card.metric .m-val small{display:none}
 }
 
@@ -1551,7 +1551,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     padding:6px 8px calc(4px + var(--sab,0px));
     border:0;border-top:1px solid var(--ink-nav-line);border-radius:0;
     background:var(--ink-nav-bg);box-shadow:none;
-    --dock-cell:calc(100% / 5);
+    --dock-cell:calc((100% - 16px) / 5);
   }
   body.nav-solid #inkDock .ink-dock-item{
     flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
@@ -1565,7 +1565,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
     font-weight:500;letter-spacing:0;color:var(--ink-nav-off);
   }
   body.nav-solid #inkDock .ink-dock-pill{
-    display:block;left:calc(var(--dock-idx) * var(--dock-cell) + (var(--dock-cell) - 18px) / 2);
+    display:block;left:calc(8px + var(--dock-idx) * var(--dock-cell) + (var(--dock-cell) - 18px) / 2);
     top:auto;bottom:calc(7px + var(--sab,0px));width:18px;height:3px;border-radius:2px;
     background:var(--ink-nav-on);box-shadow:none;opacity:1;
     transition:left var(--ink-mo-tab) var(--ink-ease-out),opacity var(--ink-mo-press) linear;
@@ -1584,7 +1584,7 @@ tbody tr.row-neg td.neg{color:var(--ink-cap-neg-ink)}
 .time-line .ink-state.page-state i{width:4px;height:4px}
 body.page-analysis .time-line #anaState,
 body.page-valuation .time-line #valState{display:inline-flex}
-.c-title-btn{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted var(--ink-border-control);text-underline-offset:3px}
+.c-title-btn{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:transparent;font-family:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;text-decoration:underline dotted var(--ink-border-control);text-underline-offset:3px}
 .c-title-btn:active{opacity:.6}
 .kt-tiles{margin-top:14px}
 .kt-tile--wide{grid-column:1/-1}

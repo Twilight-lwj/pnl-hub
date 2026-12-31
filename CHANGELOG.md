@@ -2,6 +2,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.5.1 - 2026-12-31
+
+**墨线靛蓝主题回归 · 表头字重统一 · 字号微调 · 导航滑块对齐 · 清仓间距修复**
+
+- **主题色改回墨线靛蓝**：默认主题色由蜜金 `#F8C91C` 改为墨线靛蓝 `#3F49AD`（inkline 27+1 兼容色 `inklineIndigo`）——`--ink-accent #3F49AD`、`--ink-accent-rgb 63,73,173`、`--ink-accent-hover #374097`、`--ink-accent-pressed #303884`、`--ink-on-accent #FFFFFF`、`--ink-accent-text` 日 `#3F49AD` / 夜 `#878ED3`；选中态、主按钮、Dock 滑块、导航短下划线同步切换。
+- **持仓走势表头字重修复**：`.c-title-btn` 去掉 `font:inherit`（改为 `font-family:inherit`），按钮式表头不再被重置回 400 字重 / 20px 行高，与「回调榜单」等普通表头一致（600 / 22px）。
+- **字号下调**：卡片表头 `.c-title` 16 → 15px；复盘榜单股票名称 `.rb-name` 16 → 15px、金额 `.rb-amt` 16 → 15px；组合页顶部六个卡片金额数值下调 2px（四卡 `.m-val` 24 → 22 / 行高 30，宽卡 `.ms-val` 16 → 14 / 行高 18，≤330px 降档同步为 18）。
+- **最近调仓间距**：金额列由定宽 48 / 42px 改为 `auto`（≤360px 为 `14px 36px minmax(0,1fr) auto auto`、间距 6px），5 位金额不再溢出贴住「清仓」。
+- **实体导航栏对齐**：滑块格宽扣除左右 8px 内距后按内容区 5 等分（`--dock-cell: calc((100% - 16px) / 5)`），18×3 短下划线精确居中于各格。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.5.1 / versionCode 52**；`tests/test-algorithm.js` 更新并新增断言，**525 项通过 / 0 失败**。
+
 ## 1.5.0 - 2026-12-31
 
 **Inkline 2.0 界面重构（蜜金主题色 · 系统字体栈 · v2 字阶与圆角）· 移除 Linux 桌面壳**
