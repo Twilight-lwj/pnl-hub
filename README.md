@@ -6,7 +6,7 @@
 
 | 项 | 值 |
 |---|---|
-| 版本 | **v1.6.0** |
+| 版本 | **v1.6.1** |
 | 发布形态 | 无数据版，出厂内置账本数据已清空，首次打开为全 0 空态 |
 | 仓库形态 | 源码仓库：构建输入、构建脚本与文档 |
 | 许可证 | 木兰宽松许可证，第 2 版，见仓库根 `LICENSE` |
@@ -18,7 +18,7 @@
 | 平台 | 载体 | 说明 |
 |---|---|---|
 | 网页版 | `src/index.html` | **随仓库分发**。完全离线单文件，ECharts 5.4.3 / SheetJS 0.18.5 已内联，双击即用 |
-| Android | 构建得到 `发行版/价值投资-发行版1.6.0.apk` | **从 GitHub Release 下载**（构建后即上传，本地不存档）。包名 `com.pnlboard.pnlhub` |
+| Android | 构建得到 `发行版/价值投资-发行版1.6.1.apk` | **从 GitHub Release 下载**（构建后即上传，本地不存档）。包名 `com.pnlboard.pnlhub` |
 
 网页版是页面源码本体，APK 由它重新构建。
 
@@ -29,6 +29,7 @@
 
 ## 功能
 
+- **顶栏三键紧凑档 · 持仓明细去股数 · 移除导出 CSV（v1.6.1）**：组合顶栏「更新明细 / 策略 / 刷新」由中档 44 高改为与图表工具条同规格的紧凑档（inkline 小档 `--sm` 几何：视觉壳 34 高 / `6px 10px` / 12·500·1.25 / r10，`::before` 44×44 热区外扩）；持仓明细表移除「股数」列（表头 / 行 / 汇总行 / 空态 `colspan=7`），保留 名称｜成本｜现价｜市值｜持有盈亏｜收益率｜占比 七列（股息明细弹窗仍保留股数）；删除持仓明细「导出 CSV」按钮及 `csvCell` / `exportHoldingsCsv` 函数与事件绑定
 - **Inkline 2.1 字阶与中档按键（v1.6.0）**：对齐 inkline v2.1.0（提交 `9e0b8ced`）——根字号解耦（`html{font-size:100%}`、`body` 承接 `--ink-fs-body`）；行高全部改为无单位倍数（1.25 主档、title-page 1.3、body-lg 1.28、dialog-body 1.6、tag 1.2），字距统一 0，金额 `tabular-nums`；字阶更新为 display-xl 34 / metric-lg 24 / metric 20 / display-l 18 / title-page 18 / title-section 16 / num 16 / body-lg 15 / body 14 / control 13 / caption 12 / micro 11，新增 title-root 23、title-lg、title-card、title-md 15、list-title 14·500、dialog-body 14、tag 10/1.2、amount（md 18 / lg 24 / hero 34）、btn-lg·md 13 / btn-sm 12；字重分工 400 正文 / 500 列表主标题与中·小按钮 / 600 标题、金额、control、大按钮（常规标题与金额不再 700）。按钮按三档正交：默认中档 `.ink-btn` 44 高 / `8px 16px` / r14 / 13·500 / 图标 16，大档 `--lg` 48 高 / 最小宽 120 / `10px 20px` / 13·600，小档 `--sm` 34 高 / 最小宽 36 / `6px 10px` / r10 / 12·500 + `::before` 44 热区；颜色类只改颜色不改几何。顶栏与页面业务按键统一中档（8×16 / 13·500），图表工具条改小档（6×10 / 12·500），删除自动缩字脚本 `fitBtnText` / `syncBtnWidth` 与各宽度压缩内距覆盖
 - **Inkline 2.0 界面重构（v1.5.0）**：对齐 inkline v2.0.0 墨线设计系统——默认主题色为墨线靛蓝 `#3F49AD`（v1.5.1 由蜜金改回；选中态 / 主按钮实底 + 白色字 `--ink-on-accent`，文字链接走 `--ink-accent-text`）；灰底白卡表面体系（日 `#F5F6F7` 画布 / `#FFFFFF` 白卡 / `#F3F4F5` 卡内软面，夜 `#000000` / `#242424` / `#2E2E2E`）；圆角阶梯 6 / 10 / 14 / 20 / 24 / 28 / 999；字阶 11+1 档全部随 `--ink-font-scale`（display-xl 32/40、metric-lg 24/32、metric 20/26、display-l 18/24、title-page 20/26、title-section 16/22、num 16/20、body-lg 15/19、body 14/20、control 13/18、caption 12/16、micro 11/14、nav-label 11）；字体默认系统字族（零内嵌 / 零网络字体）；按钮最小热区 44 / 圆角 14；底部抽屉圆角 24；导航栏三形态单滑块；图表字体与配色同步（红涨 `#A31B1B` / 绿跌 `#056044`）；同时移除 Linux 桌面壳相关源码与文档，仓库只保留 Android APK 构建
 - **同花顺账本页**：导入账本流水（xlsx / csv），按 FIFO + 费用 + 现金分红摊薄推算单位成本，生成累计盈亏日 K（总资产 − 总入金）；「更新明细」以桌面 UA 打开内置同花顺账本网页版，导出文件在 WebView 内读回并自动导入
@@ -54,7 +55,7 @@
 - **走势卡改版（v1.3.46）**：图例移到卡片底部（DOM `#kLegend`：累计盈亏 / 盈亏线 / 零轴）；工具条左「K线走势 / 折线走势」（`#kType`）、右「30日 / 90日 / 全部」（`#kRange`）；折线模式改画收盘累计盈亏折线，最高/最低、盈亏线、零轴保留，图例图标随类型切换；≤345 五键内距 4px、字号 micro 11px
 - **坚果云备份折叠（v1.3.46）**：默认收起，只显示「云端恢复 / 立即备份」与状态行；点标题右侧「展开 ▾」显示邮箱 / 许可密码 / 目录与说明，折叠状态记 `pnl_ns_fold_v1`；设置页底部「返回」按键移除
 - **回调 / 踏空榜修正（v1.3.46）**：回调榜只取下跌、踏空榜只取上涨，不互相凑数；已卖出个股行情失败 60 秒冷却重试，手动刷新 / 更新明细并行重取已卖出个股现价
-- **P1 交互 / P2 呈现（v1.3.45）**：持仓明细 4 个数值列（市值 / 持有盈亏 / 收益率 / 占比）表头可点排序（`aria-sort`、默认市值升序，同列 asc⇄desc、换列默认降序）；盈利 / 亏损行加浅底（`--ink-row-pos-bg` / `--ink-row-neg-bg`，日 8% / 夜 12% 红涨绿跌，只染个股行）；行情刷新 loading（`#btnRefresh.is-busy` 旋转小圈、KPI 与走势卡 `is-loading` 淡化、`state.quoting` 防重复请求、finally 恢复）；走势区间 30 / 90 / 全部（`#kRange`，只改 dataZoom 视窗）；KPI 口径点按 toast（四张卡 + 键盘可达）；KPI 金额千分位（`fmtKpi` / `signedKpi`，7 位以内千分位，≥1e7 走万、≥1e8 走亿）；持仓明细导出 CSV（`#holdCsv`，BOM、与表格同源公式与当前排序、含汇总行）；夜间 `--ink-cap-pos-ink` `#FF7676 → #FF6B6B`、夜间 Dock 滑块 `rgba(140,150,242,.17)`
+- **P1 交互 / P2 呈现（v1.3.45）**：持仓明细 4 个数值列（市值 / 持有盈亏 / 收益率 / 占比）表头可点排序（`aria-sort`、默认市值升序，同列 asc⇄desc、换列默认降序）；盈利 / 亏损行加浅底（`--ink-row-pos-bg` / `--ink-row-neg-bg`，日 8% / 夜 12% 红涨绿跌，只染个股行）；行情刷新 loading（`#btnRefresh.is-busy` 旋转小圈、KPI 与走势卡 `is-loading` 淡化、`state.quoting` 防重复请求、finally 恢复）；走势区间 30 / 90 / 全部（`#kRange`，只改 dataZoom 视窗）；KPI 口径点按 toast（四张卡 + 键盘可达）；KPI 金额千分位（`fmtKpi` / `signedKpi`，7 位以内千分位，≥1e7 走万、≥1e8 走亿）；夜间 `--ink-cap-pos-ink` `#FF7676 → #FF6B6B`、夜间 Dock 滑块 `rgba(140,150,242,.17)`
 - **图表配色统一（v1.3.44）**：企业类型横向条 `bucketColors()` 8 槽位微调——日间橙 `#A86412 → #BE7C24`、青 `#1F7A8C → #2B93A6`、绿 `#5C7A1F → #75962B`，夜间紫 `#C3A4E8 → #A994D6`、绿 `#A8C95E → #98BE56`，与 Inkline 语义色系明度对齐
 - **第二批微调（v1.3.43）**：夜间 `--ink-surface-alt` `#1F1F22 → #232326`、`--ink-border` `#3D3D3D → #45454A`、`--ink-cap-pos-ink` `#FF8A8A → #FF7676`；Dock 图标选中态新增 `--ink-dock-icon-off / --ink-dock-icon-on`（日间均 `#000000` 不变色；夜间未选中 `#8E8E8E` / 选中 `#8C96F2` 主色），夜间滑块 `--ink-dock-solid-pill` 改 `var(--ink-primary-soft)`（主色 12% 淡底），`--ink-dock-solid-icon` `#FFFFFF → #8E8E8E`，`.ink-dock-item` 图标色改取 `--ink-dock-icon-off`、`[aria-selected="true"]` 取 `--ink-dock-icon-on`
 - **第一批微调（v1.3.42）**：指标卡网格间距 7 → 8px（gap 与 margin-bottom），顶部宽卡三行小指标上下留白 1 → 2px；夜间 token 微调——`--ink-surface-alt` `#1A1A1A → #1F1F22`、`--ink-text-tertiary` `#9A9A9A → #A6A6A6`、`--ink-cap-pos-ink` `#FF9A9A → #FF8A8A`、`--ink-dock-solid-pill` `#000000 → #333338`

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F5F6F7">
 <title>价值投资</title>
-<!-- build v1.6.0 -->
+<!-- build v1.6.1 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -1697,6 +1697,9 @@ body.page-valuation .time-line #valState{display:inline-flex}
 .k-tools .mini-btn{min-height:34px;min-width:36px;padding:6px 10px;border-radius:var(--ink-r-sm);font-size:var(--ink-fs-btn-sm)!important;line-height:var(--ink-lh-btn-sm);font-weight:var(--ink-fw-medium);overflow:visible}
 .k-tools .mini-btn::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--ink-hit));height:max(100%,var(--ink-hit));transform:translate(-50%,-50%);background:transparent;pointer-events:auto;z-index:0}
 .k-tools .range-group .mini-btn.active{font-weight:var(--ink-fw-medium)}
+/* 顶栏三按键（更新明细 / 策略 / 刷新）：inkline 2.1.0 紧凑档（同图表工具条）—— 视觉壳 34 / 6px 10px / 12 500 / 1.25 / r10，44×44 热区由 ::before 外扩 */
+.top-right .ghost-btn,.topbar .nav-refresh{min-height:34px;min-width:36px;padding:6px 10px;border-radius:var(--ink-r-sm);font-size:var(--ink-fs-btn-sm)!important;line-height:var(--ink-lh-btn-sm);font-weight:var(--ink-fw-medium);letter-spacing:0;overflow:visible}
+.top-right .ghost-btn::before,.topbar .nav-refresh::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,var(--ink-hit));height:max(100%,var(--ink-hit));transform:translate(-50%,-50%);background:transparent;pointer-events:auto;z-index:0}
 /* 求值 / 股息胶囊与档位行：标签 caption 12 / 400，数值 num 16 / 600 */
 .val-k,.val-dist-k,.val-dist-v,.val-count-num,.val-row-num{font-weight:var(--ink-fw-regular);letter-spacing:0}
 .val-kv .val-row-num,.val-count-pill{font-weight:var(--ink-fw-semibold);letter-spacing:0}
@@ -1847,7 +1850,6 @@ body.page-valuation .time-line #valState{display:inline-flex}
       <div class="card-head">
         <div class="c-title">持仓明细</div>
         <div class="head-ops">
-          <button class="mini-btn" id="holdCsv" type="button" title="导出当前持仓明细（CSV）">导出 CSV</button>
           <span class="c-badge" id="holdCount">—</span>
         </div>
       </div>
@@ -1855,7 +1857,7 @@ body.page-valuation .time-line #valState{display:inline-flex}
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>名称</th><th>成本</th><th>现价</th><th>股数</th>
+            <tr><th>名称</th><th>成本</th><th>现价</th>
               <th aria-sort="none"><button type="button" class="th-sort" data-key="mv">市值<span class="th-ar" aria-hidden="true"></span></button></th>
               <th aria-sort="none"><button type="button" class="th-sort" data-key="pnl">持有盈亏<span class="th-ar" aria-hidden="true"></span></button></th>
               <th aria-sort="none"><button type="button" class="th-sort" data-key="rate">收益率<span class="th-ar" aria-hidden="true"></span></button></th>
@@ -3282,23 +3284,23 @@ function renderTable(holdings, basis) {
   syncHoldSortHead();
   const body = $('holdBody');
   if (!holdings || !holdings.length) {
-    body.innerHTML = `<tr><td colspan="8" class="empty">暂无持仓记录<br/>点「手动添加」录入买卖记录，或「导入同花顺账本流水」批量导入</td></tr>`;
+    body.innerHTML = `<tr><td colspan="7" class="empty">暂无持仓记录<br/>点「手动添加」录入买卖记录，或「导入同花顺账本流水」批量导入</td></tr>`;
     $('holdCount').textContent = '0 只';
     return;
   }
   const total = holdings.reduce((s, h) => s + h.qty * h.price, 0) || 1;
   holdings = sortHoldingsForTable(holdings, basis, total); // 默认市值升序，表头可切换
-  let sumMv = 0, sumPnl = 0, sumCost = 0, sumRatio = 0, sumQty = 0;
+  let sumMv = 0, sumPnl = 0, sumCost = 0, sumRatio = 0;
   const rows = holdings.map(h => {
     const mv = h.qty * h.price, cost = h.qty * h.cost;
     const pnl = mv - cost;
-    sumMv += mv; sumPnl += pnl; sumCost += cost; sumQty += (+h.qty || 0);
+    sumMv += mv; sumPnl += pnl; sumCost += cost;
     sumRatio += (basis > 0 ? cost / basis : mv / total) * 100;
     const rate = cost ? pnl / cost : 0;
     const rowCls = pnl > 0 ? ' class="row-pos"' : pnl < 0 ? ' class="row-neg"' : '';
     return `<tr${rowCls}>
       <td>${h.name}</td>
-      <td>${h.cost.toFixed(3)}</td><td>${h.price.toFixed(2)}</td><td>${fmt0(h.qty)}</td>
+      <td>${h.cost.toFixed(3)}</td><td>${h.price.toFixed(2)}</td>
       <td>${fmt0(mv)}</td>
       <td class="${clsOf(pnl)}">${signed(pnl)}</td>
       <td class="${clsOf(rate)}">${(rate * 100).toFixed(2)}%</td>
@@ -3306,7 +3308,7 @@ function renderTable(holdings, basis) {
     </tr>`;
   }).join('');
   const sumRow =
-    `<tr class="sum-row"><td>汇总</td><td>—</td><td>—</td><td>${fmt0(sumQty)}</td><td>${fmt0(sumMv)}</td>
+    `<tr class="sum-row"><td>汇总</td><td>—</td><td>—</td><td>${fmt0(sumMv)}</td>
       <td class="${clsOf(sumPnl)}">${signed(sumPnl)}</td>
       <td class="${clsOf(sumPnl)}">${(sumPnl / Math.max(1, sumCost) * 100).toFixed(2)}%</td>
       <td>${sumRatio.toFixed(2)}%</td></tr>`;
@@ -3333,44 +3335,6 @@ function renderTable(holdings, basis) {
   });
 })();
 
-/* 持仓明细 CSV：与表格同源公式与当前排序，BOM 防 Excel 乱码 */
-function csvCell(v) {
-  const s = String(v == null ? '' : v);
-  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-}
-function exportHoldingsCsv() {
-  const data = state.data, hs = (data && data.holdings) || [];
-  if (!hs.length) { toast('暂无持仓可导出', 2400); return; }
-  const basis = state.key === 'ths' ? 0 : assetCalc(data.stats, state.extra).ta;
-  const total = hs.reduce((s, h) => s + (+h.qty || 0) * (+h.price || 0), 0) || 1;
-  const rows = [['名称', '成本', '现价', '股数', '市值', '持有盈亏', '收益率', '占比']];
-  let sumMv = 0, sumPnl = 0, sumCost = 0, sumQty = 0, sumRatio = 0;
-  sortHoldingsForTable(hs, basis, total).forEach(h => {
-    const mv = (+h.qty || 0) * (+h.price || 0), cost = (+h.qty || 0) * (+h.cost || 0);
-    const pnl = mv - cost, rate = cost ? pnl / cost : 0;
-    sumMv += mv; sumPnl += pnl; sumCost += cost; sumQty += (+h.qty || 0);
-    sumRatio += ((basis > 0 ? cost : mv) / (basis > 0 ? basis : total)) * 100;
-    rows.push([h.name, (+h.cost || 0).toFixed(3), (+h.price || 0).toFixed(2), fmt0(h.qty), fmt0(mv),
-      signed(pnl), (rate * 100).toFixed(2) + '%',
-      ((basis > 0 ? cost : mv) / (basis > 0 ? basis : total) * 100).toFixed(2) + '%']);
-  });
-  rows.push(['汇总', '—', '—', fmt0(sumQty), fmt0(sumMv), signed(sumPnl),
-    (sumPnl / Math.max(1, sumCost) * 100).toFixed(2) + '%', sumRatio.toFixed(2) + '%']);
-  const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-  try {
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = '持仓明细_' + stampName() + '.csv';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast('已导出持仓明细 CSV（' + hs.length + ' 只）');
-  } catch (err) {
-    toast('请在网页版导出 CSV', 2600);
-  }
-}
-const csvBtn = document.getElementById('holdCsv');
-if (csvBtn) csvBtn.addEventListener('click', exportHoldingsCsv);
 
 /* ============ 个股盈亏瀑布图 / 行业分析 ============ */
 const wfInst = {};         // 瀑布图 ECharts 实例

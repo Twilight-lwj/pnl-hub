@@ -2,6 +2,15 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.6.1 - 2026-12-31
+
+**组合顶栏三键紧凑档 · 持仓明细移除股数 · 删除导出 CSV**
+
+- **组合顶栏三按键改紧凑档**：inkline v2.1.0 默认中档 `.ink-btn` 为 44 高 / `8px 16px` / 13·500（v1.6.0 已应用），为让按键框更紧凑，组合顶栏「更新明细 / 策略 / 刷新」改用与图表工具条同规格的小档 `--sm` 几何——视觉壳 34 高 / 最小宽 36 / `6px 10px` / r10 / 12·500·1.25，`::before` 把点击热区外扩到 44×44（`.top-right .ghost-btn,.topbar .nav-refresh`）。
+- **持仓明细移除股数列**：表头去掉「股数」，行与汇总行同步去掉 `fmt0(h.qty)` / `sumQty`，空态 `colspan` 8 → 7；表格保留 名称｜成本｜现价｜市值｜持有盈亏｜收益率｜占比 七列（股息明细弹窗的股数列保留）。
+- **删除导出 CSV 功能**：移除持仓明细卡头「导出 CSV」按钮（`#holdCsv`）、`csvCell` / `exportHoldingsCsv` 函数与事件绑定。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.6.1 / versionCode 54**；`tests/test-algorithm.js` 更新并新增断言，**556 项通过 / 0 失败**。
+
 ## 1.6.0 - 2026-12-31
 
 **对齐 inkline v2.1.0 字阶 · 按钮统一中档几何**
