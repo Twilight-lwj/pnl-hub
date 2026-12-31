@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F5F6F7">
 <title>价值投资</title>
-<!-- build v1.6.1 -->
+<!-- build v1.6.2 -->
 <script>
 /* 首帧定色：状态栏与顶栏（组合收益卡片）同色，避免先黑后闪。
    桥签名 setSystemBars(String color, boolean light)：color=#RRGGBB；
@@ -566,8 +566,8 @@ button:focus-visible{outline:var(--ink-focus-w) solid var(--ink-focus)!important
   --ink-warning: #A86412; --ink-warning-ink: #8A520F; --ink-warning-soft: #F8EFDF;
   --ink-danger: #C62828; --ink-danger-ink: #C62828; --ink-danger-soft: #FBEAEA;
 
-  /* 胶囊 / 涨跌（红涨绿跌：pos=红 / neg=绿） */
-  --ink-cap-bg: var(--ink-fill); --ink-cap-ink: #3E4F6E; --ink-cap-val: #101A2E;
+  /* 胶囊 / 涨跌（红涨绿跌：pos=红 / neg=绿）；胶囊底色 = 页面底色 --ink-canvas（日 #F5F6F7 / 夜 #000000，黑底白字） */
+  --ink-cap-bg: var(--ink-canvas); --ink-cap-ink: #3E4F6E; --ink-cap-val: #101A2E;
   --ink-cap-pos-ink: #A31B1B; --ink-cap-neg-ink: #056044; --ink-cap-pri-ink: var(--ink-accent-text);
   --ink-row-pos-bg: rgba(198,40,40,.08); --ink-row-neg-bg: rgba(15,138,95,.08);
 
@@ -633,6 +633,9 @@ body.dark{
   --ink-warning: #E5A54B; --ink-warning-ink: #E5A54B; --ink-warning-soft: rgba(229,165,75,.12);
   --ink-danger: #FF6B6B; --ink-danger-ink: #FF6B6B; --ink-danger-soft: rgba(255,107,107,.12);
   --ink-cap-ink: #B9C6E0; --ink-cap-val: #F2F6FF; --ink-cap-pos-ink: #FF6B6B; --ink-cap-neg-ink: #3FD6A4;
+  /* 夜间重解析：以上在 :root 里用 var() 派生的令牌（--ink-cap-bg / --ink-cap-pri-ink / --ink-primary-ink）若不在 body.dark 重声明，会继承 :root 的日间值（白底胶囊 + 深靛蓝字） */
+  --ink-cap-bg: var(--ink-canvas); --ink-cap-pri-ink: var(--ink-accent-text);
+  --ink-primary-ink: var(--ink-accent-text); --ink-primary-soft-ink: var(--ink-accent-text);
   --ink-row-pos-bg: rgba(255,107,107,.12); --ink-row-neg-bg: rgba(52,211,153,.12);
   --ink-btn-bg: rgba(255,255,255,.07); --ink-btn-line: rgba(237,237,237,.16); --ink-btn-off-bg: rgba(237,237,237,.06); --ink-btn-off-ink: #8A8A8A;
   --ink-input-bg: #2E2E2E; --ink-inverse-surface: #EDEDED; --ink-inverse-ink: #12161D; --ink-focus-halo: #000000;

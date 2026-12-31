@@ -2,6 +2,15 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.6.2 - 2026-12-31
+
+**分析与股息页夜间胶囊修复（黑底白字）**
+
+- **问题**：夜间模式下，分析页「数据分析」与股息页「股息定投」卡片内的 2×2 胶囊仍是白底（`#F3F4F5`），数值（`#F2F6FF`）几乎不可见、标签（`#B9C6E0`）发灰、股息率（`#3F49AD`）发暗。
+- **根因**：本页夜间主题挂在 `body.dark`（不是与 `:root` 同一元素），`:root` 中用 `var()` 派生的令牌 `--ink-cap-bg: var(--ink-fill)`、`--ink-cap-pri-ink: var(--ink-accent-text)`、`--ink-primary-ink` 在 `:root` 上就已求值成日间值并向下继承，`body.dark` 只改 `--ink-fill` / `--ink-accent-text` 不会让它们重新解析。
+- **修复**：`--ink-cap-bg` 改指向页面底色 `--ink-canvas`（日 `#F5F6F7` / 夜 `#000000`），并在 `body.dark` 重声明 `--ink-cap-bg`、`--ink-cap-pri-ink`、`--ink-primary-ink`、`--ink-primary-soft-ink`。夜间两页胶囊为黑底白字（数值 `#F2F6FF`、标签 `#B9C6E0`、股息率 / 主色值 `#878ED3`、涨红 `#FF6B6B` / 跌绿 `#3FD6A4`）；卡片底色仍为 `--ink-surface`（夜 `#242424`），与组合 / 复盘页卡片一致。日间外观基本不变（胶囊 `#F3F4F5` → `#F5F6F7`）。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.6.2 / versionCode 55**；`tests/test-algorithm.js` 更新并新增 4 条夜间胶囊断言，**560 项通过 / 0 失败**。
+
 ## 1.6.1 - 2026-12-31
 
 **组合顶栏三键紧凑档 · 持仓明细移除股数 · 删除导出 CSV**
