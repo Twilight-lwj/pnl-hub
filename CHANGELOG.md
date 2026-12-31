@@ -2,6 +2,17 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循语义化版本。
 
+## 1.6.0 - 2026-12-31
+
+**对齐 inkline v2.1.0 字阶 · 按钮统一中档几何**
+
+- **字阶与字体对齐 inkline v2.1.0**（提交 `9e0b8ced`，`tokens/inkline.tokens.css` + `docs/typography.md`）：根字号解耦（`html{font-size:100%;-webkit-text-size-adjust:100%}`，`body` 承接 `--ink-fs-body`）；行高全部改为无单位倍数（1.25 主档、title-page / title-root 1.3、body-lg 1.28、dialog-body 1.6、tag 1.2），字距统一归零，金额 `tabular-nums`；字阶值更新为 display-xl 34 / metric-lg 24 / metric 20 / display-l 18 / title-page 18 / title-section 16 / num 16 / body-lg 15 / body 14 / control 13 / caption 12 / micro 11，新增 title-root 23 / title-lg / title-card / title-md 15 / list-title 14·500（compact 13）/ input-text / amount（16·600，md 18 / lg 24 / hero 34，small .75em / .6em）/ dialog-body 14 / tag 10·1.2 / btn-lg·md 13 / btn-sm 12；字重分工 400 正文 / caption / micro / tag、500 列表主标题 / title-md / 中·小按钮 / 分段选中、600 标题 / 金额 / control / 大按钮 / 导航选中（常规标题与金额不再 w700）。
+- **按钮三档 × 颜色正交**：默认中档 `.ink-btn` 为 `min-height:max(44px, var(--ink-h-lg))`、`padding:8px 16px`、r14、13/500/1.25、图标 16、gap 6；大档 `--lg` 48 高 / 最小宽 120 / `10px 20px` / 13·600 / 图标 18；小档 `--sm` 34 高 / 最小宽 36 / `6px 10px` / r10 / 12·500 / 图标 14，`::before` 将热区扩到 44；颜色类（primary / solid / ghost / danger）只改颜色不改几何，`--solid` 由 14·600 改为 13·500；新增 `.ink-btn-group` / `.ink-dialog-actions` / `.ink-cta-bar`。
+- **业务按键统一中档**：顶栏「更新明细 / 策略 / 刷新」、`.tab`、`.ghost-btn`、`.ok-btn` 等由 8×14 / 600 统一为 8×16 / 13·500·1.25 / r14；图表工具条 `.k-tools .mini-btn` 改用小档（6×10 / 12·500 / r10，`::before` 44 热区，选中保持 500）；删除 `fitBtnText` / `syncBtnWidth` 两段自动缩字脚本与各宽度压缩内距覆盖，`--navbtn-w` 归零。
+- **角色类与业务字阶**：`.brand` title-page 18/1.3/600、`.time` caption 12/400、`.m-label` caption 600、`.m-val` metric 20/600（≥600px metric-lg 24）、`.ms-val` num 16/600、`.c-title` title-section 16/600、`.c-badge` tag 10/500、`.rb-name` body 14/500、`.rb-amt` num 16/600、`.rb-tag` tag 10/500、`.rb-seq` / `.rb-date` micro 400、`.val-row-name` title-page 18/600、`.val-input` / `.ink-input input` 400、`.ink-sheet .ink-title-page` / `.sheet h3` title-card 16/600 等。
+- **全局规范化**：`font-weight:700` → 600，所有非零 `letter-spacing` → 0（仅保留图表留白 `-.6px` 一处），移除字阶 `calc(... - 1px / 2px)` 偏移。
+- **版本与测试**：`src/android/build-apk.py` 升至 **1.6.0 / versionCode 53**；`tests/test-algorithm.js` 更新旧断言并新增 [33] inkline 2.1.0 字阶与按钮三档断言，**554 项通过 / 0 失败**。
+
 ## 1.5.1 - 2026-12-31
 
 **墨线靛蓝主题回归 · 表头字重统一 · 字号微调 · 导航滑块对齐 · 清仓间距修复**

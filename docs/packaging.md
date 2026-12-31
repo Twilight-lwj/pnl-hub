@@ -73,7 +73,7 @@ printf '%s' '把口令写这里' > 密钥/keystore.pass && chmod 600 密钥/keys
 ```bash
 cd 价值投资
 ANDROID_TOOLS=/path/to/android-tools python3 src/android/build-apk.py
-# 产物：发行版/价值投资-发行版1.5.1.apk
+# 产物：发行版/价值投资-发行版1.6.0.apk
 ```
 
 脚本七步，任何一步不过都会中止：
@@ -108,9 +108,9 @@ ANDROID_TOOLS=/path/to/android-tools python3 tools/release.py
 
 ```bash
 cd 价值投资
-sha256sum src/index.html 发行版/价值投资-发行版1.5.1.apk
-"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/价值投资-发行版1.5.1.apk | head -8
-"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/价值投资-发行版1.5.1.apk | head -6
+sha256sum src/index.html 发行版/价值投资-发行版1.6.0.apk
+"$ANDROID_TOOLS/android-14/apksigner" verify --print-certs 发行版/价值投资-发行版1.6.0.apk | head -8
+"$ANDROID_TOOLS/android-14/aapt2" dump badging 发行版/价值投资-发行版1.6.0.apk | head -6
 node tests/test-algorithm.js | tail -3
 ```
 
